@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 from pyspark.sql.types import (
     DateType, DecimalType, DoubleType, IntegerType, LongType, StringType,
     StructField, StructType, TimestampNTZType, TimestampType,
@@ -33,6 +34,12 @@ TABLES = {
 
 # First order export with string customer_id (Phase 1, schema_eras.csv).
 ORDERS_NEW_ERA_FROM = "2025-08-02" #because orders are exported on the second day of the next month.
+
+# H2: app orders whose order_ts is one hour late, per dataset. ingest_orders fails unless it
+# corrects exactly this many distinct orders. Evidence (Phase 1):
+#   dev:     work/evidence/phase1/dev/h2_gap_by_channel_month.csv (app orders 2025-03 to 2026-04)
+#   history: work/evidence/phase1/history/h2_window.csv (shifted_orders)
+H2_EXPECTED_CORRECTED_ORDERS = {"dev": 14524, "history": 724621}
 
 # Explicit schemas, one per source era. Never inferred, never merged.
 CLICKSTREAM_OLD = StructType([
@@ -224,7 +231,7 @@ def get_logger(job):
     """Log to stdout with a timestamp and the job name on every line."""
     logging.basicConfig(
         level=logging.INFO, stream=sys.stdout,
-        format=f"%(asctime)s %(levelname)s {job} %(message)s",
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%S")
     return logging.getLogger(job)
 
@@ -256,3 +263,63 @@ def ensure_namespace(spark, dataset):
     """Create the Iceberg namespace for this dataset if it does not exist yet."""
     namespace = table_name("events", dataset).rsplit(".", 1)[0]
     spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace}")
+
+
+# Shared operational tables: rejected rows, reconciliation results and the run log.
+REJECTS_DDL = """
+CREATE TABLE IF NOT EXISTS {table} (
+    source       STRING,
+    month        STRING,
+    reason       STRING,
+    source_file  STRING,
+    record       STRING,
+    run_id       STRING,
+    rejected_at  TIMESTAMP
+) USING iceberg
+PARTITIONED BY (source, month)
+"""
+
+RECONCILIATION_DDL = """
+CREATE TABLE IF NOT EXISTS {table} (
+    run_id          STRING,
+    source          STRING,
+    month           STRING,
+    raw_rows        BIGINT,
+    rejected_rows   BIGINT,
+    duplicate_rows  BIGINT,
+    curated_rows    BIGINT,
+    balanced        BOOLEAN,
+    checked_at      TIMESTAMP
+) USING iceberg
+"""
+
+RUN_LOG_DDL = """
+CREATE TABLE IF NOT EXISTS {table} (
+    run_id        STRING,
+    job           STRING,
+    dataset       STRING,
+    month         STRING,
+    status        STRING,
+    logged_at     TIMESTAMP,
+    rows_written  BIGINT,
+    message       STRING
+) USING iceberg
+"""
+
+
+def ensure_shared_tables(spark, dataset):
+    """Create the namespace and the three shared operational tables if they are missing."""
+    ensure_namespace(spark, dataset)
+    spark.sql(REJECTS_DDL.format(table=table_name("rejects", dataset)))
+    spark.sql(RECONCILIATION_DDL.format(table=table_name("reconciliation", dataset)))
+    spark.sql(RUN_LOG_DDL.format(table=table_name("run_log", dataset)))
+
+
+def log_run(spark, dataset, run_id, job, month, status, rows_written=None, message=None):
+    """Append one status row (started, succeeded or failed) to the run log, in its own commit."""
+    schema = ("run_id STRING, job STRING, dataset STRING, month STRING, status STRING, "
+              "rows_written BIGINT, message STRING")
+    row = spark.createDataFrame([(run_id, job, dataset, month, status, rows_written, message)], schema)
+    (row.withColumn("logged_at", F.current_timestamp())
+        .select("run_id", "job", "dataset", "month", "status", "logged_at", "rows_written", "message")
+        .writeTo(table_name("run_log", dataset)).append())
