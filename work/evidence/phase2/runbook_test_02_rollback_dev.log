@@ -1,0 +1,8 @@
+key	value
+spark.sql.cli.print.header	true
+previous_snapshot_id	current_snapshot_id
+6486025122133911507	6604518080856613047
+current_snapshot	made_current_at
+6604518080856613047	2026-12-15 23:14:26.889
+rows_now
+2156831

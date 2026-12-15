@@ -1,0 +1,10 @@
+key	value
+spark.sql.cli.print.header	true
+snapshot_id	parent_id	operation	committed_at	added	deleted	total_after
+6604518080856613047	NULL	overwrite	2026-12-15 16:18:44.028	2156831	NULL	2156831
+6486025122133911507	6604518080856613047	overwrite	2026-12-15 22:50:41.325	2156831	2156831	2156831
+made_current_at	snapshot_id	parent_id	is_current_ancestor
+2026-12-15 16:18:44.028	6604518080856613047	NULL	true
+2026-12-15 22:50:41.325	6486025122133911507	6604518080856613047	true
+rows_now
+2156831

@@ -1,0 +1,8 @@
+key	value
+spark.sql.cli.print.header	true
+run_id	job	dataset	month	started_at	ending	ended_at	rows_written	message
+d4bbc7c95bfc41dcaf41031dd5e25dc6	ingest_events	dev	all	2026-12-15 23:15:00.442133	succeeded	2026-12-15 23:17:07.720811	2156831	NULL
+bcda9322cc824ea1abd3ae53bf54d22a	ingest_reference	dev	all	2026-12-15 23:12:51.312107	succeeded	2026-12-15 23:12:59.498052	1274	NULL
+194dad3fc69740a8aa102015167bd3a3	ingest_orders	dev	2025-11	2026-12-15 23:10:53.096107	succeeded	2026-12-15 23:11:20.569075	4296	NULL
+27aae08f12264ddd922b88c6d11d7ddb	ingest_orders	dev	all	2026-12-15 23:09:02.381666	succeeded	2026-12-15 23:09:32.378395	101727	NULL
+1e53b56c1e9f48e6b8cbc239209f8ee7	ingest_events	dev	all	2026-12-15 22:48:43.690744	succeeded	2026-12-15 22:50:47.773221	2156831	NULL
