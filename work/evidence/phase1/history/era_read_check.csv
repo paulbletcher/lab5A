@@ -1,0 +1,5 @@
+era,spark_rows,inventory_rows,match
+click_old,35338244,35338244,True
+click_new,72585144,72585144,True
+orders_early,1594772,1594772,True
+orders_late,3715518,3715518,True
