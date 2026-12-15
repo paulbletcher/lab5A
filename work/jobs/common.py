@@ -1,0 +1,258 @@
+"""Shared building blocks for the Lab 5A batch jobs.
+
+Every job imports this module, so paths, table names, source schemas,
+logging, the Spark session and the schema-contract check live in one place.
+Run-specific choices (dataset, month) come from command-line arguments.
+"""
+
+import argparse
+import logging
+import re
+import sys
+from pathlib import Path
+
+import pyarrow.parquet as pq
+from pyspark.sql import SparkSession
+from pyspark.sql.types import (
+    DateType, DecimalType, DoubleType, IntegerType, LongType, StringType,
+    StructField, StructType, TimestampNTZType, TimestampType,
+)
+
+# Raw exports (read-only evidence) and curated table names.
+DATA_ROOT = Path("/home/jovyan/data")
+DATASETS = {"dev": DATA_ROOT / "dev", "history": DATA_ROOT / "history"}
+TABLES = {
+    "events": "events",
+    "order_lines": "order_lines",
+    "products": "products",
+    "promotions": "promotions",
+    "rejects": "rejected_rows",
+    "reconciliation": "reconciliation",
+    "run_log": "run_log",
+}
+
+# First order export with string customer_id (Phase 1, schema_eras.csv).
+ORDERS_NEW_ERA_FROM = "2025-08-02" #because orders are exported on the second day of the next month.
+
+# Explicit schemas, one per source era. Never inferred, never merged.
+CLICKSTREAM_OLD = StructType([
+    StructField("event_id", StringType()),
+    StructField("session_id", StringType()),
+    StructField("customer_id", LongType()),
+    StructField("product_id", IntegerType()),
+    StructField("event_type", StringType()),
+    StructField("event_ts", TimestampNTZType()),
+    StructField("price_ghs", DoubleType()),
+    StructField("device", StringType()),
+    StructField("city", StringType()),
+    StructField("referrer", StringType()),
+    StructField("order_id", StringType()),
+])
+
+CLICKSTREAM_NEW = StructType([
+    StructField("event_id", StringType()),
+    StructField("session_id", StringType()),
+    StructField("customer_id", LongType()),
+    StructField("product_id", IntegerType()),
+    StructField("event_type", StringType()),
+    StructField("event_ts", TimestampType()),
+    StructField("price_pesewas", LongType()),
+    StructField("device", StringType()),
+    StructField("city", StringType()),
+    StructField("referrer", StringType()),
+    StructField("order_id", StringType()),
+    StructField("app_version", StringType()),
+])
+
+ORDERS_OLD = StructType([
+    StructField("order_id", StringType()),
+    StructField("line_no", IntegerType()),
+    StructField("customer_id", LongType()),
+    StructField("product_id", IntegerType()),
+    StructField("quantity", IntegerType()),
+    StructField("unit_price_ghs", DecimalType(12, 2)),
+    StructField("discount_ghs", DecimalType(12, 2)),
+    StructField("promo_code", StringType()),
+    StructField("order_ts", TimestampNTZType()),
+    StructField("channel", StringType()),
+    StructField("city", StringType()),
+    StructField("status", StringType()),
+    StructField("exported_at", TimestampNTZType()),
+])
+
+ORDERS_NEW = StructType([
+    StructField("order_id", StringType()),
+    StructField("line_no", IntegerType()),
+    StructField("customer_id", StringType()),
+    StructField("product_id", IntegerType()),
+    StructField("quantity", IntegerType()),
+    StructField("unit_price_ghs", DecimalType(12, 2)),
+    StructField("discount_ghs", DecimalType(12, 2)),
+    StructField("promo_code", StringType()),
+    StructField("order_ts", TimestampNTZType()),
+    StructField("channel", StringType()),
+    StructField("city", StringType()),
+    StructField("status", StringType()),
+    StructField("exported_at", TimestampNTZType()),
+])
+
+PRODUCTS = StructType([
+    StructField("product_id", IntegerType()),
+    StructField("product_name", StringType()),
+    StructField("category", StringType()),
+    StructField("subcategory", StringType()),
+    StructField("brand", StringType()),
+    StructField("list_price_ghs", DecimalType(12, 2)),
+    StructField("launched_on", DateType()),
+])
+
+PROMOTIONS = StructType([
+    StructField("promo_code", StringType()),
+    StructField("promo_name", StringType()),
+    StructField("category", StringType()),
+    StructField("hero_product_id", IntegerType()),
+    StructField("discount_pct", IntegerType()),
+    StructField("starts_at_local", StringType()),
+    StructField("ends_at_local", StringType()),
+])
+
+CORRECTIONS = StructType([
+    StructField("order_id", StringType()),
+    StructField("line_no", IntegerType()),
+    StructField("correct_discount_ghs", DecimalType(12, 2)),
+    StructField("reason", StringType()),
+    StructField("raised_on", DateType()),
+])
+
+SOURCE_SCHEMAS = {
+    "clickstream_old": CLICKSTREAM_OLD,
+    "clickstream_new": CLICKSTREAM_NEW,
+    "orders_old": ORDERS_OLD,
+    "orders_new": ORDERS_NEW,
+}
+
+
+class SchemaContractError(Exception):
+    """Raised when a raw export does not match the schema the jobs expect."""
+
+
+# How each Spark type appears in a Parquet footer read by pyarrow.
+_ARROW_NAMES = {
+    StringType: "string",
+    IntegerType: "int32",
+    LongType: "int64",
+    DoubleType: "double",
+    DateType: "date32[day]",
+    TimestampNTZType: "timestamp[us]",
+    TimestampType: "timestamp[us, tz=UTC]",
+}
+
+
+def _arrow_type(spark_type):
+    if isinstance(spark_type, DecimalType):
+        return f"decimal128({spark_type.precision}, {spark_type.scale})"
+    return _ARROW_NAMES[type(spark_type)]
+
+
+def table_name(key, dataset):
+    """Full Iceberg name; dev gets its own namespace so it never touches history."""
+    namespace = "lake.kloudkart" if dataset == "history" else f"lake.kloudkart_{dataset}"
+    return f"{namespace}.{TABLES[key]}"
+
+
+def list_source_files(dataset):
+    """Sort every raw Parquet file into exactly one era; stop on anything unrecognised."""
+    root = DATASETS[dataset]
+    eras = {name: [] for name in SOURCE_SCHEMAS}
+    unknown = []
+    for path in sorted((root / "clickstream").rglob("*.parquet")):
+        folder = path.parent.relative_to(root / "clickstream").as_posix()
+        if re.fullmatch(r"year=\d{4}/month=\d{2}", folder):
+            eras["clickstream_old"].append(path)
+        elif re.fullmatch(r"ingest_date=\d{4}-\d{2}-\d{2}", folder):
+            eras["clickstream_new"].append(path)
+        else:
+            unknown.append(path)
+    for path in sorted((root / "orders").rglob("*.parquet")):
+        match = re.fullmatch(r"export_date=(\d{4}-\d{2}-\d{2})", path.parent.name)
+        if not match or path.parent.parent != root / "orders":
+            unknown.append(path)
+        elif match.group(1) < ORDERS_NEW_ERA_FROM:
+            eras["orders_old"].append(path)
+        else:
+            eras["orders_new"].append(path)
+    if unknown:
+        listed = "\n  ".join(str(p) for p in unknown[:20])
+        raise SchemaContractError(
+            f"{len(unknown)} file(s) in no known export folder. Stopping before any write.\n  {listed}")
+    return eras
+
+
+def check_contract(files, schema, source, log):
+    """Compare every file's footer with the expected schema; stop on any difference."""
+    expected = {f.name: _arrow_type(f.dataType) for f in schema.fields}
+    problems = []
+    for path in files:
+        found = {f.name: str(f.type) for f in pq.read_schema(path)}
+        for col, typ in expected.items():
+            if col not in found:
+                problems.append(f"{path}: column '{col}' is missing")
+            elif found[col] != typ:
+                problems.append(f"{path}: column '{col}' is {found[col]}, expected {typ}")
+        for col in sorted(found.keys() - expected.keys()):
+            problems.append(f"{path}: unexpected column '{col}' ({found[col]})")
+    if problems:
+        shown = "\n  ".join(problems[:20])
+        raise SchemaContractError(
+            f"{source}: {len(problems)} schema problem(s) across {len(files)} file(s). "
+            f"Stopping before any write.\n  {shown}")
+    log.info("%s: schema contract OK for %d file(s)", source, len(files))
+
+
+def check_csv_header(path, schema, source, log):
+    """Check a CSV's header row names exactly the expected columns, in order."""
+    with open(path, encoding="utf-8") as handle:
+        header = handle.readline().strip().split(",")
+    expected = [f.name for f in schema.fields]
+    if header != expected:
+        raise SchemaContractError(
+            f"{source}: header is {header}, expected {expected}. Stopping before any write.")
+    log.info("%s: header OK", source)
+
+
+def get_logger(job):
+    """Log to stdout with a timestamp and the job name on every line."""
+    logging.basicConfig(
+        level=logging.INFO, stream=sys.stdout,
+        format=f"%(asctime)s %(levelname)s {job} %(message)s",
+        datefmt="%Y-%m-%dT%H:%M:%S")
+    return logging.getLogger(job)
+
+
+def _month(value):
+    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
+        raise argparse.ArgumentTypeError(f"--month must be YYYY-MM, got {value!r}")
+    return value
+
+
+def base_parser(description):
+    """Arguments every job accepts: which dataset, and optionally one month."""
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--dataset", choices=sorted(DATASETS), required=True)
+    parser.add_argument("--month", type=_month, help="YYYY-MM: reprocess only this month")
+    return parser
+
+
+def get_spark(app_name):
+    """Spark session in UTC with dynamic partition overwrite; catalog comes from spark-defaults.conf."""
+    return (SparkSession.builder
+            .appName(app_name)
+            .config("spark.sql.session.timeZone", "UTC")
+            .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
+            .getOrCreate())
+
+
+def ensure_namespace(spark, dataset):
+    """Create the Iceberg namespace for this dataset if it does not exist yet."""
+    namespace = table_name("events", dataset).rsplit(".", 1)[0]
+    spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace}")

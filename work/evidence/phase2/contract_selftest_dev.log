@@ -1,0 +1,9 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/15 15:44:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-15T15:44:14 INFO contract_selftest checking /home/jovyan/data/dev/clickstream/year=2024/month=10/part-00000.parquet against CLICKSTREAM_NEW (expected to fail)
+2026-12-15T15:44:14 INFO contract_selftest PASS: contract stopped as expected:
+selftest: 4 schema problem(s) across 1 file(s). Stopping before any write.
+  /home/jovyan/data/dev/clickstream/year=2024/month=10/part-00000.parquet: column 'event_ts' is timestamp[us], expected timestamp[us, tz=UTC]
+  /home/jovyan/data/dev/clickstream/year=2024/month=10/part-00000.parquet: column 'price_pesewas' is missing
+  /home/jovyan/data/dev/clickstream/year=2024/month=10/part-00000.parquet: column 'app_version' is missing
+  /home/jovyan/data/dev/clickstream/year=2024/month=10/part-00000.parquet: unexpected column 'price_ghs' (double)
