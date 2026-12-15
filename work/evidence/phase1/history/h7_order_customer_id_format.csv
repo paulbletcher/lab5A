@@ -1,0 +1,3 @@
+era,format,lines,sample_min,sample_max
+early,numeric,1594772,1,99999
+late,C + digits,3494707,C0000001,C0300000
