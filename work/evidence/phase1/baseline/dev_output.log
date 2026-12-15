@@ -1,0 +1,6 @@
+ Container lab5a-pandas-run-ab6321f04c18 Creating 
+ Container lab5a-pandas-run-ab6321f04c18 Created 
+reading 9,198 files from /home/jovyan/data/dev/clickstream
+reading 25 files from /home/jovyan/data/dev/orders
+loaded 2,165,073 events and 106,023 order lines in 49s
+wrote 74 promotions to /home/jovyan/work/baseline_report.csv in 50s
