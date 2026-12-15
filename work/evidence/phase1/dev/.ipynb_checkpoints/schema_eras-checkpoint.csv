@@ -1,6 +1,0 @@
-source,schema_id,first_folder,last_folder,folders,files,rows
-clickstream,b573842f,ingest_date=2025-07-14,ingest_date=2026-10-03,447,9188,1451552
-clickstream,b5069144,year=2024/month=10,year=2025/month=07,10,10,713521
-orders,9063641d,export_date=2024-11-02,export_date=2025-07-02,9,9,31961
-orders,82fc931a,export_date=2025-08-02,export_date=2026-10-02,16,16,74062
-reference,7802465b,,,1,1,1200
