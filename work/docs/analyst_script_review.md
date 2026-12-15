@@ -1,6 +1,6 @@
 # Review of the analyst's promotion script
 
-File reviewed: `analyst_promo_report.py` (supplied as is; the baseline measured in `work/runtime_report.md`).
+File reviewed: `analyst_promo_report.py` (supplied as is; the baseline measured with `work/scripts/run_baseline.ps1`; results in `work/evidence/phase1/baseline/baseline_runs.csv`).
 Findings referenced (H1–H11) are confirmed in `work/notebooks/01_profile_dev.ipynb`, with evidence in `work/evidence/phase1/`.
 
 ## What the script does

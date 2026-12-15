@@ -1,0 +1,6 @@
+source,type,files,bytes
+clickstream,.parquet,9198,81314303
+corrections,.csv,1,2553
+orders,.parquet,25,2201772
+reference,.csv,1,6585
+reference,.parquet,1,31973
