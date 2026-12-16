@@ -45,13 +45,6 @@ def is_money(measure):
     return measure.startswith("revenue")
 
 
-def current_snapshot(spark, table):
-    """Snapshot id the table's main branch points at now."""
-    return (spark.table(f"{table}.refs")
-            .filter(F.col("name") == "main")
-            .first()["snapshot_id"])
-
-
 def build_windows(promos):
     """One row per window: each promotion's own window plus its baseline days."""
     # Every day touched by any promotion (Black Friday ends at midnight, so step back one second)
@@ -208,6 +201,32 @@ def check(out, windows, n_promos, log):
     return not problems
 
 
+def compute_promo_performance(spark, dataset, orders_snapshot=None):
+    """Work out one row per promotion from the curated tables of a dataset.
+
+    Reads promotions, products, events and order_lines, builds each promotion's
+    window and baseline days, counts events and orders into them and combines the
+    figures with their lift. order_lines is read as it is now, or, when
+    orders_snapshot is given, as it was at that Iceberg snapshot (time travel).
+    Returns the figures without checks, snapshot ids or computed_at.
+    """
+    # Read the curated inputs; order_lines optionally as of an earlier snapshot
+    promos = spark.table(common.table_name("promotions", dataset))
+    products = spark.table(common.table_name("products", dataset))
+    events = spark.table(common.table_name("events", dataset))
+    orders_table = common.table_name("order_lines", dataset)
+    if orders_snapshot is None:
+        order_lines = spark.table(orders_table)
+    else:
+        order_lines = spark.read.option("versionAsOf", str(orders_snapshot)).table(orders_table)
+
+    # Build the windows, then count events and orders into them
+    windows = build_windows(promos).cache()
+    return combine(promos, windows,
+                   count_events(events, products, windows),
+                   count_orders(order_lines, products, windows))
+
+
 def main():
     parser = common.base_parser("Build promo_performance from the curated tables")
     args = parser.parse_args()
@@ -216,7 +235,7 @@ def main():
     log = common.get_logger(JOB)
     spark = common.get_spark(JOB)
     tables = {key: common.table_name(key, args.dataset)
-              for key in ["promotions", "products", "events", "order_lines", "promo_performance"]}
+              for key in ["promotions", "events", "order_lines", "promo_performance"]}
     t0 = time.time()
 
     # Record the start of the run in the shared run log
@@ -226,24 +245,21 @@ def main():
     log.info(f"run {run_id} started")
 
     try:
-        # Read the curated inputs and record which snapshots the figures come from
+        # Record which snapshots the figures come from
         promos = spark.table(tables["promotions"])
-        products = spark.table(tables["products"])
-        events = spark.table(tables["events"])
-        order_lines = spark.table(tables["order_lines"])
-        events_snap = current_snapshot(spark, tables["events"])
-        orders_snap = current_snapshot(spark, tables["order_lines"])
+        events_snap = common.current_snapshot(spark, tables["events"])
+        orders_snap = common.current_snapshot(spark, tables["order_lines"])
         n_promos = promos.count()
         log.info(f"{n_promos} promotions; events snapshot {events_snap}; "
                  f"order_lines snapshot {orders_snap}")
 
-        # Build the windows, then count events and orders into them
+        # The same windows the computation uses, for the log line and the checks
         windows = build_windows(promos).cache()
         log.info(f"{windows.count()} windows "
                  f"({windows.filter(F.col('kind') == 'baseline').count()} baseline)")
-        out = (combine(promos, windows,
-                       count_events(events, products, windows),
-                       count_orders(order_lines, products, windows))
+
+        # Work out the figures, then stamp them with their snapshots and time
+        out = (compute_promo_performance(spark, args.dataset)
             .withColumn("events_snapshot_id", F.lit(events_snap))
             .withColumn("orders_snapshot_id", F.lit(orders_snap))
             .withColumn("computed_at", F.current_timestamp())

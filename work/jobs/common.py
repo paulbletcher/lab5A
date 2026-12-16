@@ -22,6 +22,8 @@ from pyspark.sql.types import (
 # Raw exports (read-only evidence) and curated table names.
 DATA_ROOT = Path("/home/jovyan/data")
 DATASETS = {"dev": DATA_ROOT / "dev", "history": DATA_ROOT / "history"}
+# Project folder in the container (jobs, evidence); jobs may write evidence under it.
+WORK_ROOT = Path("/home/jovyan/work")
 TABLES = {
     "events": "events",
     "order_lines": "order_lines",
@@ -31,6 +33,7 @@ TABLES = {
     "reconciliation": "reconciliation",
     "run_log": "run_log",
     "promo_performance": "promo_performance",
+    "correction_outcomes": "correction_outcomes",
 }
 
 # First order export with string customer_id (Phase 1, schema_eras.csv).
@@ -258,6 +261,13 @@ def get_spark(app_name):
             .config("spark.sql.session.timeZone", "UTC")
             .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
             .getOrCreate())
+
+
+def current_snapshot(spark, table):
+    """Snapshot id the table's main branch points at now."""
+    return (spark.table(f"{table}.refs")
+            .filter(F.col("name") == "main")
+            .first()["snapshot_id"])
 
 
 def ensure_namespace(spark, dataset):

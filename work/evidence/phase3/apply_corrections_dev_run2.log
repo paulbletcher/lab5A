@@ -1,0 +1,791 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 10:41:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-16T10:42:00 INFO numexpr.utils NumExpr defaulting to 8 threads.
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 10:42:00 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 10:42:00 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:42:00 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:42:00 INFO ResourceUtils: ==============================================================
+26/12/16 10:42:00 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 10:42:00 INFO ResourceUtils: ==============================================================
+26/12/16 10:42:00 INFO SparkContext: Submitted application: apply_corrections
+26/12/16 10:42:00 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:42:00 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:42:00 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:42:00 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:42:00 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:42:00 INFO Utils: Successfully started service 'sparkDriver' on port 37707.
+26/12/16 10:42:00 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 10:42:00 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 10:42:00 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 10:42:00 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 10:42:00 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 10:42:00 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-ed870d5e-f65b-4480-a994-43667734783f
+26/12/16 10:42:00 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 10:42:00 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 10:42:00 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/12/16 10:42:00 INFO Utils: Successfully started service 'SparkUI' on port 4041.
+26/12/16 10:42:00 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://dc9bf70a47d3:37707/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797417720324
+26/12/16 10:42:00 INFO SparkContext: Added file file:///home/jovyan/work/jobs/common.py at file:///home/jovyan/work/jobs/common.py with timestamp 1797417720324
+26/12/16 10:42:00 INFO Utils: Copying /home/jovyan/work/jobs/common.py to /tmp/spark-15d1a9bd-5b4e-4a9e-b9f7-2a9cc17194e8/userFiles-7b2c81ba-ed1b-466b-a5df-3f0ec235eec2/common.py
+26/12/16 10:42:00 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 10:42:00 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 10:42:01 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 10:42:01 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:42:01 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:42:01 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:42:01 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:42:01 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:42:01 INFO Executor: Starting executor ID driver on host dc9bf70a47d3
+26/12/16 10:42:01 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:42:01 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 10:42:01 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 10:42:01 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@20e7663e for default.
+26/12/16 10:42:01 INFO Executor: Fetching file:///home/jovyan/work/jobs/common.py with timestamp 1797417720324
+26/12/16 10:42:01 INFO Utils: /home/jovyan/work/jobs/common.py has been previously copied to /tmp/spark-15d1a9bd-5b4e-4a9e-b9f7-2a9cc17194e8/userFiles-7b2c81ba-ed1b-466b-a5df-3f0ec235eec2/common.py
+26/12/16 10:42:01 INFO Executor: Fetching spark://dc9bf70a47d3:37707/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797417720324
+26/12/16 10:42:01 INFO TransportClientFactory: Successfully created connection to dc9bf70a47d3/172.19.0.2:37707 after 23 ms (0 ms spent in bootstraps)
+26/12/16 10:42:01 INFO Utils: Fetching spark://dc9bf70a47d3:37707/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-15d1a9bd-5b4e-4a9e-b9f7-2a9cc17194e8/userFiles-7b2c81ba-ed1b-466b-a5df-3f0ec235eec2/fetchFileTemp18018619562996973128.tmp
+26/12/16 10:42:01 INFO Executor: Adding file:/tmp/spark-15d1a9bd-5b4e-4a9e-b9f7-2a9cc17194e8/userFiles-7b2c81ba-ed1b-466b-a5df-3f0ec235eec2/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 10:42:01 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34811.
+26/12/16 10:42:01 INFO NettyBlockTransferService: Server created on dc9bf70a47d3:34811
+26/12/16 10:42:01 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 10:42:01 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, dc9bf70a47d3, 34811, None)
+26/12/16 10:42:01 INFO BlockManagerMasterEndpoint: Registering block manager dc9bf70a47d3:34811 with 2.2 GiB RAM, BlockManagerId(driver, dc9bf70a47d3, 34811, None)
+26/12/16 10:42:01 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, dc9bf70a47d3, 34811, None)
+26/12/16 10:42:01 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, dc9bf70a47d3, 34811, None)
+26/12/16 10:42:01 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797417721050/events_1_local-1797417721050.zstd
+26/12/16 10:42:03 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/16 10:42:03 INFO SharedState: Warehouse path is 'file:/home/jovyan/spark-warehouse'.
+26/12/16 10:42:04 INFO CatalogUtil: Loading custom FileIO implementation: org.apache.iceberg.hadoop.HadoopFileIO
+26/12/16 10:42:05 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.rejected_rows
+26/12/16 10:42:05 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.reconciliation
+26/12/16 10:42:05 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.run_log
+26/12/16 10:42:06 INFO CodeGenerator: Code generated in 164.507559 ms
+26/12/16 10:42:06 INFO MemoryStore: MemoryStore started with capacity 2.2 GiB
+26/12/16 10:42:06 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:06 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 10:42:06 INFO SparkContext: Created broadcast 0 from broadcast at SparkWrite.java:216
+26/12/16 10:42:06 INFO AppendDataExec: Start processing data source write support: IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET). The input RDD has 4 partitions.
+26/12/16 10:42:06 INFO SparkContext: Starting job: append at NativeMethodAccessorImpl.java:0
+26/12/16 10:42:06 INFO DAGScheduler: Got job 0 (append at NativeMethodAccessorImpl.java:0) with 4 output partitions
+26/12/16 10:42:06 INFO DAGScheduler: Final stage: ResultStage 0 (append at NativeMethodAccessorImpl.java:0)
+26/12/16 10:42:06 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:06 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:06 INFO DAGScheduler: Missing parents found for ResultStage 0: List()
+26/12/16 10:42:06 INFO DAGScheduler: Submitting ResultStage 0 (MapPartitionsRDD[5] at append at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/16 10:42:06 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 21.2 KiB, free 2.2 GiB)
+26/12/16 10:42:06 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 9.7 KiB, free 2.2 GiB)
+26/12/16 10:42:06 INFO SparkContext: Created broadcast 1 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:06 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 0 (MapPartitionsRDD[5] at append at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/16 10:42:06 INFO TaskSchedulerImpl: Adding task set 0.0 with 4 tasks resource profile 0
+26/12/16 10:42:06 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 9932 bytes) 
+26/12/16 10:42:06 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 9932 bytes) 
+26/12/16 10:42:06 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 9932 bytes) 
+26/12/16 10:42:06 INFO TaskSetManager: Starting task 3.0 in stage 0.0 (TID 3) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 10034 bytes) 
+26/12/16 10:42:06 INFO Executor: Running task 0.0 in stage 0.0 (TID 0)
+26/12/16 10:42:06 INFO Executor: Running task 3.0 in stage 0.0 (TID 3)
+26/12/16 10:42:06 INFO Executor: Running task 1.0 in stage 0.0 (TID 1)
+26/12/16 10:42:06 INFO Executor: Running task 2.0 in stage 0.0 (TID 2)
+26/12/16 10:42:07 INFO CodeGenerator: Code generated in 19.928625 ms
+26/12/16 10:42:07 INFO FormatModelRegistry: Unable to call register for (org.apache.iceberg.flink.data.FlinkFormatModels). Check for missing jars on the classpath: Cannot find method: register
+26/12/16 10:42:07 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:07 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:07 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:07 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:07 INFO PythonRunner: Times: total = 1067, boot = 672, init = 394, finish = 1
+26/12/16 10:42:07 INFO DataWritingSparkTask: Writer for partition 1 is committing.
+26/12/16 10:42:07 INFO PythonRunner: Times: total = 1088, boot = 663, init = 424, finish = 1
+26/12/16 10:42:07 INFO DataWritingSparkTask: Writer for partition 2 is committing.
+26/12/16 10:42:07 INFO PythonRunner: Times: total = 1132, boot = 657, init = 474, finish = 1
+26/12/16 10:42:07 INFO DataWritingSparkTask: Writer for partition 0 is committing.
+26/12/16 10:42:07 INFO PythonRunner: Times: total = 1133, boot = 668, init = 464, finish = 1
+26/12/16 10:42:07 INFO DataWritingSparkTask: Writer for partition 3 is committing.
+26/12/16 10:42:07 INFO DataWritingSparkTask: Committed partition 2 (task 2, attempt 0, stage 0.0)
+26/12/16 10:42:07 INFO DataWritingSparkTask: Committed partition 0 (task 0, attempt 0, stage 0.0)
+26/12/16 10:42:07 INFO DataWritingSparkTask: Committed partition 1 (task 1, attempt 0, stage 0.0)
+26/12/16 10:42:07 INFO Executor: Finished task 2.0 in stage 0.0 (TID 2). 5514 bytes result sent to driver
+26/12/16 10:42:07 INFO Executor: Finished task 1.0 in stage 0.0 (TID 1). 5514 bytes result sent to driver
+26/12/16 10:42:07 INFO Executor: Finished task 0.0 in stage 0.0 (TID 0). 5514 bytes result sent to driver
+26/12/16 10:42:07 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 1376 ms on dc9bf70a47d3 (executor driver) (1/4)
+26/12/16 10:42:07 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 1380 ms on dc9bf70a47d3 (executor driver) (2/4)
+26/12/16 10:42:07 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 1403 ms on dc9bf70a47d3 (executor driver) (3/4)
+26/12/16 10:42:07 INFO PythonAccumulatorV2: Connected to AccumulatorServer at host: 127.0.0.1 port: 54963
+26/12/16 10:42:08 INFO DataWritingSparkTask: Committed partition 3 (task 3, attempt 0, stage 0.0)
+26/12/16 10:42:08 INFO Executor: Finished task 3.0 in stage 0.0 (TID 3). 8568 bytes result sent to driver
+26/12/16 10:42:08 INFO TaskSetManager: Finished task 3.0 in stage 0.0 (TID 3) in 1699 ms on dc9bf70a47d3 (executor driver) (4/4)
+26/12/16 10:42:08 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/12/16 10:42:08 INFO DAGScheduler: ResultStage 0 (append at NativeMethodAccessorImpl.java:0) finished in 1793 ms
+26/12/16 10:42:08 INFO DAGScheduler: Job 0 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:08 INFO TaskSchedulerImpl: Canceling stage 0
+26/12/16 10:42:08 INFO TaskSchedulerImpl: Killing all running tasks in stage 0: Stage finished
+26/12/16 10:42:08 INFO DAGScheduler: Job 0 finished: append at NativeMethodAccessorImpl.java:0, took 1831.12401 ms
+26/12/16 10:42:08 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET) is committing.
+26/12/16 10:42:08 INFO SparkWrite: Committing append with 1 new data files to table lake.kloudkart_dev.run_log
+26/12/16 10:42:08 INFO HadoopTableOperations: Committed a new metadata file /home/jovyan/lake/warehouse/kloudkart_dev/run_log/metadata/v24.metadata.json
+26/12/16 10:42:08 INFO SnapshotProducer: Committed snapshot 2210209587320757181 (MergeAppend)
+26/12/16 10:42:08 INFO LoggingMetricsReporter: Received metrics report: CommitReport{tableName=lake.kloudkart_dev.run_log, snapshotId=2210209587320757181, sequenceNumber=23, operation=append, commitMetrics=CommitMetricsResult{totalDuration=TimerResult{timeUnit=NANOSECONDS, totalDuration=PT0.236711614S, count=1}, attempts=CounterResult{unit=COUNT, value=1}, addedDataFiles=CounterResult{unit=COUNT, value=1}, removedDataFiles=null, totalDataFiles=CounterResult{unit=COUNT, value=23}, addedDeleteFiles=null, addedEqualityDeleteFiles=null, addedPositionalDeleteFiles=null, addedDVs=null, removedDeleteFiles=null, removedEqualityDeleteFiles=null, removedPositionalDeleteFiles=null, removedDVs=null, totalDeleteFiles=CounterResult{unit=COUNT, value=0}, addedRecords=CounterResult{unit=COUNT, value=1}, removedRecords=null, totalRecords=CounterResult{unit=COUNT, value=23}, addedFilesSizeInBytes=CounterResult{unit=BYTES, value=2408}, removedFilesSizeInBytes=null, totalFilesSizeInBytes=CounterResult{unit=BYTES, value=56516}, addedPositionalDeletes=null, removedPositionalDeletes=null, totalPositionalDeletes=CounterResult{unit=COUNT, value=0}, addedEqualityDeletes=null, removedEqualityDeletes=null, totalEqualityDeletes=CounterResult{unit=COUNT, value=0}, manifestsCreated=CounterResult{unit=COUNT, value=1}, manifestsReplaced=CounterResult{unit=COUNT, value=0}, manifestsKept=CounterResult{unit=COUNT, value=22}, manifestEntriesProcessed=null}, metadata={engine-version=4.1.2, app-id=local-1797417721050, engine-name=spark, iceberg-version=Apache Iceberg 1.11.0 (commit 6976e020b894f6a6777704df2b8c4458cb291ae9), app-name=apply_corrections}}
+26/12/16 10:42:08 INFO SparkWrite: Committed in 259 ms
+26/12/16 10:42:08 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET) committed.
+2026-12-16T10:42:08 INFO apply_corrections run d1ccd48600684773859447590d6083d0 started
+26/12/16 10:42:08 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.order_lines.refs
+26/12/16 10:42:08 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.order_lines
+26/12/16 10:42:08 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.order_lines.refs
+Pushed Filters: name = 'main'
+Post-Scan Filters: (name#40 = main)
+           
+26/12/16 10:42:08 INFO V2ScanRelationPushDown: 
+Output: name#40, type#41, snapshot_id#42L, max_reference_age_in_ms#43L, min_snapshots_to_keep#44, max_snapshot_age_in_ms#45L
+           
+26/12/16 10:42:08 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 1 partition(s) for table lake.kloudkart_dev.order_lines.refs
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO SparkContext: Created broadcast 2 from first at /home/jovyan/work/jobs/common.py:268
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO SparkContext: Created broadcast 3 from first at /home/jovyan/work/jobs/common.py:268
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO SparkContext: Created broadcast 4 from first at /home/jovyan/work/jobs/common.py:268
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_5 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_5_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 10:42:08 INFO SparkContext: Created broadcast 5 from first at /home/jovyan/work/jobs/common.py:268
+26/12/16 10:42:08 INFO CodeGenerator: Code generated in 13.26725 ms
+26/12/16 10:42:08 INFO SparkContext: Starting job: first at /home/jovyan/work/jobs/common.py:268
+26/12/16 10:42:08 INFO DAGScheduler: Got job 1 (first at /home/jovyan/work/jobs/common.py:268) with 1 output partitions
+26/12/16 10:42:08 INFO DAGScheduler: Final stage: ResultStage 1 (first at /home/jovyan/work/jobs/common.py:268)
+26/12/16 10:42:08 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:08 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:08 INFO DAGScheduler: Missing parents found for ResultStage 1: List()
+26/12/16 10:42:08 INFO DAGScheduler: Submitting ResultStage 1 (MapPartitionsRDD[9] at first at /home/jovyan/work/jobs/common.py:268), which has no missing parents
+26/12/16 10:42:08 INFO MemoryStore: Block broadcast_6 stored as values in memory (estimated size 13.3 KiB, free 2.2 GiB)
+26/12/16 10:42:09 INFO MemoryStore: Block broadcast_6_piece0 stored as bytes in memory (estimated size 5.6 KiB, free 2.2 GiB)
+26/12/16 10:42:09 INFO SparkContext: Created broadcast 6 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:09 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 1 (MapPartitionsRDD[9] at first at /home/jovyan/work/jobs/common.py:268) (first 15 tasks are for partitions Vector(0))
+26/12/16 10:42:09 INFO TaskSchedulerImpl: Adding task set 1.0 with 1 tasks resource profile 0
+26/12/16 10:42:09 INFO TaskSetManager: Starting task 0.0 in stage 1.0 (TID 4) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 14401 bytes) 
+26/12/16 10:42:09 INFO Executor: Running task 0.0 in stage 1.0 (TID 4)
+26/12/16 10:42:09 INFO CodeGenerator: Code generated in 32.826541 ms
+26/12/16 10:42:09 INFO Executor: Finished task 0.0 in stage 1.0 (TID 4). 4343 bytes result sent to driver
+26/12/16 10:42:09 INFO TaskSetManager: Finished task 0.0 in stage 1.0 (TID 4) in 113 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 10:42:09 INFO TaskSchedulerImpl: Removed TaskSet 1.0 whose tasks have all completed, from pool 
+26/12/16 10:42:09 INFO DAGScheduler: ResultStage 1 (first at /home/jovyan/work/jobs/common.py:268) finished in 148 ms
+26/12/16 10:42:09 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:09 INFO TaskSchedulerImpl: Canceling stage 1
+26/12/16 10:42:09 INFO TaskSchedulerImpl: Killing all running tasks in stage 1: Stage finished
+26/12/16 10:42:09 INFO DAGScheduler: Job 1 finished: first at /home/jovyan/work/jobs/common.py:268, took 172.770144 ms
+2026-12-16T10:42:09 INFO apply_corrections corrections: header OK
+26/12/16 10:42:09 INFO InMemoryFileIndex: It took 16 ms to list leaf files for 1 paths.
+26/12/16 10:42:09 INFO FileSourceStrategy: Pushed Filters: 
+26/12/16 10:42:09 INFO FileSourceStrategy: Post-Scan Filters: Set()
+26/12/16 10:42:09 INFO CodeGenerator: Code generated in 14.910292 ms
+26/12/16 10:42:09 INFO MemoryStore: Block broadcast_7 stored as values in memory (estimated size 216.8 KiB, free 2.2 GiB)
+26/12/16 10:42:09 INFO MemoryStore: Block broadcast_7_piece0 stored as bytes in memory (estimated size 39.4 KiB, free 2.2 GiB)
+26/12/16 10:42:09 INFO SparkContext: Created broadcast 7 from $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 10:42:09 INFO FileSourceScanExec: Planning scan with bin packing, max size: 4194304 bytes, open cost is considered as scanning 4194304 bytes.
+26/12/16 10:42:09 INFO DAGScheduler: Registering RDD 13 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 0
+26/12/16 10:42:09 INFO DAGScheduler: Got map stage job 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 10:42:09 INFO DAGScheduler: Final stage: ShuffleMapStage 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 10:42:09 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:09 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:09 INFO DAGScheduler: Missing parents found for ShuffleMapStage 2: List()
+26/12/16 10:42:09 INFO DAGScheduler: Submitting ShuffleMapStage 2 (MapPartitionsRDD[13] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 10:42:09 INFO MemoryStore: Block broadcast_8 stored as values in memory (estimated size 19.9 KiB, free 2.2 GiB)
+26/12/16 10:42:09 INFO MemoryStore: Block broadcast_8_piece0 stored as bytes in memory (estimated size 9.7 KiB, free 2.2 GiB)
+26/12/16 10:42:09 INFO SparkContext: Created broadcast 8 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:09 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 2 (MapPartitionsRDD[13] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 10:42:09 INFO TaskSchedulerImpl: Adding task set 2.0 with 1 tasks resource profile 0
+26/12/16 10:42:09 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 5) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 10504 bytes) 
+26/12/16 10:42:09 INFO Executor: Running task 0.0 in stage 2.0 (TID 5)
+26/12/16 10:42:09 INFO CodeGenerator: Code generated in 42.273764 ms
+26/12/16 10:42:10 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 10:42:10 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 10:42:10 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 10:42:10 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 10:42:10 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:42:10 INFO FileScanRDD: Reading File path: file:///home/jovyan/data/dev/corrections/finance_corrections.csv, range: 0-2553, partition values: [empty row]
+26/12/16 10:42:10 INFO CodeGenerator: Code generated in 9.20683 ms
+26/12/16 10:42:10 INFO Executor: Finished task 0.0 in stage 2.0 (TID 5). 2007 bytes result sent to driver
+26/12/16 10:42:10 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 5) in 261 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 10:42:10 INFO TaskSchedulerImpl: Removed TaskSet 2.0 whose tasks have all completed, from pool 
+26/12/16 10:42:10 INFO DAGScheduler: ShuffleMapStage 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 345 ms
+26/12/16 10:42:10 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 10:42:10 INFO DAGScheduler: running: HashSet()
+26/12/16 10:42:10 INFO DAGScheduler: waiting: HashSet()
+26/12/16 10:42:10 INFO DAGScheduler: failed: HashSet()
+26/12/16 10:42:10 INFO CodeGenerator: Code generated in 10.424379 ms
+26/12/16 10:42:10 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 10:42:10 INFO DAGScheduler: Got job 3 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 10:42:10 INFO DAGScheduler: Final stage: ResultStage 4 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 10:42:10 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 3)
+26/12/16 10:42:10 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:10 INFO DAGScheduler: Missing parents found for ResultStage 4: List()
+26/12/16 10:42:10 INFO DAGScheduler: Submitting ResultStage 4 (MapPartitionsRDD[16] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_9 stored as values in memory (estimated size 13.8 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_9_piece0 stored as bytes in memory (estimated size 6.6 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO SparkContext: Created broadcast 9 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:10 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 4 (MapPartitionsRDD[16] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 10:42:10 INFO TaskSchedulerImpl: Adding task set 4.0 with 1 tasks resource profile 0
+26/12/16 10:42:10 INFO TaskSetManager: Starting task 0.0 in stage 4.0 (TID 6) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 10:42:10 INFO Executor: Running task 0.0 in stage 4.0 (TID 6)
+26/12/16 10:42:10 INFO ShuffleBlockFetcherIterator: Getting 1 (60.0 B) non-empty blocks including 1 (60.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 10:42:10 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 13 ms
+26/12/16 10:42:10 INFO CodeGenerator: Code generated in 11.277336 ms
+26/12/16 10:42:10 INFO Executor: Finished task 0.0 in stage 4.0 (TID 6). 3895 bytes result sent to driver
+26/12/16 10:42:10 INFO TaskSetManager: Finished task 0.0 in stage 4.0 (TID 6) in 72 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 10:42:10 INFO TaskSchedulerImpl: Removed TaskSet 4.0 whose tasks have all completed, from pool 
+26/12/16 10:42:10 INFO DAGScheduler: ResultStage 4 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 88 ms
+26/12/16 10:42:10 INFO DAGScheduler: Job 3 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:10 INFO TaskSchedulerImpl: Canceling stage 4
+26/12/16 10:42:10 INFO TaskSchedulerImpl: Killing all running tasks in stage 4: Stage finished
+26/12/16 10:42:10 INFO DAGScheduler: Job 3 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 101.237322 ms
+26/12/16 10:42:10 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.order_lines
+Pushed Filters: order_id IS NOT NULL, line_no IS NOT NULL
+Post-Scan Filters: isnotnull(order_id#74),isnotnull(line_no#75)
+           
+26/12/16 10:42:10 INFO V2ScanRelationPushDown: 
+Output: order_id#74, line_no#75, quantity#78, unit_price_ghs#79, discount_ghs#80
+           
+26/12/16 10:42:10 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 6683712226052713265 created at 2026-12-16T10:41:50.764+00:00 with filter (order_id IS NOT NULL AND line_no IS NOT NULL)
+26/12/16 10:42:10 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 10:42:10 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 6 partition(s) for table lake.kloudkart_dev.order_lines
+26/12/16 10:42:10 INFO FileSourceStrategy: Pushed Filters: 
+26/12/16 10:42:10 INFO FileSourceStrategy: Post-Scan Filters: Set()
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_10 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_10_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO SparkContext: Created broadcast 10 from collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_11 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_11_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO SparkContext: Created broadcast 11 from collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_12 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_12_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO SparkContext: Created broadcast 12 from collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_13 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_13_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO SparkContext: Created broadcast 13 from collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:10 INFO CodeGenerator: Code generated in 13.125014 ms
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_14 stored as values in memory (estimated size 216.8 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO MemoryStore: Block broadcast_14_piece0 stored as bytes in memory (estimated size 39.4 KiB, free 2.2 GiB)
+26/12/16 10:42:10 INFO SparkContext: Created broadcast 14 from collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:10 INFO FileSourceScanExec: Planning scan with bin packing, max size: 4194304 bytes, open cost is considered as scanning 4194304 bytes.
+26/12/16 10:42:10 INFO DAGScheduler: Registering RDD 20 (collect at /home/jovyan/work/jobs/apply_corrections.py:120) as input to shuffle 1
+26/12/16 10:42:10 INFO DAGScheduler: Got map stage job 4 (collect at /home/jovyan/work/jobs/apply_corrections.py:120) with 1 output partitions
+26/12/16 10:42:10 INFO DAGScheduler: Final stage: ShuffleMapStage 5 (collect at /home/jovyan/work/jobs/apply_corrections.py:120)
+26/12/16 10:42:10 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:10 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:10 INFO DAGScheduler: Missing parents found for ShuffleMapStage 5: List()
+26/12/16 10:42:10 INFO DAGScheduler: Submitting ShuffleMapStage 5 (MapPartitionsRDD[20] at collect at /home/jovyan/work/jobs/apply_corrections.py:120), which has no missing parents
+26/12/16 10:42:10 INFO CodeGenerator: Code generated in 36.652095 ms
+26/12/16 10:42:11 INFO MemoryStore: Block broadcast_15 stored as values in memory (estimated size 20.7 KiB, free 2.2 GiB)
+26/12/16 10:42:11 INFO MemoryStore: Block broadcast_15_piece0 stored as bytes in memory (estimated size 9.8 KiB, free 2.2 GiB)
+26/12/16 10:42:11 INFO SparkContext: Created broadcast 15 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:11 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 5 (MapPartitionsRDD[20] at collect at /home/jovyan/work/jobs/apply_corrections.py:120) (first 15 tasks are for partitions Vector(0))
+26/12/16 10:42:11 INFO TaskSchedulerImpl: Adding task set 5.0 with 1 tasks resource profile 0
+26/12/16 10:42:11 INFO TaskSetManager: Starting task 0.0 in stage 5.0 (TID 7) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 10504 bytes) 
+26/12/16 10:42:11 INFO Executor: Running task 0.0 in stage 5.0 (TID 7)
+26/12/16 10:42:11 INFO SparkContext: Starting job: collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:11 INFO DAGScheduler: Got job 5 (collect at /home/jovyan/work/jobs/apply_corrections.py:120) with 6 output partitions
+26/12/16 10:42:11 INFO DAGScheduler: Final stage: ResultStage 6 (collect at /home/jovyan/work/jobs/apply_corrections.py:120)
+26/12/16 10:42:11 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:11 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:11 INFO DAGScheduler: Missing parents found for ResultStage 6: List()
+26/12/16 10:42:11 INFO DAGScheduler: Submitting ResultStage 6 (MapPartitionsRDD[24] at collect at /home/jovyan/work/jobs/apply_corrections.py:120), which has no missing parents
+26/12/16 10:42:11 INFO MemoryStore: Block broadcast_16 stored as values in memory (estimated size 19.0 KiB, free 2.2 GiB)
+26/12/16 10:42:11 INFO MemoryStore: Block broadcast_16_piece0 stored as bytes in memory (estimated size 7.5 KiB, free 2.2 GiB)
+26/12/16 10:42:11 INFO CodeGenerator: Code generated in 18.202088 ms
+26/12/16 10:42:11 INFO SparkContext: Created broadcast 16 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:11 INFO DAGScheduler: Submitting 6 missing tasks from ResultStage 6 (MapPartitionsRDD[24] at collect at /home/jovyan/work/jobs/apply_corrections.py:120) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5))
+26/12/16 10:42:11 INFO TaskSchedulerImpl: Adding task set 6.0 with 6 tasks resource profile 0
+26/12/16 10:42:11 INFO TaskSetManager: Starting task 0.0 in stage 6.0 (TID 8) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 19442 bytes) 
+26/12/16 10:42:11 INFO TaskSetManager: Starting task 1.0 in stage 6.0 (TID 9) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18790 bytes) 
+26/12/16 10:42:11 INFO TaskSetManager: Starting task 2.0 in stage 6.0 (TID 10) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18790 bytes) 
+26/12/16 10:42:11 INFO Executor: Running task 0.0 in stage 6.0 (TID 8)
+26/12/16 10:42:11 INFO Executor: Running task 1.0 in stage 6.0 (TID 9)
+26/12/16 10:42:11 INFO Executor: Running task 2.0 in stage 6.0 (TID 10)
+26/12/16 10:42:11 INFO CodeGenerator: Code generated in 49.653489 ms
+26/12/16 10:42:11 INFO FileScanRDD: Reading File path: file:///home/jovyan/data/dev/corrections/finance_corrections.csv, range: 0-2553, partition values: [empty row]
+26/12/16 10:42:11 INFO CodeGenerator: Code generated in 21.093844 ms
+26/12/16 10:42:11 INFO CodeGenerator: Code generated in 12.789462 ms
+26/12/16 10:42:11 INFO Executor: Finished task 0.0 in stage 5.0 (TID 7). 2041 bytes result sent to driver
+26/12/16 10:42:11 INFO TaskSetManager: Starting task 3.0 in stage 6.0 (TID 11) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18790 bytes) 
+26/12/16 10:42:11 INFO TaskSetManager: Finished task 0.0 in stage 5.0 (TID 7) in 214 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 10:42:11 INFO TaskSchedulerImpl: Removed TaskSet 5.0 whose tasks have all completed, from pool 
+26/12/16 10:42:11 INFO DAGScheduler: ShuffleMapStage 5 (collect at /home/jovyan/work/jobs/apply_corrections.py:120) finished in 231 ms
+26/12/16 10:42:11 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 10:42:11 INFO DAGScheduler: running: HashSet(ResultStage 6)
+26/12/16 10:42:11 INFO DAGScheduler: waiting: HashSet()
+26/12/16 10:42:11 INFO Executor: Running task 3.0 in stage 6.0 (TID 11)
+26/12/16 10:42:11 INFO DAGScheduler: failed: HashSet()
+26/12/16 10:42:11 INFO VectorizedSparkParquetReaders: Enabling arrow.enable_unsafe_memory_access
+26/12/16 10:42:11 INFO VectorizedSparkParquetReaders: Disabling arrow.enable_null_check_for_get
+26/12/16 10:42:11 INFO BaseAllocator: Debug mode disabled. Enable with the VM option -Darrow.memory.debug.allocator=true.
+26/12/16 10:42:11 INFO DefaultAllocationManagerOption: allocation manager type not specified, using netty as the default type
+26/12/16 10:42:11 INFO CheckAllocator: Using DefaultAllocationManager at memory/DefaultAllocationManagerFactory.class
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO Executor: Finished task 0.0 in stage 6.0 (TID 8). 223499 bytes result sent to driver
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO TaskSetManager: Starting task 4.0 in stage 6.0 (TID 12) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18790 bytes) 
+26/12/16 10:42:11 INFO Executor: Running task 4.0 in stage 6.0 (TID 12)
+26/12/16 10:42:11 INFO TaskSetManager: Finished task 0.0 in stage 6.0 (TID 8) in 748 ms on dc9bf70a47d3 (executor driver) (1/6)
+26/12/16 10:42:11 INFO Executor: Finished task 2.0 in stage 6.0 (TID 10). 245121 bytes result sent to driver
+26/12/16 10:42:11 INFO Executor: Finished task 3.0 in stage 6.0 (TID 11). 239531 bytes result sent to driver
+26/12/16 10:42:11 INFO TaskSetManager: Finished task 2.0 in stage 6.0 (TID 10) in 741 ms on dc9bf70a47d3 (executor driver) (2/6)
+26/12/16 10:42:11 INFO TaskSetManager: Starting task 5.0 in stage 6.0 (TID 13) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18790 bytes) 
+26/12/16 10:42:11 INFO Executor: Finished task 1.0 in stage 6.0 (TID 9). 243204 bytes result sent to driver
+26/12/16 10:42:11 INFO Executor: Running task 5.0 in stage 6.0 (TID 13)
+26/12/16 10:42:11 INFO TaskSetManager: Finished task 1.0 in stage 6.0 (TID 9) in 749 ms on dc9bf70a47d3 (executor driver) (3/6)
+26/12/16 10:42:11 INFO TaskSetManager: Finished task 3.0 in stage 6.0 (TID 11) in 580 ms on dc9bf70a47d3 (executor driver) (4/6)
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:11 INFO Executor: Finished task 4.0 in stage 6.0 (TID 12). 255136 bytes result sent to driver
+26/12/16 10:42:11 INFO TaskSetManager: Finished task 4.0 in stage 6.0 (TID 12) in 160 ms on dc9bf70a47d3 (executor driver) (5/6)
+26/12/16 10:42:11 INFO Executor: Finished task 5.0 in stage 6.0 (TID 13). 180929 bytes result sent to driver
+26/12/16 10:42:11 INFO TaskSetManager: Finished task 5.0 in stage 6.0 (TID 13) in 121 ms on dc9bf70a47d3 (executor driver) (6/6)
+26/12/16 10:42:11 INFO TaskSchedulerImpl: Removed TaskSet 6.0 whose tasks have all completed, from pool 
+26/12/16 10:42:11 INFO DAGScheduler: ResultStage 6 (collect at /home/jovyan/work/jobs/apply_corrections.py:120) finished in 888 ms
+26/12/16 10:42:11 INFO DAGScheduler: Job 5 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:11 INFO TaskSchedulerImpl: Canceling stage 6
+26/12/16 10:42:11 INFO TaskSchedulerImpl: Killing all running tasks in stage 6: Stage finished
+26/12/16 10:42:11 INFO DAGScheduler: Job 5 finished: collect at /home/jovyan/work/jobs/apply_corrections.py:120, took 895.014872 ms
+26/12/16 10:42:11 INFO CodeGenerator: Code generated in 6.969244 ms
+26/12/16 10:42:12 INFO MemoryStore: Block broadcast_17 stored as values in memory (estimated size 36.0 MiB, free 2.2 GiB)
+26/12/16 10:42:12 INFO MemoryStore: Block broadcast_17_piece0 stored as bytes in memory (estimated size 2.6 MiB, free 2.2 GiB)
+26/12/16 10:42:12 INFO SparkContext: Created broadcast 17 from collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:12 INFO ShufflePartitionsUtil: For shuffle(1, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 12.366413 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 12.473064 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 8.022998 ms
+26/12/16 10:42:12 INFO SparkContext: Starting job: collect at /home/jovyan/work/jobs/apply_corrections.py:120
+26/12/16 10:42:12 INFO DAGScheduler: Got job 6 (collect at /home/jovyan/work/jobs/apply_corrections.py:120) with 1 output partitions
+26/12/16 10:42:12 INFO DAGScheduler: Final stage: ResultStage 8 (collect at /home/jovyan/work/jobs/apply_corrections.py:120)
+26/12/16 10:42:12 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 7)
+26/12/16 10:42:12 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:12 INFO DAGScheduler: Missing parents found for ResultStage 8: List()
+26/12/16 10:42:12 INFO DAGScheduler: Submitting ResultStage 8 (MapPartitionsRDD[31] at collect at /home/jovyan/work/jobs/apply_corrections.py:120), which has no missing parents
+26/12/16 10:42:12 INFO MemoryStore: Block broadcast_18 stored as values in memory (estimated size 51.4 KiB, free 2.2 GiB)
+26/12/16 10:42:12 INFO MemoryStore: Block broadcast_18_piece0 stored as bytes in memory (estimated size 21.3 KiB, free 2.2 GiB)
+26/12/16 10:42:12 INFO SparkContext: Created broadcast 18 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:12 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 8 (MapPartitionsRDD[31] at collect at /home/jovyan/work/jobs/apply_corrections.py:120) (first 15 tasks are for partitions Vector(0))
+26/12/16 10:42:12 INFO TaskSchedulerImpl: Adding task set 8.0 with 1 tasks resource profile 0
+26/12/16 10:42:12 INFO TaskSetManager: Starting task 0.0 in stage 8.0 (TID 14) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 10:42:12 INFO Executor: Running task 0.0 in stage 8.0 (TID 14)
+26/12/16 10:42:12 INFO ShuffleBlockFetcherIterator: Getting 1 (4.8 KiB) non-empty blocks including 1 (4.8 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 10:42:12 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 1 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 11.140136 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 23.720734 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 7.955397 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 11.217289 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 7.685187 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 4.415289 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 5.014794 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 9.837042 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 6.926917 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 7.132902 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 5.483824 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 4.836448 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 7.398833 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 4.587442 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 11.033874 ms
+26/12/16 10:42:12 INFO Executor: Finished task 0.0 in stage 8.0 (TID 14). 5867 bytes result sent to driver
+26/12/16 10:42:12 INFO TaskSetManager: Finished task 0.0 in stage 8.0 (TID 14) in 277 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 10:42:12 INFO TaskSchedulerImpl: Removed TaskSet 8.0 whose tasks have all completed, from pool 
+26/12/16 10:42:12 INFO DAGScheduler: ResultStage 8 (collect at /home/jovyan/work/jobs/apply_corrections.py:120) finished in 289 ms
+26/12/16 10:42:12 INFO DAGScheduler: Job 6 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:12 INFO TaskSchedulerImpl: Canceling stage 8
+26/12/16 10:42:12 INFO TaskSchedulerImpl: Killing all running tasks in stage 8: Stage finished
+26/12/16 10:42:12 INFO DAGScheduler: Job 6 finished: collect at /home/jovyan/work/jobs/apply_corrections.py:120, took 296.185053 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 33.838333 ms
+26/12/16 10:42:12 INFO DAGScheduler: Registering RDD 38 (collect at /home/jovyan/work/jobs/apply_corrections.py:121) as input to shuffle 2
+26/12/16 10:42:12 INFO DAGScheduler: Got map stage job 7 (collect at /home/jovyan/work/jobs/apply_corrections.py:121) with 4 output partitions
+26/12/16 10:42:12 INFO DAGScheduler: Final stage: ShuffleMapStage 9 (collect at /home/jovyan/work/jobs/apply_corrections.py:121)
+26/12/16 10:42:12 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:12 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:12 INFO DAGScheduler: Missing parents found for ShuffleMapStage 9: List()
+26/12/16 10:42:12 INFO DAGScheduler: Submitting ShuffleMapStage 9 (MapPartitionsRDD[38] at collect at /home/jovyan/work/jobs/apply_corrections.py:121), which has no missing parents
+26/12/16 10:42:12 INFO MemoryStore: Block broadcast_19 stored as values in memory (estimated size 32.7 KiB, free 2.2 GiB)
+26/12/16 10:42:12 INFO MemoryStore: Block broadcast_19_piece0 stored as bytes in memory (estimated size 15.1 KiB, free 2.2 GiB)
+26/12/16 10:42:12 INFO SparkContext: Created broadcast 19 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:12 INFO DAGScheduler: Submitting 4 missing tasks from ShuffleMapStage 9 (MapPartitionsRDD[38] at collect at /home/jovyan/work/jobs/apply_corrections.py:121) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/16 10:42:12 INFO TaskSchedulerImpl: Adding task set 9.0 with 4 tasks resource profile 0
+26/12/16 10:42:12 INFO TaskSetManager: Starting task 0.0 in stage 9.0 (TID 15) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 10999 bytes) 
+26/12/16 10:42:12 INFO TaskSetManager: Starting task 1.0 in stage 9.0 (TID 16) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 11003 bytes) 
+26/12/16 10:42:12 INFO TaskSetManager: Starting task 2.0 in stage 9.0 (TID 17) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 10985 bytes) 
+26/12/16 10:42:12 INFO TaskSetManager: Starting task 3.0 in stage 9.0 (TID 18) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 11219 bytes) 
+26/12/16 10:42:12 INFO Executor: Running task 2.0 in stage 9.0 (TID 17)
+26/12/16 10:42:12 INFO Executor: Running task 0.0 in stage 9.0 (TID 15)
+26/12/16 10:42:12 INFO Executor: Running task 3.0 in stage 9.0 (TID 18)
+26/12/16 10:42:12 INFO Executor: Running task 1.0 in stage 9.0 (TID 16)
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 17.951921 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 6.574668 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 3.723737 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 7.008458 ms
+26/12/16 10:42:12 INFO CodeGenerator: Code generated in 7.035199 ms
+26/12/16 10:42:12 INFO PythonRunner: Times: total = 86, boot = -5112, init = 5197, finish = 1
+26/12/16 10:42:12 INFO PythonRunner: Times: total = 85, boot = -5118, init = 5202, finish = 1
+26/12/16 10:42:12 INFO PythonRunner: Times: total = 137, boot = -5162, init = 5248, finish = 51
+26/12/16 10:42:12 INFO Executor: Finished task 3.0 in stage 9.0 (TID 18). 3039 bytes result sent to driver
+26/12/16 10:42:12 INFO Executor: Finished task 0.0 in stage 9.0 (TID 15). 3082 bytes result sent to driver
+26/12/16 10:42:12 INFO PythonRunner: Times: total = 134, boot = -5135, init = 5220, finish = 49
+26/12/16 10:42:12 INFO TaskSetManager: Finished task 3.0 in stage 9.0 (TID 18) in 167 ms on dc9bf70a47d3 (executor driver) (1/4)
+26/12/16 10:42:12 INFO TaskSetManager: Finished task 0.0 in stage 9.0 (TID 15) in 170 ms on dc9bf70a47d3 (executor driver) (2/4)
+26/12/16 10:42:12 INFO Executor: Finished task 1.0 in stage 9.0 (TID 16). 3039 bytes result sent to driver
+26/12/16 10:42:12 INFO Executor: Finished task 2.0 in stage 9.0 (TID 17). 3039 bytes result sent to driver
+26/12/16 10:42:12 INFO TaskSetManager: Finished task 1.0 in stage 9.0 (TID 16) in 181 ms on dc9bf70a47d3 (executor driver) (3/4)
+26/12/16 10:42:12 INFO TaskSetManager: Finished task 2.0 in stage 9.0 (TID 17) in 181 ms on dc9bf70a47d3 (executor driver) (4/4)
+26/12/16 10:42:12 INFO TaskSchedulerImpl: Removed TaskSet 9.0 whose tasks have all completed, from pool 
+26/12/16 10:42:12 INFO DAGScheduler: ShuffleMapStage 9 (collect at /home/jovyan/work/jobs/apply_corrections.py:121) finished in 196 ms
+26/12/16 10:42:12 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 10:42:12 INFO DAGScheduler: running: HashSet()
+26/12/16 10:42:12 INFO DAGScheduler: waiting: HashSet()
+26/12/16 10:42:12 INFO DAGScheduler: failed: HashSet()
+26/12/16 10:42:12 INFO ShufflePartitionsUtil: For shuffle(2, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 10:42:12 INFO HashAggregateExec: spark.sql.codegen.aggregate.map.twolevel.enabled is set to true, but current version of codegened fast hashmap does not support this aggregate.
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 58.038631 ms
+26/12/16 10:42:13 INFO SparkContext: Starting job: collect at /home/jovyan/work/jobs/apply_corrections.py:121
+26/12/16 10:42:13 INFO DAGScheduler: Got job 8 (collect at /home/jovyan/work/jobs/apply_corrections.py:121) with 1 output partitions
+26/12/16 10:42:13 INFO DAGScheduler: Final stage: ResultStage 11 (collect at /home/jovyan/work/jobs/apply_corrections.py:121)
+26/12/16 10:42:13 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 10)
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents found for ResultStage 11: List()
+26/12/16 10:42:13 INFO DAGScheduler: Submitting ResultStage 11 (MapPartitionsRDD[41] at collect at /home/jovyan/work/jobs/apply_corrections.py:121), which has no missing parents
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_20 stored as values in memory (estimated size 36.8 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_20_piece0 stored as bytes in memory (estimated size 17.0 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 20 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:13 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 11 (MapPartitionsRDD[41] at collect at /home/jovyan/work/jobs/apply_corrections.py:121) (first 15 tasks are for partitions Vector(0))
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Adding task set 11.0 with 1 tasks resource profile 0
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 0.0 in stage 11.0 (TID 19) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 10:42:13 INFO Executor: Running task 0.0 in stage 11.0 (TID 19)
+26/12/16 10:42:13 INFO ShuffleBlockFetcherIterator: Getting 4 (560.0 B) non-empty blocks including 4 (560.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 10:42:13 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 2 ms
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 19.264817 ms
+26/12/16 10:42:13 INFO Executor: Finished task 0.0 in stage 11.0 (TID 19). 5263 bytes result sent to driver
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 0.0 in stage 11.0 (TID 19) in 88 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Removed TaskSet 11.0 whose tasks have all completed, from pool 
+26/12/16 10:42:13 INFO DAGScheduler: ResultStage 11 (collect at /home/jovyan/work/jobs/apply_corrections.py:121) finished in 101 ms
+26/12/16 10:42:13 INFO DAGScheduler: Job 8 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Canceling stage 11
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Killing all running tasks in stage 11: Stage finished
+26/12/16 10:42:13 INFO DAGScheduler: Job 8 finished: collect at /home/jovyan/work/jobs/apply_corrections.py:121, took 108.126777 ms
+2026-12-16T10:42:13 INFO apply_corrections 35 correction rows; order_lines snapshot before 6683712226052713265; outcomes {'already_applied': 28, 'duplicate': 2, 'rejected_unknown': 5}
+2026-12-16T10:42:13 INFO apply_corrections nothing to change; no merge, no new snapshot
+26/12/16 10:42:13 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.order_lines
+Pushed Filters: discount_ghs IS NOT NULL, order_id IS NOT NULL, line_no IS NOT NULL
+Post-Scan Filters: isnotnull(discount_ghs#147),isnotnull(order_id#141),isnotnull(line_no#142)
+           
+26/12/16 10:42:13 INFO V2ScanRelationPushDown: 
+Output: order_id#141, line_no#142, discount_ghs#147
+           
+26/12/16 10:42:13 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 6683712226052713265 created at 2026-12-16T10:41:50.764+00:00 with filter ((discount_ghs IS NOT NULL AND order_id IS NOT NULL) AND line_no IS NOT NULL)
+26/12/16 10:42:13 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 10:42:13 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 6 partition(s) for table lake.kloudkart_dev.order_lines
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_21 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_21_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 21 from broadcast at SparkBatch.java:88
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_22 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_22_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 22 from broadcast at SparkBatch.java:90
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_23 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_23_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 23 from broadcast at SparkBatch.java:88
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_24 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_24_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 24 from broadcast at SparkBatch.java:90
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 9.864877 ms
+26/12/16 10:42:13 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 10:42:13 INFO DAGScheduler: Got job 9 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 6 output partitions
+26/12/16 10:42:13 INFO DAGScheduler: Final stage: ResultStage 12 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 10:42:13 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents found for ResultStage 12: List()
+26/12/16 10:42:13 INFO DAGScheduler: Submitting ResultStage 12 (MapPartitionsRDD[45] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_25 stored as values in memory (estimated size 15.5 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_25_piece0 stored as bytes in memory (estimated size 6.1 KiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 25 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:13 INFO DAGScheduler: Submitting 6 missing tasks from ResultStage 12 (MapPartitionsRDD[45] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5))
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Adding task set 12.0 with 6 tasks resource profile 0
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 0.0 in stage 12.0 (TID 20) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 19350 bytes) 
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 1.0 in stage 12.0 (TID 21) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18698 bytes) 
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 2.0 in stage 12.0 (TID 22) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18698 bytes) 
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 3.0 in stage 12.0 (TID 23) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18698 bytes) 
+26/12/16 10:42:13 INFO Executor: Running task 1.0 in stage 12.0 (TID 21)
+26/12/16 10:42:13 INFO Executor: Running task 0.0 in stage 12.0 (TID 20)
+26/12/16 10:42:13 INFO Executor: Running task 2.0 in stage 12.0 (TID 22)
+26/12/16 10:42:13 INFO Executor: Running task 3.0 in stage 12.0 (TID 23)
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 7.945988 ms
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO Executor: Finished task 3.0 in stage 12.0 (TID 23). 154039 bytes result sent to driver
+26/12/16 10:42:13 INFO Executor: Finished task 2.0 in stage 12.0 (TID 22). 159061 bytes result sent to driver
+26/12/16 10:42:13 INFO Executor: Finished task 0.0 in stage 12.0 (TID 20). 147240 bytes result sent to driver
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 3.0 in stage 12.0 (TID 23) in 160 ms on dc9bf70a47d3 (executor driver) (1/6)
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 4.0 in stage 12.0 (TID 24) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18698 bytes) 
+26/12/16 10:42:13 INFO Executor: Finished task 1.0 in stage 12.0 (TID 21). 158207 bytes result sent to driver
+26/12/16 10:42:13 INFO Executor: Running task 4.0 in stage 12.0 (TID 24)
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 5.0 in stage 12.0 (TID 25) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18698 bytes) 
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 2.0 in stage 12.0 (TID 22) in 168 ms on dc9bf70a47d3 (executor driver) (2/6)
+26/12/16 10:42:13 INFO Executor: Running task 5.0 in stage 12.0 (TID 25)
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 1.0 in stage 12.0 (TID 21) in 174 ms on dc9bf70a47d3 (executor driver) (3/6)
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 0.0 in stage 12.0 (TID 20) in 178 ms on dc9bf70a47d3 (executor driver) (4/6)
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO Executor: Finished task 5.0 in stage 12.0 (TID 25). 118895 bytes result sent to driver
+26/12/16 10:42:13 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 5.0 in stage 12.0 (TID 25) in 104 ms on dc9bf70a47d3 (executor driver) (5/6)
+26/12/16 10:42:13 INFO Executor: Finished task 4.0 in stage 12.0 (TID 24). 164431 bytes result sent to driver
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 4.0 in stage 12.0 (TID 24) in 118 ms on dc9bf70a47d3 (executor driver) (6/6)
+26/12/16 10:42:13 INFO DAGScheduler: ResultStage 12 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 297 ms
+26/12/16 10:42:13 INFO DAGScheduler: Job 9 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Removed TaskSet 12.0 whose tasks have all completed, from pool 
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Canceling stage 12
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Killing all running tasks in stage 12: Stage finished
+26/12/16 10:42:13 INFO DAGScheduler: Job 9 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 302.18646 ms
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 7.821311 ms
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_26 stored as values in memory (estimated size 36.0 MiB, free 2.2 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_26_piece0 stored as bytes in memory (estimated size 2.1 MiB, free 2.1 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 26 from $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 11.896198 ms
+26/12/16 10:42:13 INFO DAGScheduler: Registering RDD 47 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 3
+26/12/16 10:42:13 INFO DAGScheduler: Got map stage job 10 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 4 output partitions
+26/12/16 10:42:13 INFO DAGScheduler: Final stage: ShuffleMapStage 13 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 10:42:13 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents found for ShuffleMapStage 13: List()
+26/12/16 10:42:13 INFO DAGScheduler: Submitting ShuffleMapStage 13 (MapPartitionsRDD[47] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_27 stored as values in memory (estimated size 22.7 KiB, free 2.1 GiB)
+26/12/16 10:42:13 INFO MemoryStore: Block broadcast_27_piece0 stored as bytes in memory (estimated size 11.0 KiB, free 2.1 GiB)
+26/12/16 10:42:13 INFO SparkContext: Created broadcast 27 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:13 INFO DAGScheduler: Submitting 4 missing tasks from ShuffleMapStage 13 (MapPartitionsRDD[47] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Adding task set 13.0 with 4 tasks resource profile 0
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 0.0 in stage 13.0 (TID 26) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 10999 bytes) 
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 1.0 in stage 13.0 (TID 27) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 11003 bytes) 
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 2.0 in stage 13.0 (TID 28) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 10985 bytes) 
+26/12/16 10:42:13 INFO TaskSetManager: Starting task 3.0 in stage 13.0 (TID 29) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 11219 bytes) 
+26/12/16 10:42:13 INFO Executor: Running task 1.0 in stage 13.0 (TID 27)
+26/12/16 10:42:13 INFO Executor: Running task 0.0 in stage 13.0 (TID 26)
+26/12/16 10:42:13 INFO Executor: Running task 3.0 in stage 13.0 (TID 29)
+26/12/16 10:42:13 INFO Executor: Running task 2.0 in stage 13.0 (TID 28)
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 11.339706 ms
+26/12/16 10:42:13 INFO PythonRunner: Times: total = 60, boot = -977, init = 994, finish = 43
+26/12/16 10:42:13 INFO PythonRunner: Times: total = 58, boot = -947, init = 961, finish = 44
+26/12/16 10:42:13 INFO PythonRunner: Times: total = 57, boot = -1009, init = 1023, finish = 43
+26/12/16 10:42:13 INFO PythonRunner: Times: total = 57, boot = -955, init = 968, finish = 44
+26/12/16 10:42:13 INFO Executor: Finished task 2.0 in stage 13.0 (TID 28). 2561 bytes result sent to driver
+26/12/16 10:42:13 INFO Executor: Finished task 0.0 in stage 13.0 (TID 26). 2561 bytes result sent to driver
+26/12/16 10:42:13 INFO Executor: Finished task 1.0 in stage 13.0 (TID 27). 2561 bytes result sent to driver
+26/12/16 10:42:13 INFO Executor: Finished task 3.0 in stage 13.0 (TID 29). 2604 bytes result sent to driver
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 0.0 in stage 13.0 (TID 26) in 89 ms on dc9bf70a47d3 (executor driver) (1/4)
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 2.0 in stage 13.0 (TID 28) in 88 ms on dc9bf70a47d3 (executor driver) (2/4)
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 1.0 in stage 13.0 (TID 27) in 89 ms on dc9bf70a47d3 (executor driver) (3/4)
+26/12/16 10:42:13 INFO TaskSetManager: Finished task 3.0 in stage 13.0 (TID 29) in 88 ms on dc9bf70a47d3 (executor driver) (4/4)
+26/12/16 10:42:13 INFO TaskSchedulerImpl: Removed TaskSet 13.0 whose tasks have all completed, from pool 
+26/12/16 10:42:13 INFO DAGScheduler: ShuffleMapStage 13 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 109 ms
+26/12/16 10:42:13 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 10:42:13 INFO DAGScheduler: running: HashSet()
+26/12/16 10:42:13 INFO DAGScheduler: waiting: HashSet()
+26/12/16 10:42:13 INFO DAGScheduler: failed: HashSet()
+26/12/16 10:42:13 INFO CodeGenerator: Code generated in 12.659159 ms
+26/12/16 10:42:13 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 10:42:13 INFO DAGScheduler: Got job 11 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 10:42:13 INFO DAGScheduler: Final stage: ResultStage 15 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 10:42:13 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 14)
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:13 INFO DAGScheduler: Missing parents found for ResultStage 15: List()
+26/12/16 10:42:13 INFO DAGScheduler: Submitting ResultStage 15 (MapPartitionsRDD[50] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_28 stored as values in memory (estimated size 13.8 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_28_piece0 stored as bytes in memory (estimated size 6.6 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO SparkContext: Created broadcast 28 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:14 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 15 (MapPartitionsRDD[50] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Adding task set 15.0 with 1 tasks resource profile 0
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 0.0 in stage 15.0 (TID 30) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 10:42:14 INFO Executor: Running task 0.0 in stage 15.0 (TID 30)
+26/12/16 10:42:14 INFO ShuffleBlockFetcherIterator: Getting 4 (240.0 B) non-empty blocks including 4 (240.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 10:42:14 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 1 ms
+26/12/16 10:42:14 INFO CodeGenerator: Code generated in 7.644058 ms
+26/12/16 10:42:14 INFO Executor: Finished task 0.0 in stage 15.0 (TID 30). 3888 bytes result sent to driver
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 0.0 in stage 15.0 (TID 30) in 23 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Removed TaskSet 15.0 whose tasks have all completed, from pool 
+26/12/16 10:42:14 INFO DAGScheduler: ResultStage 15 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 34 ms
+26/12/16 10:42:14 INFO DAGScheduler: Job 11 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Canceling stage 15
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Killing all running tasks in stage 15: Stage finished
+26/12/16 10:42:14 INFO DAGScheduler: Job 11 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 37.543938 ms
+26/12/16 10:42:14 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.correction_outcomes
+26/12/16 10:42:14 INFO CodeGenerator: Code generated in 7.131752 ms
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_29 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_29_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO SparkContext: Created broadcast 29 from broadcast at SparkWrite.java:216
+26/12/16 10:42:14 INFO AppendDataExec: Start processing data source write support: IcebergBatchWrite(table=lake.kloudkart_dev.correction_outcomes, format=PARQUET). The input RDD has 4 partitions.
+26/12/16 10:42:14 INFO SparkContext: Starting job: append at NativeMethodAccessorImpl.java:0
+26/12/16 10:42:14 INFO DAGScheduler: Got job 12 (append at NativeMethodAccessorImpl.java:0) with 4 output partitions
+26/12/16 10:42:14 INFO DAGScheduler: Final stage: ResultStage 16 (append at NativeMethodAccessorImpl.java:0)
+26/12/16 10:42:14 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:14 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:14 INFO DAGScheduler: Missing parents found for ResultStage 16: List()
+26/12/16 10:42:14 INFO DAGScheduler: Submitting ResultStage 16 (MapPartitionsRDD[51] at append at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_30 stored as values in memory (estimated size 22.2 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_30_piece0 stored as bytes in memory (estimated size 10.1 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO SparkContext: Created broadcast 30 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:14 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 16 (MapPartitionsRDD[51] at append at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Adding task set 16.0 with 4 tasks resource profile 0
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 0.0 in stage 16.0 (TID 31) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 11010 bytes) 
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 1.0 in stage 16.0 (TID 32) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 11014 bytes) 
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 2.0 in stage 16.0 (TID 33) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 10996 bytes) 
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 3.0 in stage 16.0 (TID 34) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 11230 bytes) 
+26/12/16 10:42:14 INFO Executor: Running task 0.0 in stage 16.0 (TID 31)
+26/12/16 10:42:14 INFO Executor: Running task 2.0 in stage 16.0 (TID 33)
+26/12/16 10:42:14 INFO Executor: Running task 1.0 in stage 16.0 (TID 32)
+26/12/16 10:42:14 INFO Executor: Running task 3.0 in stage 16.0 (TID 34)
+26/12/16 10:42:14 INFO CodeGenerator: Code generated in 6.087974 ms
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 63, boot = -191, init = 214, finish = 40
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 63, boot = -189, init = 212, finish = 40
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 0 is committing.
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 64, boot = -187, init = 210, finish = 41
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 3 is committing.
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 1 is committing.
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 63, boot = -191, init = 215, finish = 39
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 2 is committing.
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 2 (task 33, attempt 0, stage 16.0)
+26/12/16 10:42:14 INFO Executor: Finished task 2.0 in stage 16.0 (TID 33). 8936 bytes result sent to driver
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 1 (task 32, attempt 0, stage 16.0)
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 3 (task 34, attempt 0, stage 16.0)
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 2.0 in stage 16.0 (TID 33) in 144 ms on dc9bf70a47d3 (executor driver) (1/4)
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 0 (task 31, attempt 0, stage 16.0)
+26/12/16 10:42:14 INFO Executor: Finished task 1.0 in stage 16.0 (TID 32). 8952 bytes result sent to driver
+26/12/16 10:42:14 INFO Executor: Finished task 3.0 in stage 16.0 (TID 34). 8973 bytes result sent to driver
+26/12/16 10:42:14 INFO Executor: Finished task 0.0 in stage 16.0 (TID 31). 8925 bytes result sent to driver
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 3.0 in stage 16.0 (TID 34) in 145 ms on dc9bf70a47d3 (executor driver) (2/4)
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 1.0 in stage 16.0 (TID 32) in 148 ms on dc9bf70a47d3 (executor driver) (3/4)
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 0.0 in stage 16.0 (TID 31) in 149 ms on dc9bf70a47d3 (executor driver) (4/4)
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Removed TaskSet 16.0 whose tasks have all completed, from pool 
+26/12/16 10:42:14 INFO DAGScheduler: ResultStage 16 (append at NativeMethodAccessorImpl.java:0) finished in 159 ms
+26/12/16 10:42:14 INFO DAGScheduler: Job 12 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Canceling stage 16
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Killing all running tasks in stage 16: Stage finished
+26/12/16 10:42:14 INFO DAGScheduler: Job 12 finished: append at NativeMethodAccessorImpl.java:0, took 162.787196 ms
+26/12/16 10:42:14 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.correction_outcomes, format=PARQUET) is committing.
+26/12/16 10:42:14 INFO SparkWrite: Committing append with 4 new data files to table lake.kloudkart_dev.correction_outcomes
+26/12/16 10:42:14 INFO HadoopTableOperations: Committed a new metadata file /home/jovyan/lake/warehouse/kloudkart_dev/correction_outcomes/metadata/v2.metadata.json
+26/12/16 10:42:14 INFO SnapshotProducer: Committed snapshot 7452151481791792358 (MergeAppend)
+26/12/16 10:42:14 INFO LoggingMetricsReporter: Received metrics report: CommitReport{tableName=lake.kloudkart_dev.correction_outcomes, snapshotId=7452151481791792358, sequenceNumber=2, operation=append, commitMetrics=CommitMetricsResult{totalDuration=TimerResult{timeUnit=NANOSECONDS, totalDuration=PT0.090284801S, count=1}, attempts=CounterResult{unit=COUNT, value=1}, addedDataFiles=CounterResult{unit=COUNT, value=4}, removedDataFiles=null, totalDataFiles=CounterResult{unit=COUNT, value=8}, addedDeleteFiles=null, addedEqualityDeleteFiles=null, addedPositionalDeleteFiles=null, addedDVs=null, removedDeleteFiles=null, removedEqualityDeleteFiles=null, removedPositionalDeleteFiles=null, removedDVs=null, totalDeleteFiles=CounterResult{unit=COUNT, value=0}, addedRecords=CounterResult{unit=COUNT, value=35}, removedRecords=null, totalRecords=CounterResult{unit=COUNT, value=70}, addedFilesSizeInBytes=CounterResult{unit=BYTES, value=18306}, removedFilesSizeInBytes=null, totalFilesSizeInBytes=CounterResult{unit=BYTES, value=36451}, addedPositionalDeletes=null, removedPositionalDeletes=null, totalPositionalDeletes=CounterResult{unit=COUNT, value=0}, addedEqualityDeletes=null, removedEqualityDeletes=null, totalEqualityDeletes=CounterResult{unit=COUNT, value=0}, manifestsCreated=CounterResult{unit=COUNT, value=1}, manifestsReplaced=CounterResult{unit=COUNT, value=0}, manifestsKept=CounterResult{unit=COUNT, value=1}, manifestEntriesProcessed=null}, metadata={engine-version=4.1.2, app-id=local-1797417721050, engine-name=spark, iceberg-version=Apache Iceberg 1.11.0 (commit 6976e020b894f6a6777704df2b8c4458cb291ae9), app-name=apply_corrections}}
+26/12/16 10:42:14 INFO SparkWrite: Committed in 91 ms
+26/12/16 10:42:14 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.correction_outcomes, format=PARQUET) committed.
+2026-12-16T10:42:14 INFO apply_corrections order_lines snapshot after 6683712226052713265; done in 11 s
+26/12/16 10:42:14 INFO CodeGenerator: Code generated in 9.436258 ms
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_31 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_31_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO SparkContext: Created broadcast 31 from broadcast at SparkWrite.java:216
+26/12/16 10:42:14 INFO AppendDataExec: Start processing data source write support: IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET). The input RDD has 4 partitions.
+26/12/16 10:42:14 INFO SparkContext: Starting job: append at NativeMethodAccessorImpl.java:0
+26/12/16 10:42:14 INFO DAGScheduler: Got job 13 (append at NativeMethodAccessorImpl.java:0) with 4 output partitions
+26/12/16 10:42:14 INFO DAGScheduler: Final stage: ResultStage 17 (append at NativeMethodAccessorImpl.java:0)
+26/12/16 10:42:14 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 10:42:14 INFO DAGScheduler: Missing parents: List()
+26/12/16 10:42:14 INFO DAGScheduler: Missing parents found for ResultStage 17: List()
+26/12/16 10:42:14 INFO DAGScheduler: Submitting ResultStage 17 (MapPartitionsRDD[57] at append at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_32 stored as values in memory (estimated size 21.2 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO MemoryStore: Block broadcast_32_piece0 stored as bytes in memory (estimated size 9.7 KiB, free 2.1 GiB)
+26/12/16 10:42:14 INFO SparkContext: Created broadcast 32 from broadcast at DAGScheduler.scala:1686
+26/12/16 10:42:14 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 17 (MapPartitionsRDD[57] at append at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Adding task set 17.0 with 4 tasks resource profile 0
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 0.0 in stage 17.0 (TID 35) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 9932 bytes) 
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 1.0 in stage 17.0 (TID 36) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 9932 bytes) 
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 2.0 in stage 17.0 (TID 37) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 9932 bytes) 
+26/12/16 10:42:14 INFO TaskSetManager: Starting task 3.0 in stage 17.0 (TID 38) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 10037 bytes) 
+26/12/16 10:42:14 INFO Executor: Running task 2.0 in stage 17.0 (TID 37)
+26/12/16 10:42:14 INFO Executor: Running task 3.0 in stage 17.0 (TID 38)
+26/12/16 10:42:14 INFO Executor: Running task 1.0 in stage 17.0 (TID 36)
+26/12/16 10:42:14 INFO Executor: Running task 0.0 in stage 17.0 (TID 35)
+26/12/16 10:42:14 INFO CodeGenerator: Code generated in 8.778725 ms
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO CodecPool: Got brand-new compressor [.zstd]
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 60, boot = -257, init = 277, finish = 40
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 3 is committing.
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 64, boot = -250, init = 269, finish = 45
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 2 is committing.
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 68, boot = -249, init = 272, finish = 45
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 1 is committing.
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 2 (task 37, attempt 0, stage 17.0)
+26/12/16 10:42:14 INFO Executor: Finished task 2.0 in stage 17.0 (TID 37). 5514 bytes result sent to driver
+26/12/16 10:42:14 INFO PythonRunner: Times: total = 68, boot = -253, init = 275, finish = 46
+26/12/16 10:42:14 INFO DataWritingSparkTask: Writer for partition 0 is committing.
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 2.0 in stage 17.0 (TID 37) in 87 ms on dc9bf70a47d3 (executor driver) (1/4)
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 0 (task 35, attempt 0, stage 17.0)
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 1 (task 36, attempt 0, stage 17.0)
+26/12/16 10:42:14 INFO Executor: Finished task 1.0 in stage 17.0 (TID 36). 5514 bytes result sent to driver
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 1.0 in stage 17.0 (TID 36) in 99 ms on dc9bf70a47d3 (executor driver) (2/4)
+26/12/16 10:42:14 INFO Executor: Finished task 0.0 in stage 17.0 (TID 35). 5514 bytes result sent to driver
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 0.0 in stage 17.0 (TID 35) in 108 ms on dc9bf70a47d3 (executor driver) (3/4)
+26/12/16 10:42:14 INFO DataWritingSparkTask: Committed partition 3 (task 38, attempt 0, stage 17.0)
+26/12/16 10:42:14 INFO Executor: Finished task 3.0 in stage 17.0 (TID 38). 8586 bytes result sent to driver
+26/12/16 10:42:14 INFO TaskSetManager: Finished task 3.0 in stage 17.0 (TID 38) in 123 ms on dc9bf70a47d3 (executor driver) (4/4)
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Removed TaskSet 17.0 whose tasks have all completed, from pool 
+26/12/16 10:42:14 INFO DAGScheduler: ResultStage 17 (append at NativeMethodAccessorImpl.java:0) finished in 138 ms
+26/12/16 10:42:14 INFO DAGScheduler: Job 13 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Canceling stage 17
+26/12/16 10:42:14 INFO TaskSchedulerImpl: Killing all running tasks in stage 17: Stage finished
+26/12/16 10:42:14 INFO DAGScheduler: Job 13 finished: append at NativeMethodAccessorImpl.java:0, took 142.878264 ms
+26/12/16 10:42:14 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET) is committing.
+26/12/16 10:42:14 INFO SparkWrite: Committing append with 1 new data files to table lake.kloudkart_dev.run_log
+26/12/16 10:42:14 INFO HadoopTableOperations: Committed a new metadata file /home/jovyan/lake/warehouse/kloudkart_dev/run_log/metadata/v25.metadata.json
+26/12/16 10:42:14 INFO SnapshotProducer: Committed snapshot 3189591739310599936 (MergeAppend)
+26/12/16 10:42:14 INFO LoggingMetricsReporter: Received metrics report: CommitReport{tableName=lake.kloudkart_dev.run_log, snapshotId=3189591739310599936, sequenceNumber=24, operation=append, commitMetrics=CommitMetricsResult{totalDuration=TimerResult{timeUnit=NANOSECONDS, totalDuration=PT0.125905698S, count=1}, attempts=CounterResult{unit=COUNT, value=1}, addedDataFiles=CounterResult{unit=COUNT, value=1}, removedDataFiles=null, totalDataFiles=CounterResult{unit=COUNT, value=24}, addedDeleteFiles=null, addedEqualityDeleteFiles=null, addedPositionalDeleteFiles=null, addedDVs=null, removedDeleteFiles=null, removedEqualityDeleteFiles=null, removedPositionalDeleteFiles=null, removedDVs=null, totalDeleteFiles=CounterResult{unit=COUNT, value=0}, addedRecords=CounterResult{unit=COUNT, value=1}, removedRecords=null, totalRecords=CounterResult{unit=COUNT, value=24}, addedFilesSizeInBytes=CounterResult{unit=BYTES, value=2486}, removedFilesSizeInBytes=null, totalFilesSizeInBytes=CounterResult{unit=BYTES, value=59002}, addedPositionalDeletes=null, removedPositionalDeletes=null, totalPositionalDeletes=CounterResult{unit=COUNT, value=0}, addedEqualityDeletes=null, removedEqualityDeletes=null, totalEqualityDeletes=CounterResult{unit=COUNT, value=0}, manifestsCreated=CounterResult{unit=COUNT, value=1}, manifestsReplaced=CounterResult{unit=COUNT, value=0}, manifestsKept=CounterResult{unit=COUNT, value=23}, manifestEntriesProcessed=null}, metadata={engine-version=4.1.2, app-id=local-1797417721050, engine-name=spark, iceberg-version=Apache Iceberg 1.11.0 (commit 6976e020b894f6a6777704df2b8c4458cb291ae9), app-name=apply_corrections}}
+26/12/16 10:42:14 INFO SparkWrite: Committed in 126 ms
+26/12/16 10:42:14 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET) committed.
+2026-12-16T10:42:14 INFO apply_corrections run d1ccd48600684773859447590d6083d0 succeeded
+26/12/16 10:42:14 INFO SparkContext: SparkContext is stopping with exitCode 0 from stop at NativeMethodAccessorImpl.java:0.
+26/12/16 10:42:14 INFO SparkUI: Stopped Spark web UI at http://dc9bf70a47d3:4041
+26/12/16 10:42:14 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/12/16 10:42:14 INFO MemoryStore: MemoryStore cleared
+26/12/16 10:42:14 INFO BlockManager: BlockManager stopped
+26/12/16 10:42:14 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/12/16 10:42:14 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/12/16 10:42:14 INFO SparkContext: Successfully stopped SparkContext (Uptime: 14504 ms)
+2026-12-16T10:42:15 INFO py4j.clientserver Closing down clientserver connection
