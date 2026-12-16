@@ -260,13 +260,28 @@ def base_parser(description):
     return parser
 
 
+# Tuning settings every job gets (Phase 4 screening, work/evidence/phase4/tuning/screening_history.*):
+#   listing threshold: list up to 100,000 file paths on the driver instead of in a Spark job of
+#   one task per path (history clickstream: listing job 57-72 s -> under 1 s)
+#   cached plans: let AQE coalesce the shuffles inside cached DataFrames, so tiny cached tables
+#   are not read as 200 tasks (build_promo_performance on history: median 91 s -> 82 s)
+# Screened and not kept: spark.sql.inMemoryColumnarStorage.compressed=false (no gain, more memory).
+TUNING = {
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
+    "spark.sql.optimizer.canChangeCachedPlanOutputPartitioning": "true",
+}
+
+
 def get_spark(app_name):
-    """Spark session in UTC with dynamic partition overwrite; catalog comes from spark-defaults.conf."""
-    return (SparkSession.builder
-            .appName(app_name)
-            .config("spark.sql.session.timeZone", "UTC")
-            .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
-            .getOrCreate())
+    """Spark session in UTC with dynamic partition overwrite and the TUNING settings;
+    catalog comes from spark-defaults.conf."""
+    builder = (SparkSession.builder
+               .appName(app_name)
+               .config("spark.sql.session.timeZone", "UTC")
+               .config("spark.sql.sources.partitionOverwriteMode", "dynamic"))
+    for key, value in TUNING.items():
+        builder = builder.config(key, value)
+    return builder.getOrCreate()
 
 
 def current_snapshot(spark, table):

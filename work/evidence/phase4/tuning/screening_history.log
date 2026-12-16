@@ -1,0 +1,42 @@
+tuning screen, dataset history: 18 runs
+job                      row change                                       runs median s worst s excl list s peak MB       listing  read_shuffle  window_cache write_shuffle         write exit  hypothesis held?
+build_promo_performance    0 baseline: current code (days spec)              3     91.1    99.7        91.1    3427             -             -             -             -             - 0     baseline
+build_promo_performance    3 + AQE may coalesce cached plans                 3     82.1    84.6        82.1    3286             -             -             -             -             - 0     yes: every run faster than every run of the row before
+ingest_events              0 baseline: current code (days spec)              3     73.0    75.4        71.9    3623           1.1          10.4          19.1           6.8           8.2 0     baseline
+ingest_events              2 + file number instead of path through dedupe    3     69.5    75.8        69.5    2896             -          10.6          19.0           6.6           8.3 0     inconclusive: run ranges overlap the row before
+ingest_events              3 + AQE may coalesce cached plans                 3     73.8    75.4        73.8    3373             -          13.3          20.6           5.7           8.1 0     inconclusive: run ranges overlap the row before
+ingest_events              4 + uncompressed in-memory cache                  3     73.7    77.9        73.7    3869             -          11.7          15.3           6.8           9.8 0     inconclusive: run ranges overlap the row before
+excl list s = wall seconds minus the listing stage, so row 2 is judged without row 1's change; verdicts compare these.
+claim row 1: listing on the driver removes the ~57-72 s listing job (not screened on the month run)
+claim row 2: a file number instead of the path makes the shuffle, cache and write stages faster
+claim row 3: AQE may coalesce cached plans: fewer tiny tasks, faster build_promo_performance
+claim row 4: an uncompressed in-memory cache is cheaper to build and read
+event logs per row and job:
+  build_promo_performance row 0: run 1 eventlog_v2_local-1797458173373, run 2 eventlog_v2_local-1797458265675, run 3 eventlog_v2_local-1797458356957
+  build_promo_performance row 3: run 1 eventlog_v2_local-1797459030561, run 2 eventlog_v2_local-1797459099203, run 3 eventlog_v2_local-1797459185604
+  ingest_events row 0: run 1 eventlog_v2_local-1797457947364 (listing=1 read_shuffle=2 window_cache=4 write_shuffle=6 write=9), run 2 eventlog_v2_local-1797458022712 (listing=1 read_shuffle=2 window_cache=4 write_shuffle=6 write=9), run 3 eventlog_v2_local-1797458099659 (listing=1 read_shuffle=2 window_cache=4 write_shuffle=6 write=9)
+  ingest_events row 2: run 1 eventlog_v2_local-1797458723139 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10), run 2 eventlog_v2_local-1797458793123 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10), run 3 eventlog_v2_local-1797458863027 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10)
+  ingest_events row 3: run 1 eventlog_v2_local-1797459265696 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10), run 2 eventlog_v2_local-1797459342673 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10), run 3 eventlog_v2_local-1797459416876 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10)
+  ingest_events row 4: run 1 eventlog_v2_local-1797459518485 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10), run 2 eventlog_v2_local-1797459587096 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10), run 3 eventlog_v2_local-1797459661937 (read_shuffle=3 window_cache=5 write_shuffle=7 write=10)
+
+row 1 (listing threshold 100000), not screened on the month run (60 paths, listing job 1.0-1.1 s):
+  evidence from the cluster question on history (work/evidence/phase4/cluster_question_history.*):
+  listing stage 56.3-58.2 s with 9,199 tasks (spark, e.g. eventlog_v2_local-1797451219747) against
+  0.5-0.7 s on the driver and no stage (spark_tuned, e.g. eventlog_v2_local-1797451540045).
+  To be confirmed in the final full history rebuild.
+
+Correctness: every history run reconciled 4,849,196 raw = 429,495 duplicates + 4,419,701 curated;
+row 2 compare against the row-0 snapshot 6015674341604695684 is identical inside and outside 2026-02
+(screening_history_row2_compare.log). Dev: rows 2-4 each identical to the dev snapshot
+1890058924192752166 (88,361 rows in 2026-02), build_promo_performance checks passed (74 rows).
+
+Decisions: row 1 kept (get_spark TUNING); row 3 kept (get_spark TUNING; wins on
+build_promo_performance, neutral on ingest_events); row 4 removed (no gain on wall time,
+peak memory +400-500 MB); row 2 is a code change that did not hold: total shuffle written
+669.6 -> 654.7 MB (-2%), stage times unchanged, because the repeated path already compressed well.
+
+Row 2 reverted (failed experiment): ingest_events.py is back to carrying source_file through
+deduplication. Dev check after the revert, with the final get_spark settings (rows 1 and 3): events
+2026-02 reconciled 96,603 raw = 8,242 duplicates + 88,361 curated, and the compare against dev
+snapshot 1890058924192752166 is identical inside and outside the month
+(screening_dev_reverted_compare.log). Nothing was run on history after the revert.

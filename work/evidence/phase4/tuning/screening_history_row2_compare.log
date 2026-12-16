@@ -1,0 +1,14 @@
+2026-12-16T22:08:59 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-16T22:09:04 INFO check_tables check compare on history
+2026-12-16T22:09:06 INFO check_tables lake.kloudkart.events: snapshot 6015674341604695684 (before) against the current table (after), month 2026-02
++-------+---------+--------------+-------+
+|window |rows     |fingerprint   |version|
++-------+---------+--------------+-------+
+|month  |4419701  |-379693799662 |before |
+|month  |4419701  |-379693799662 |after  |
+|outside|103074192|11795601908809|before |
+|outside|103074192|11795601908809|after  |
++-------+---------+--------------+-------+
+
+2026-12-16T22:10:16 INFO check_tables before and after are identical in the month and outside it
+2026-12-16T22:10:17 INFO py4j.clientserver Closing down clientserver connection
