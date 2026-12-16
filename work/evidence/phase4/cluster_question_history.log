@@ -1,0 +1,26 @@
+cluster question, dataset history: 19 runs recorded
+setting                copies     runs  median s  worst s  query s peak anon MB peak RSS MB exit codes   rows      events fingerprint      OK 
+curated                     1        1      32.2     32.2     25.9         2068        2035 0            3653   107493893 9b592926c7e02e5a yes
+duckdb_4t_5g                1     3+1w     170.1    178.9    167.6         5324        5262 0            3653   107493893 9b592926c7e02e5a yes
+duckdb_4t_5g                3        1     782.1    782.1    780.0         5805        5723 0           10959   322481679 6999901f321c1bf6 yes
+laptop_duckdb_2t_1.5g       1     3+1w       nan      nan      nan         1746        1770 1               -           - -                -  
+laptop_duckdb_2t_1.5g       3        1       nan      nan      nan         2000        1960 137             -           - -                -  
+spark_local4_6g             1     2+1w     315.2    317.8    304.8         4934        4880 0            3653   107493893 9b592926c7e02e5a yes
+spark_tuned                 1     3+1w     245.3    270.8    234.8         4849        4796 0            3653   107493893 9b592926c7e02e5a yes
+spark_tuned                 3        1     719.6    719.6    709.2         4872        4818 0           10959   322481679 6999901f321c1bf6 yes
+note duckdb_4t_5g x3: no warm-up: same files as the 1x runs so the page cache is already warm
+note laptop_duckdb_2t_1.5g x3: no warm-up: same files as the 1x runs so the page cache is already warm
+note spark_tuned x3: no warm-up: same files as the 1x runs so the page cache is already warm
+runs that did not succeed (137 = killed by the kernel): laptop_duckdb_2t_1.5g x1 warmup (exit 1), laptop_duckdb_2t_1.5g x1 1 (exit 1), laptop_duckdb_2t_1.5g x1 2 (exit 1), laptop_duckdb_2t_1.5g x1 3 (exit 1), laptop_duckdb_2t_1.5g x3 1 (exit 137)
+CHECKS PASS
+
+listing of the raw files per Spark run (event log stage / driver stderr):
+setting          copies run     event log                          listing stage s  tasks driver listing s  paths  wall s
+spark_local4_6g       1 warmup  eventlog_v2_local-1797451219747               56.3   9199             56.8   9229   314.5
+spark_tuned           1 warmup  eventlog_v2_local-1797451540045                0.0      0              0.7   9229   263.8
+spark_local4_6g       1 1       eventlog_v2_local-1797452166106               56.4   9199             57.0   9229   317.8
+spark_tuned           1 1       eventlog_v2_local-1797452485622                0.0      0              0.7   9229   245.3
+spark_local4_6g       1 2       eventlog_v2_local-1797453078478               58.2   9199             58.8   9229   312.5
+spark_tuned           1 2       eventlog_v2_local-1797453392519                0.0      0              0.7   9229   270.8
+spark_tuned           1 3       eventlog_v2_local-1797454027765                0.0      0              0.5   9229   238.9
+spark_tuned           3 1       eventlog_v2_local-1797454659860                0.0      0              1.0  27687   719.6

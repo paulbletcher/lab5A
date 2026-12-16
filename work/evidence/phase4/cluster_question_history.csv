@@ -1,0 +1,20 @@
+dataset,engine,setting,copies,run,started_utc,wall_s,query_s,exit_code,peak_tree_rss_mb,peak_container_anon_mb,container_limit_mb,result_rows,events,fingerprint,versions,event_log,note
+history,curated,curated,1,ref,2026-12-16T19:59:41Z,32.22,25.85,0,2035,2068,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797451185320,
+history,spark,spark_local4_6g,1,warmup,2026-12-16T20:00:15Z,314.53,307.12,0,4794,4828,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797451219747,
+history,spark,spark_tuned,1,warmup,2026-12-16T20:05:32Z,263.75,249.96,0,4793,4845,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797451540045,
+history,duckdb,duckdb_4t_5g,1,warmup,2026-12-16T20:09:57Z,176.27,174.76,0,5228,5292,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,,
+history,duckdb,laptop_duckdb_2t_1.5g,1,warmup,2026-12-16T20:12:56Z,181.87,,1,1650,1641,2048,,,,spark 4.1.2; duckdb 2.0.1,,
+history,spark,spark_local4_6g,1,1,2026-12-16T20:16:00Z,317.81,307.80,0,4857,4893,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797452166106,
+history,spark,spark_tuned,1,1,2026-12-16T20:21:19Z,245.33,234.82,0,4796,4849,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797452485622,
+history,duckdb,duckdb_4t_5g,1,1,2026-12-16T20:25:26Z,167.50,166.02,0,5262,5321,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,,
+history,duckdb,laptop_duckdb_2t_1.5g,1,1,2026-12-16T20:28:16Z,172.65,,1,1740,1724,2048,,,,spark 4.1.2; duckdb 2.0.1,,
+history,spark,spark_local4_6g,1,2,2026-12-16T20:31:12Z,312.50,301.82,0,4880,4934,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797453078478,
+history,spark,spark_tuned,1,2,2026-12-16T20:36:26Z,270.84,259.52,0,4770,4818,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797453392519,
+history,duckdb,duckdb_4t_5g,1,2,2026-12-16T20:40:59Z,170.12,167.62,0,5242,5324,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,,
+history,duckdb,laptop_duckdb_2t_1.5g,1,2,2026-12-16T20:43:52Z,186.48,,1,1747,1724,2048,,,,spark 4.1.2; duckdb 2.0.1,,
+history,spark,spark_tuned,1,3,2026-12-16T20:47:02Z,238.90,229.23,0,4759,4813,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797454027765,
+history,duckdb,duckdb_4t_5g,1,3,2026-12-16T20:51:02Z,178.88,177.50,0,5250,5321,6144,3653,107493893,9b592926c7e02e5a8731317a12f3def63e4e27f9a94778588fdfc6d86683e435,spark 4.1.2; duckdb 2.0.1,,
+history,duckdb,laptop_duckdb_2t_1.5g,1,3,2026-12-16T20:54:04Z,205.93,,1,1770,1746,2048,,,,spark 4.1.2; duckdb 2.0.1,,
+history,spark,spark_tuned,3,1,2026-12-16T20:57:33Z,719.64,709.17,0,4818,4872,6144,10959,322481679,6999901f321c1bf631a149025b636d433732f4b8fa12221223fad60588db5cf8,spark 4.1.2; duckdb 2.0.1,eventlog_v2_local-1797454659860,no warm-up: same files as the 1x runs so the page cache is already warm
+history,duckdb,duckdb_4t_5g,3,1,2026-12-16T21:09:35Z,782.13,779.96,0,5723,5805,6144,10959,322481679,6999901f321c1bf631a149025b636d433732f4b8fa12221223fad60588db5cf8,spark 4.1.2; duckdb 2.0.1,,no warm-up: same files as the 1x runs so the page cache is already warm
+history,duckdb,laptop_duckdb_2t_1.5g,3,1,2026-12-16T21:22:40Z,104.95,,137,1960,2000,2048,,,,spark 4.1.2; duckdb 2.0.1,,no warm-up: same files as the 1x runs so the page cache is already warm

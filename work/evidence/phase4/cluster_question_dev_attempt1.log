@@ -1,0 +1,22 @@
+cluster question, dataset dev: 25 runs recorded
+setting                copies timed  median s  worst s  query s peak RSS MB  anon MB exit codes     rows      events fingerprint
+curated                     1     1      15.3     15.3      8.3        1041     1051 0              3644     2156831 22cd75495557ef37
+duckdb_4t_5g                1     3       4.3      5.6      3.1         847      902 0              3644     2156831 22cd75495557ef37
+duckdb_4t_5g                3     3       9.0     11.7      8.0        2169     2240 0             10932     6470493 84afe22b3ba95a91
+laptop_duckdb_2t_1.5g       1     3       5.9      8.7      4.8         860      842 0              3644     2156831 22cd75495557ef37
+laptop_duckdb_2t_1.5g       3     3      24.1     25.9     22.9        1675     1639 0,1           10932     6470493 84afe22b3ba95a91
+spark_local4_6g             1     3     117.9    157.3    109.4        2155     2164 0              3644     2156831 22cd75495557ef37
+spark_local4_6g             3     3     285.1    288.1    277.1        4113     4122 0             10932     6470493 84afe22b3ba95a91
+runs that did not succeed (137 = killed): laptop_duckdb_2t_1.5g x3 warmup, laptop_duckdb_2t_1.5g x3 1
+CHECKS PASS
+
+ATTEMPT 1 (superseded): DuckDB deduplicated with min() over a struct {source_file, event_ts, event_type} per event_id.
+The laptop setting (2 threads, memory_limit 1.5GB, 2 GB container) failed 2 of 4 runs at copies 3 with exit code 1,
+DuckDB's own limit, not a kernel kill:
+  warmup: _duckdb.OutOfMemoryException: Out of Memory Error: failed to allocate data of size 16.0 MiB (1.3 GiB/1.3 GiB used)
+  run 1:  _duckdb.OutOfMemoryException: Out of Memory Error: failed to pin block of size 256.0 KiB (1.3 GiB/1.3 GiB used)
+Reason: the aggregate state was a struct of strings per event_id, which DuckDB could not keep under its limit even with
+spilling allowed; spilling went to work/tmp on the Windows bind mount. Replaced for both DuckDB settings by plain
+aggregates (min file per event_id, then a join back, with a one-row-per-event_id assertion) and a spill folder at
+/tmp/duckdb_spill inside the container. Spark rows of this attempt stay valid (Spark code unchanged).
+Full stderr: work/logs/cluster_question/dev_laptop_duckdb_2t_1.5g_x3_warmup.err and ..._x3_1.err (not committed).
