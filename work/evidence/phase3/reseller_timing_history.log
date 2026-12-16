@@ -1,0 +1,20 @@
+===== orders by group: inside any promotion window (starts_at <= order_ts < ends_at)
++--------+-------+---------------+------------------+
+|group   |orders |orders_in_promo|share_in_promo_pct|
++--------+-------+---------------+------------------+
+|bulk    |10853  |845            |7.786             |
+|ordinary|2643874|197389         |7.466             |
++--------+-------+---------------+------------------+
+
+bulk customers: ['C0100001']
+
+===== promotion hours as a share of all hours, 2024-10-01 to 2026-09-30 (UTC)
++----------+-----------------------+
+|promotions|windows_not_on_the_hour|
++----------+-----------------------+
+|        74|                      0|
++----------+-----------------------+
+
+promotion hours (overlaps counted once): 192.00
+all hours in the data: 17520
+share of hours that are promotion hours: 1.096%

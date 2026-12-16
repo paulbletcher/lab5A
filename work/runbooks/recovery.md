@@ -33,15 +33,36 @@ a table back, and what to do when a source file changes shape.
 | `ingest_events.py` | `events`, `rejected_rows` (source `events`), `reconciliation`, `run_log` | yes |
 | `ingest_orders.py` | `order_lines`, `rejected_rows` (source `order_lines`), `reconciliation`, `run_log` | yes |
 | `ingest_reference.py` | `products`, `promotions`, `rejected_rows` (sources `products`, `promotions`), `reconciliation`, `run_log` | no (always the whole file) |
+| `apply_corrections.py` | `order_lines` (Finance's discounts, one MERGE), `correction_outcomes`, `run_log` | no (always the whole list) |
+| `build_promo_performance.py` | `promo_performance`, `run_log` | no (always all promotions) |
 
 `ingest_orders.py` reads the curated `events` table to correct app order times, so run
 `ingest_events.py` before it. The full order is `ingest_reference`, `ingest_events`,
-`ingest_orders`.
+`ingest_orders`, then `apply_corrections` and `build_promo_performance` (next section).
 
-Run a job like this (example: events on dev). The output is also saved to a log file:
+### ⚠ Required after every ingest_orders run: re-apply corrections, rebuild promo_performance
+
+> **After `ingest_orders.py` finishes (full rebuild or one `--month`), always run
+> `apply_corrections.py` and then `build_promo_performance.py` on the same dataset, in that
+> order.** `ingest_orders` rewrites `order_lines` from the exports, which still contain the
+> uncorrected discounts, so Finance's corrections would be lost.
 
 ```powershell
-docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev 2>&1 | tee /home/jovyan/work/evidence/phase2/ingest_events_dev.log"
+docker compose exec spark bash -c 'mkdir -p /home/jovyan/work/logs; set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/apply_corrections.py --dataset dev 2>&1 | tee /home/jovyan/work/logs/apply_corrections_dev_$(date +%Y%m%d_%H%M%S).log'
+docker compose exec spark bash -c 'mkdir -p /home/jovyan/work/logs; set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/build_promo_performance.py --dataset dev 2>&1 | tee /home/jovyan/work/logs/build_promo_performance_dev_$(date +%Y%m%d_%H%M%S).log'
+```
+
+Both must end with `succeeded`. To check the corrections are in place, run `apply_corrections.py`
+once more: on history it must report `already_applied` 1,884 and `nothing to change; no merge,
+no new snapshot` (on dev: `already_applied` 28).
+
+Run a job like this (example: events on dev). The output is also saved to a new log file in
+`work/logs/`, named `<job>_<dataset>_<timestamp>.log`, so a run never overwrites an earlier log
+or the phase evidence in `work/evidence/`. Keep the single quotes: they stop PowerShell from
+running `$(date ...)` itself.
+
+```powershell
+docker compose exec spark bash -c 'mkdir -p /home/jovyan/work/logs; set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev 2>&1 | tee /home/jovyan/work/logs/ingest_events_dev_$(date +%Y%m%d_%H%M%S).log'
 ```
 
 A job exits with code 0 when it succeeded and 1 when it stopped on a check (schema contract,
@@ -100,7 +121,7 @@ docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/job
 ### Step 1: find out what happened
 
 Run `--check status` (section 1). For a `failed` run, read `message`. For more detail, read the
-job's log file in `work/evidence/phase2/` and look for lines containing `ERROR`.
+job's newest log file in `work/logs/` and look for lines containing `ERROR`.
 
 - **Schema contract error** (`schema problem(s)` or `file(s) in no known export folder`): the
   job stopped before writing any data. Go to section 5.
@@ -115,7 +136,8 @@ job's log file in `work/evidence/phase2/` and look for lines containing `ERROR`.
 Each table is replaced in a single Iceberg commit (one snapshot). Readers always see either the
 whole previous snapshot or the whole new one, never part of a write. To confirm this, list the
 commits of every table the job writes (see the table in "Before you start"). `--table` takes
-`events`, `order_lines`, `products`, `promotions`, `rejects`, `reconciliation` or `run_log`:
+`events`, `order_lines`, `products`, `promotions`, `rejects`, `reconciliation`, `run_log`,
+`promo_performance` or `correction_outcomes`:
 
 ```powershell
 docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table events 2>/dev/null"
@@ -135,6 +157,11 @@ Re-run the same job with the same arguments (section "Before you start"). Every 
 overwrite of the same data, so re-running is safe and gives the same result. The new run gets
 a new `run_id`, and the old run's rows stay in `run_log` and `reconciliation` as history.
 Check that the new run shows `succeeded` in `--check status`.
+
+**⚠ If the job you re-ran is `ingest_orders.py`:** next run `apply_corrections.py`, then
+`build_promo_performance.py`, on the same dataset (see "Required after every ingest_orders run"
+in "Before you start"). `ingest_orders` rewrites `order_lines` from the exports, which still
+contain the uncorrected discounts, so Finance's corrections would be lost.
 
 ### Step 4: clean up leftover files
 
@@ -193,11 +220,20 @@ The example below re-runs February 2026 of events; for orders use `--table order
 2. Re-run the month:
 
    ```powershell
-   docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev --month 2026-02 2>&1 | tee /home/jovyan/work/evidence/phase2/ingest_events_dev_month_2026-02.log"
+   docker compose exec spark bash -c 'mkdir -p /home/jovyan/work/logs; set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev --month 2026-02 2>&1 | tee /home/jovyan/work/logs/ingest_events_dev_$(date +%Y%m%d_%H%M%S).log'
    ```
 
    The log's `reconciliation totals` line covers that month only, and the run must end with
    `succeeded`.
+
+   **⚠ Orders only: before step 3, run `apply_corrections.py` and then
+   `build_promo_performance.py` on the same dataset** (commands in "Required after every
+   ingest_orders run"). `ingest_orders` rewrites the month's `order_lines` from the exports,
+   which still contain the uncorrected discounts, so Finance's corrections in that month would
+   be lost. Re-applying them first also means the comparison in step 3 sees the month with its
+   corrections, as it was in the snapshot from step 1. To check the corrections are in place,
+   run `apply_corrections.py` once more: on history it must report `already_applied` 1,884 and
+   no new snapshot.
 
 3. Compare with the snapshot from step 1 using time travel:
 
@@ -244,6 +280,10 @@ snapshot stays in the history.
 
 4. A rollback changes only that table. `rejected_rows` and `reconciliation` still describe the
    later run. To make everything consistent again, fix the cause and re-run the job.
+   **⚠ If that job is `ingest_orders.py`**, follow it with `apply_corrections.py` and then
+   `build_promo_performance.py` on the same dataset ("Required after every ingest_orders run"):
+   `ingest_orders` rewrites `order_lines` from the exports, which still contain the uncorrected
+   discounts, so Finance's corrections would be lost.
 
 Tested on dev:
 - 2026-12-15, with the earlier SQL version: `kloudkart_dev.events` was rolled back from
@@ -262,7 +302,7 @@ contract in `work/jobs/common.py` before it reads any data. You can run the same
 own without reading data rows:
 
 ```powershell
-docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_sources.py --dataset dev 2>&1 | tee /home/jovyan/work/evidence/phase2/check_sources_dev.log"
+docker compose exec spark bash -c 'mkdir -p /home/jovyan/work/logs; set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_sources.py --dataset dev 2>&1 | tee /home/jovyan/work/logs/check_sources_dev_$(date +%Y%m%d_%H%M%S).log'
 ```
 
 Good output ends with `INFO check_sources All sources match the contract` (exit code 0). A
@@ -297,7 +337,9 @@ What to do:
 4. If it is a new era: add an explicit schema for it to `common.py` (`SOURCE_SCHEMAS`), route
    its files to it in `list_source_files`, and map it to the curated columns in the job (as
    `read_old_era` and `read_new_era` do in `ingest_events.py`). Test on dev, run
-   `check_sources.py` on both datasets, then re-run the job.
+   `check_sources.py` on both datasets, then re-run the job. **⚠ If that job is
+   `ingest_orders.py`**, follow it with `apply_corrections.py` and then
+   `build_promo_performance.py` ("Required after every ingest_orders run").
 
 ## 6. Known limitation: one commit per table, not per run
 
@@ -309,4 +351,6 @@ commits, one table can hold the new run's data while another still holds the pre
 This is why `succeeded` is written last: a run without `succeeded` is never to be trusted,
 even if its main table looks complete. The fix for any partial run is always the same: re-run
 the job (section 2, step 3). Because every write is an overwrite, the re-run brings all the
-tables back in line.
+tables back in line. **⚠ After re-running `ingest_orders.py`**, run `apply_corrections.py` and
+then `build_promo_performance.py` ("Required after every ingest_orders run"), or Finance's
+corrections are lost.
