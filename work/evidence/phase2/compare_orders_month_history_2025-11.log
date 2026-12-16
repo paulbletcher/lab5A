@@ -1,0 +1,14 @@
+key	value
+spark.sql.cli.print.header	true
+version	lines
+full_rebuild	220811
+after_month_run	220811
+only_in_full_rebuild	only_after_month_run
+0	0
+month	rewritten_lines
+2025-11	220811
+month	raw_rows	rejected_rows	superseded_rows	curated_rows	balanced	status
+2025-11	441622	0	220811	220811	true	succeeded
+snapshot_id	operation	committed_at	deleted	added
+7954397104613960750	overwrite	2026-12-16 05:23:09.69	NULL	5089479
+4919499797636858364	overwrite	2026-12-16 05:29:07.126	220811	220811

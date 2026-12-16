@@ -1,0 +1,8 @@
+2026-12-15T23:19:43Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sde       1007G   19G  938G   2% /home/jovyan/data
+/dev/sde       1007G   19G  938G   2% /home/jovyan/lake
+C:\             476G  115G  361G  25% /home/jovyan/work
+overlay        1007G   19G  938G   2% /
+
+Windows drive C: free 361.0 GB, used 114.6 GB

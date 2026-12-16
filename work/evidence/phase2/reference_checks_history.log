@@ -1,0 +1,18 @@
+key	value
+spark.sql.cli.print.header	true
+products	distinct_product_ids
+1200	1200
+kind	promotions	distinct_codes
+black_friday	2	2
+flash_sale	72	72
+promotions	text_mismatches	min_hours	max_hours
+74	0	2.0	24.0
+promo_code	promo_name	category	discount_pct	starts_at	ends_at
+BLACKFRI24	Black Friday	ALL	20	2024-11-29 00:00:00	2024-11-30 00:00:00
+BLACKFRI25	Black Friday	ALL	20	2025-11-28 00:00:00	2025-11-29 00:00:00
+hero_not_in_products
+0
+source	month	raw_rows	rejected_rows	curated_rows	balanced	checked_at
+products	all	1200	0	1200	true	2026-12-15 23:20:01.279051
+promotions	all	74	0	74	true	2026-12-15 23:20:02.59621
+source	reason	rows
