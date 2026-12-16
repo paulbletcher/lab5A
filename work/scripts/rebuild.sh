@@ -4,7 +4,7 @@
 # Usage (from the repository root, on the host):
 #   docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh <dev|history> [YYYY-MM]
 #
-# Full run: check_sources, ingest_reference, ingest_events, ingest_orders,
+# Full run: check_sources, evolve_tables, ingest_reference, ingest_events, ingest_orders,
 #           apply_corrections, build_promo_performance, check_tables (status).
 # Month run: the same, without ingest_reference; --month goes to events and orders only.
 # Stops at the first failing step. Each step's log goes to work/logs/<run folder>/.
