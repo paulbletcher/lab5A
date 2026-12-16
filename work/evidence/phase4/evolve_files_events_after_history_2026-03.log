@@ -1,0 +1,29 @@
+2026-12-16T16:03:51 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-16T16:03:55 INFO check_tables check files on history
+2026-12-16T16:03:58 INFO check_tables lake.kloudkart.events: current snapshot 4182567478338187240
+2026-12-16T16:03:58 INFO check_tables data files per spec_id (whole table)
++-------+-----+---------+----------+
+|spec_id|files|rows     |bytes     |
++-------+-----+---------+----------+
+|0      |27   |103074192|1925120670|
+|1      |28   |4419701  |69952522  |
++-------+-----+---------+----------+
+
+2026-12-16T16:04:00 INFO check_tables data files with rows in 2026-03, per spec_id and partition
++-------+----------------------+-----+-------+--------+
+|spec_id|partition             |files|rows   |bytes   |
++-------+----------------------+-----+-------+--------+
+|0      |{"event_ts_month":674}|1    |4951418|92941488|
++-------+----------------------+-----+-------+--------+
+
+2026-12-16T16:04:01 INFO check_tables rows per month, 2026-03 and the months either side
++-------+-------+
+|month  |count  |
++-------+-------+
+|2026-02|4419701|
+|2026-03|4951418|
+|2026-04|4948750|
++-------+-------+
+
+2026-12-16T16:04:05 INFO check_tables rows in the three months: 14319869
+2026-12-16T16:04:05 INFO py4j.clientserver Closing down clientserver connection

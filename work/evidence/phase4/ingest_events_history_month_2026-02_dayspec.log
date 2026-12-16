@@ -1,0 +1,9 @@
+2026-12-16T16:01:57 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-16T16:02:05 INFO ingest_events run 42a83b95553741c69ea6ec93f4fe2943 started (month: 2026-02)
+2026-12-16T16:02:06 INFO ingest_events clickstream_old: 0 file(s) can hold 2026-02 events
+2026-12-16T16:02:06 INFO ingest_events clickstream_old: schema contract OK for 0 file(s)
+2026-12-16T16:02:06 INFO ingest_events clickstream_new: 60 file(s) can hold 2026-02 events
+2026-12-16T16:02:06 INFO ingest_events clickstream_new: schema contract OK for 60 file(s)
+2026-12-16T16:03:08 INFO ingest_events reconciliation totals: {'raw_rows': 4849196, 'rejected_rows': 0, 'duplicate_rows': 429495, 'curated_rows': 4419701}
+2026-12-16T16:03:09 INFO ingest_events run 42a83b95553741c69ea6ec93f4fe2943 succeeded in 72 s
+2026-12-16T16:03:10 INFO py4j.clientserver Closing down clientserver connection

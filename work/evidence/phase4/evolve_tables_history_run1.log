@@ -1,0 +1,13 @@
+2026-12-16T15:59:55 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-16T16:00:04 INFO evolve_tables run 255c240c83514a7286773f68e6462507 started
+2026-12-16T16:00:09 INFO evolve_tables lake.kloudkart.order_lines before ADD COLUMN correction_reason: snapshot 1045816864050608652, 24 data files, 103315484 bytes, files per spec_id {0: 24}, partition spec ['months(order_ts)'], write.distribution-mode None
+2026-12-16T16:00:10 INFO evolve_tables lake.kloudkart.order_lines after ADD COLUMN correction_reason: snapshot 1045816864050608652, 24 data files, 103315484 bytes, files per spec_id {0: 24}, partition spec ['months(order_ts)'], write.distribution-mode None
+2026-12-16T16:00:10 INFO evolve_tables lake.kloudkart.order_lines: ADD COLUMN correction_reason done; snapshot and all 24 data files unchanged
+2026-12-16T16:00:11 INFO evolve_tables lake.kloudkart.events before REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts): snapshot 4523039679428673197, 28 data files, 2008124074 bytes, files per spec_id {0: 28}, partition spec ['months(event_ts)'], write.distribution-mode None
+2026-12-16T16:00:12 INFO evolve_tables lake.kloudkart.events after REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts): snapshot 4523039679428673197, 28 data files, 2008124074 bytes, files per spec_id {0: 28}, partition spec ['days(event_ts)'], write.distribution-mode None
+2026-12-16T16:00:12 INFO evolve_tables lake.kloudkart.events: REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts) done; snapshot and all 28 data files unchanged
+2026-12-16T16:00:13 INFO evolve_tables lake.kloudkart.events before SET write.distribution-mode = hash: snapshot 4523039679428673197, 28 data files, 2008124074 bytes, files per spec_id {0: 28}, partition spec ['days(event_ts)'], write.distribution-mode None
+2026-12-16T16:00:14 INFO evolve_tables lake.kloudkart.events after SET write.distribution-mode = hash: snapshot 4523039679428673197, 28 data files, 2008124074 bytes, files per spec_id {0: 28}, partition spec ['days(event_ts)'], write.distribution-mode hash
+2026-12-16T16:00:14 INFO evolve_tables lake.kloudkart.events: SET write.distribution-mode = hash done; snapshot and all 28 data files unchanged
+2026-12-16T16:00:14 INFO evolve_tables 3 change(s) made in 16 s; run 255c240c83514a7286773f68e6462507 succeeded
+2026-12-16T16:00:15 INFO py4j.clientserver Closing down clientserver connection

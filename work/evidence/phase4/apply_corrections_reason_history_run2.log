@@ -1,0 +1,8 @@
+2026-12-16T16:01:25 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-16T16:01:36 INFO apply_corrections run e5ddd73c748d41f8b25c4ff0c8ba3f97 started
+2026-12-16T16:01:37 INFO apply_corrections corrections: header OK
+2026-12-16T16:01:48 INFO apply_corrections 1891 correction rows; order_lines snapshot before 8318699409531740272; outcomes {'already_applied': 1884, 'duplicate': 2, 'rejected_unknown': 5}
+2026-12-16T16:01:48 INFO apply_corrections nothing to change; no merge, no new snapshot
+2026-12-16T16:01:52 INFO apply_corrections order_lines snapshot after 8318699409531740272; done in 22 s
+2026-12-16T16:01:52 INFO apply_corrections run e5ddd73c748d41f8b25c4ff0c8ba3f97 succeeded
+2026-12-16T16:01:53 INFO py4j.clientserver Closing down clientserver connection

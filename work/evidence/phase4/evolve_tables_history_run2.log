@@ -1,0 +1,7 @@
+2026-12-16T16:00:19 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-16T16:00:30 INFO evolve_tables run 2ca5eb855fc342a0ba9fd1ed977a6040 started
+2026-12-16T16:00:33 INFO evolve_tables lake.kloudkart.order_lines ADD COLUMN correction_reason already in place, skipped;: snapshot 1045816864050608652, 24 data files, 103315484 bytes, files per spec_id {0: 24}, partition spec ['months(order_ts)'], write.distribution-mode None
+2026-12-16T16:00:35 INFO evolve_tables lake.kloudkart.events REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts) already in place, skipped;: snapshot 4523039679428673197, 28 data files, 2008124074 bytes, files per spec_id {0: 28}, partition spec ['days(event_ts)'], write.distribution-mode hash
+2026-12-16T16:00:36 INFO evolve_tables lake.kloudkart.events SET write.distribution-mode = hash already in place, skipped;: snapshot 4523039679428673197, 28 data files, 2008124074 bytes, files per spec_id {0: 28}, partition spec ['days(event_ts)'], write.distribution-mode hash
+2026-12-16T16:00:36 INFO evolve_tables 0 change(s) made in 13 s; run 2ca5eb855fc342a0ba9fd1ed977a6040 succeeded
+2026-12-16T16:00:37 INFO py4j.clientserver Closing down clientserver connection
