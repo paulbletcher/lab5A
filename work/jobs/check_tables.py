@@ -13,6 +13,8 @@ Checks:
   history    a table's snapshots and history, and its row count now (needs --table)
   compare    a month re-run against an earlier snapshot, by time travel
              (needs --table events|order_lines, --before and --month); exits 1 if they differ
+  files      data files per partition spec id, the month's files per spec id and partition,
+             and rows in the month and the months either side (needs --table and --month)
 """
 
 import sys
@@ -329,6 +331,41 @@ def check_compare(spark, args, log):
     return 0
 
 
+def check_files(spark, args, log):
+    """Data file layout around a month: files per spec id and partition, and rows per month."""
+    table = common.table_name(args.table, args.dataset)
+    time_name = TIME_COLUMNS[args.table]
+    start = ts(f"{args.month}-01 00:00:00")
+    end = F.add_months(start, 1).cast("timestamp")
+    files = spark.table(f"{table}.files").filter(F.col("content") == 0)
+    log.info("%s: current snapshot %s", table, common.current_snapshot(spark, table))
+
+    # 1. The whole table: data files and bytes per partition spec id.
+    log.info("data files per spec_id (whole table)")
+    show(files.groupBy("spec_id")
+         .agg(F.count(F.lit(1)).alias("files"), F.sum("record_count").alias("rows"),
+              F.sum("file_size_in_bytes").alias("bytes"))
+         .orderBy("spec_id"))
+
+    # 2. Files holding rows of the month (by their min/max time), per spec id and partition value.
+    bounds = F.col("readable_metrics")[time_name]
+    log.info("data files with rows in %s, per spec_id and partition", args.month)
+    show(files.filter((bounds["lower_bound"] < end) & (bounds["upper_bound"] >= start))
+         .groupBy("spec_id", F.to_json("partition").alias("partition"))
+         .agg(F.count(F.lit(1)).alias("files"), F.sum("record_count").alias("rows"),
+              F.sum("file_size_in_bytes").alias("bytes"))
+         .orderBy("spec_id", "partition"))
+
+    # 3. Rows in the month before, the month and the month after (equal before and after a re-run).
+    first = F.add_months(start, -1).cast("timestamp")
+    last = F.add_months(start, 2).cast("timestamp")
+    in_range = spark.table(table).filter((F.col(time_name) >= first) & (F.col(time_name) < last))
+    log.info("rows per month, %s and the months either side", args.month)
+    per_month = in_range.groupBy(F.date_format(time_name, "yyyy-MM").alias("month")).count()
+    show(per_month.orderBy("month"))
+    log.info("rows in the three months: %d", in_range.count())
+
+
 CHECKS = {
     "events": check_events,
     "run": check_run,
@@ -338,6 +375,7 @@ CHECKS = {
     "edge": check_edge,
     "history": check_history,
     "compare": check_compare,
+    "files": check_files,
 }
 
 
@@ -345,13 +383,15 @@ def main():
     parser = common.base_parser("Checks on the curated tables")
     parser.add_argument("--check", choices=sorted(CHECKS), required=True)
     parser.add_argument("--table", choices=sorted(common.TABLES),
-                        help="table key for history and compare")
+                        help="table key for history, compare and files")
     parser.add_argument("--before", type=int, help="snapshot id to compare against (compare)")
     args = parser.parse_args()
     if args.check == "history" and not args.table:
         parser.error("--check history needs --table")
     if args.check == "compare" and (args.table not in TIME_COLUMNS or not args.before or not args.month):
         parser.error("--check compare needs --table events|order_lines, --before and --month")
+    if args.check == "files" and (args.table not in TIME_COLUMNS or not args.month):
+        parser.error("--check files needs --table events|order_lines and --month")
     log = common.get_logger(JOB)
 
     # Run the one check asked for; Spark is always stopped, even after an error.

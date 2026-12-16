@@ -135,6 +135,10 @@ CORRECTIONS = StructType([
     StructField("raised_on", DateType()),
 ])
 
+# order_lines.correction_reason: its comment, shared by the table DDL and evolve_tables.
+CORRECTION_REASON_COMMENT = ("Reason Finance gave for the corrected discount (finance_corrections.csv); "
+                             "set by apply_corrections, null if the line was never corrected")
+
 SOURCE_SCHEMAS = {
     "clickstream_old": CLICKSTREAM_OLD,
     "clickstream_new": CLICKSTREAM_NEW,

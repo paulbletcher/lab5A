@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS {table} (
     export_date        DATE,
     source_era         STRING,
     source_file        STRING,
-    ingested_at        TIMESTAMP
+    ingested_at        TIMESTAMP,
+    correction_reason  STRING COMMENT '{reason_comment}'
 ) USING iceberg
 PARTITIONED BY (months(order_ts))
 """
@@ -139,8 +140,13 @@ def kept(flagged):
 
 
 def curated_rows(flagged):
-    """Kept lines in the table's column order, stamped with the ingest time."""
-    return kept(flagged).select(*LINE_COLUMNS, F.current_timestamp().alias("ingested_at"))
+    """Kept lines in the table's column order, stamped with the ingest time.
+
+    correction_reason is always null here: the exports carry no corrections, and
+    apply_corrections fills it afterwards.
+    """
+    return kept(flagged).select(*LINE_COLUMNS, F.current_timestamp().alias("ingested_at"),
+                                F.lit(None).cast("string").alias("correction_reason"))
 
 
 def rejected_rows(flagged, run_id):
@@ -202,7 +208,7 @@ def main():
     common.ensure_shared_tables(spark, args.dataset)
     table = common.table_name("order_lines", args.dataset)
     events_table = common.table_name("events", args.dataset)
-    spark.sql(ORDER_LINES_DDL.format(table=table))
+    spark.sql(ORDER_LINES_DDL.format(table=table, reason_comment=common.CORRECTION_REASON_COMMENT))
     common.log_run(spark, args.dataset, run_id, JOB, args.month, "started")
     log.info("run %s started (month: %s)", run_id, args.month or "all")
 

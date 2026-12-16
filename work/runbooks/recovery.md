@@ -33,8 +33,12 @@ a table back, and what to do when a source file changes shape.
 | `ingest_events.py` | `events`, `rejected_rows` (source `events`), `reconciliation`, `run_log` | yes |
 | `ingest_orders.py` | `order_lines`, `rejected_rows` (source `order_lines`), `reconciliation`, `run_log` | yes |
 | `ingest_reference.py` | `products`, `promotions`, `rejected_rows` (sources `products`, `promotions`), `reconciliation`, `run_log` | no (always the whole file) |
-| `apply_corrections.py` | `order_lines` (Finance's discounts, one MERGE), `correction_outcomes`, `run_log` | no (always the whole list) |
+| `apply_corrections.py` | `order_lines` (Finance's discounts and `correction_reason`, one MERGE), `correction_outcomes`, `run_log` | no (always the whole list) |
 | `build_promo_performance.py` | `promo_performance`, `run_log` | no (always all promotions) |
+| `evolve_tables.py` | Table definitions only, no data: `order_lines` gets `correction_reason`; `events` is partitioned by day and hash-distributed; `run_log` | no (whole tables; a second run makes 0 changes) |
+
+Existing namespaces need `evolve_tables.py` once before `apply_corrections.py` (it stops with
+`run evolve_tables.py first` otherwise). New namespaces are created with these changes already.
 
 `ingest_orders.py` reads the curated `events` table to correct app order times, so run
 `ingest_events.py` before it. The full order is `ingest_reference`, `ingest_events`,
@@ -55,6 +59,12 @@ docker compose exec spark bash -c 'mkdir -p /home/jovyan/work/logs; set -o pipef
 Both must end with `succeeded`. To check the corrections are in place, run `apply_corrections.py`
 once more: on history it must report `already_applied` 1,884 and `nothing to change; no merge,
 no new snapshot` (on dev: `already_applied` 28).
+
+Outcomes `apply_corrections.py` reports: `applied` (discount and reason set), `reason_added`
+(the discount was already right, only Finance's reason was set; expected once, on the first run
+after `evolve_tables.py`: 1,884 on history, 28 on dev), `already_applied`, `duplicate`,
+`rejected_unknown`, `rejected_conflict` (the same line with different discounts, or the same
+discount with different reasons), `rejected_too_large`, `rejected_unreadable`.
 
 Run a job like this (example: events on dev). The output is also saved to a new log file in
 `work/logs/`, named `<job>_<dataset>_<timestamp>.log`, so a run never overwrites an earlier log
@@ -84,6 +94,7 @@ docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/job
 | `edge` | Events outside October 2024 to September 2026 and the sessions they belong to. |
 | `history --table <table>` | A table's snapshots, which were current, and its row count now. |
 | `compare --table events\|order_lines --before <snapshot id> --month YYYY-MM` | A month re-run against an earlier snapshot (section 3). |
+| `files --table events\|order_lines --month YYYY-MM` | Data files per partition spec id, the month's files per spec id and partition, rows in the month and the months either side. |
 
 ## 1. How to tell whether a run finished
 

@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS {table} (
     source_file  STRING,
     ingested_at  TIMESTAMP
 ) USING iceberg
-PARTITIONED BY (months(event_ts))
+PARTITIONED BY (days(event_ts))
+TBLPROPERTIES ('write.distribution-mode' = 'hash')
 """
 
 
