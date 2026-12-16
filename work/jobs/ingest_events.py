@@ -2,11 +2,12 @@
 
 Reads both export eras with their own explicit schemas, unifies names, units and
 types, rejects invalid rows with a reason, removes resent duplicates by event_id,
-replaces the table in one commit, reconciles every row per month and records the
-run in the run log.
-Usage: spark-submit --py-files common.py ingest_events.py --dataset dev|history
+replaces the table (or one month of it) in one commit, reconciles every row per month
+and records the run in the run log.
+Usage: spark-submit --py-files common.py ingest_events.py --dataset dev|history [--month YYYY-MM]
 """
 
+import re
 import sys
 import time
 import uuid
@@ -77,6 +78,32 @@ def read_new_era(spark, files):
     )
 
 
+def next_month(month):
+    """The month after a YYYY-MM month, as YYYY-MM."""
+    year, mon = int(month[:4]), int(month[5:7])
+    return f"{year + mon // 12}-{mon % 12 + 1:02d}"
+
+
+def month_window(month):
+    """Rows whose event_ts falls inside the month, as a filter aligned to the month partitions."""
+    start = F.lit(f"{month}-01 00:00:00").cast("timestamp")
+    end = F.lit(f"{next_month(month)}-01 00:00:00").cast("timestamp")
+    return (F.col("event_ts") >= start) & (F.col("event_ts") < end)
+
+
+def files_for_month(files, month):
+    """Keep the export folders that can hold the month's events: its own and the next month's (late arrivals)."""
+    wanted = {month, next_month(month)}
+    keep = []
+    for path in files:
+        folder = path.parent.as_posix()
+        match = (re.search(r"year=(\d{4})/month=(\d{2})$", folder)
+                 or re.search(r"ingest_date=(\d{4})-(\d{2})-\d{2}$", folder))
+        if f"{match.group(1)}-{match.group(2)}" in wanted:
+            keep.append(path)
+    return keep
+
+
 def flag_rows(df):
     """Add the event month, a reject reason (null if valid) and a copy number for valid rows."""
     reason = (F.when(F.col("event_id").isNull(), F.lit("missing event_id"))
@@ -107,13 +134,17 @@ def rejected_rows(flagged, run_id):
                            F.current_timestamp().alias("rejected_at")))
 
 
-def reconcile(spark, flagged, events_table, dataset, run_id):
-    """Per month, raw rows must equal rejected + duplicates + rows read back from the table."""
+def reconcile(spark, flagged, events_table, dataset, run_id, month=None):
+    """Per month, raw rows must equal rejected + duplicates + rows read back from the table
+    (only the month's rows when a month is given)."""
     expected = flagged.groupBy("month").agg(
         F.count(F.lit(1)).alias("raw_rows"),
         F.count(F.when(F.col("reject_reason").isNotNull(), True)).alias("rejected_rows"),
         F.count(F.when(F.col("copy_no") > 1, True)).alias("duplicate_rows"))
-    written = (spark.table(events_table)
+    table = spark.table(events_table)
+    if month:
+        table = table.filter(month_window(month))
+    written = (table
                .groupBy(F.date_format("event_ts", "yyyy-MM").alias("month"))
                .agg(F.count(F.lit(1)).alias("curated_rows")))
     counts = ["raw_rows", "rejected_rows", "duplicate_rows", "curated_rows"]
@@ -132,10 +163,8 @@ def reconcile(spark, flagged, events_table, dataset, run_id):
 
 
 def main():
-    parser = common.base_parser("Rebuild the curated events table")
+    parser = common.base_parser("Rebuild the curated events table, or one month of it")
     args = parser.parse_args()
-    if args.month:
-        parser.error("--month is not supported by this job yet")
     log = common.get_logger(JOB)
     run_id = uuid.uuid4().hex
     started = time.time()
@@ -146,27 +175,46 @@ def main():
     events_table = common.table_name("events", args.dataset)
     spark.sql(EVENTS_DDL.format(table=events_table))
     common.log_run(spark, args.dataset, run_id, JOB, args.month, "started")
-    log.info("run %s started", run_id)
+    log.info("run %s started (month: %s)", run_id, args.month or "all")
 
     try:
-        # 2. Check every clickstream file against the contract before reading data.
+        # 2. List the clickstream files (in month mode only the month's and the next month's
+        #    folders) and check each one against the contract before reading data.
         eras = common.list_source_files(args.dataset)
         for era in ("clickstream_old", "clickstream_new"):
+            if args.month:
+                eras[era] = files_for_month(eras[era], args.month)
+                log.info("%s: %d file(s) can hold %s events", era, len(eras[era]), args.month)
             common.check_contract(eras[era], common.SOURCE_SCHEMAS[era], era, log)
 
-        # 3. Read both eras, unify them, flag rejects and duplicates, and keep the result for reuse.
-        unified = read_old_era(spark, eras["clickstream_old"]).unionByName(
-            read_new_era(spark, eras["clickstream_new"]))
+        # 3. Read both eras (an era with no files is skipped), unify them, keep only the month in
+        #    month mode, flag rejects and duplicates, and keep the result for reuse.
+        readers = [(read_old_era, "clickstream_old"), (read_new_era, "clickstream_new")]
+        parts = [read(spark, eras[era]) for read, era in readers if eras[era]]
+        if not parts:
+            message = f"no clickstream files can hold events of {args.month}"
+            log.error(message)
+            common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed", message=message)
+            return 1
+        unified = parts[0]
+        for part in parts[1:]:
+            unified = unified.unionByName(part)
+        if args.month:
+            unified = unified.filter(month_window(args.month))
         flagged = flag_rows(unified).persist()
 
-        # 4. Replace the events table, then this source's rejected rows, each in one commit.
-        curated_rows(flagged).writeTo(events_table).overwrite(F.lit(True))
-        (rejected_rows(flagged, run_id)
-            .writeTo(common.table_name("rejects", args.dataset))
-            .overwrite(F.col("source") == "events"))
+        # 4. Replace the events table (or the month's time window), then this source's rejected
+        #    rows (or the month's), each in one commit.
+        rejects = rejected_rows(flagged, run_id).writeTo(common.table_name("rejects", args.dataset))
+        if args.month:
+            curated_rows(flagged).writeTo(events_table).overwrite(month_window(args.month))
+            rejects.overwrite((F.col("source") == "events") & (F.col("month") == args.month))
+        else:
+            curated_rows(flagged).writeTo(events_table).overwrite(F.lit(True))
+            rejects.overwrite(F.col("source") == "events")
 
-        # 5. Reconcile every month; the run fails if any month does not balance.
-        rows = reconcile(spark, flagged, events_table, args.dataset, run_id)
+        # 5. Reconcile every month (or the month); the run fails if any month does not balance.
+        rows = reconcile(spark, flagged, events_table, args.dataset, run_id, args.month)
         flagged.unpersist()
         totals = {k: sum(r[k] for r in rows)
                   for k in ("raw_rows", "rejected_rows", "duplicate_rows", "curated_rows")}
