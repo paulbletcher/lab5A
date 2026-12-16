@@ -6,11 +6,15 @@ verify it all yourself.
 
 **Short version.** The three batch jobs (reference, events, orders) ran on the 2% dev copy and
 on the full history. Every count matched the Phase 1 evidence and every month balanced. The
-one-month re-run of orders matched the full rebuild exactly on both datasets. One item was not
-done: the one-month re-run of events (February 2026). The events job does not support
-`--month` yet, because the instructions for that step (pass 2c) never reached the build
-(section 5). The events job on history took about 6 hours; that is a Phase 4 problem, not a
-correctness problem.
+one-month re-runs matched the full rebuild exactly on both datasets: orders 2025-11 on
+15 December, and events 2026-02 on 16 December, after pass 2c added `--month` to the events
+job. The full events job on history took about 6 hours, while one events month took 93 s;
+that is a Phase 4 problem, not a correctness problem.
+
+Sections 1 to 7 record the build of 15 December. Section 8 records the follow-up of
+16 December (SQL checks replaced by PySpark, events `--month`, orders H2 check moved before the
+write). Where the follow-up changed something, the earlier text is marked *(superseded, see
+section 8)*.
 
 ## 1. What was built
 
@@ -42,7 +46,7 @@ evidence files from 15 December (`*_checks_*.log`, `compare_orders_month_*.log`,
 | `common.py` | Shared by every job: dataset paths, table names, the explicit schema of every source era, the schema contract check, the logger, the Spark session (UTC), the `--dataset` / `--month` arguments, the DDL for the three shared tables (`rejected_rows`, `reconciliation`, `run_log`), `log_run()`, and `H2_EXPECTED_CORRECTED_ORDERS` with its evidence source. |
 | `check_sources.py` | Checks every raw file against the contract without reading data rows (built before this pass). |
 | `contract_selftest.py` | Proves the contract stops on a wrong schema (built before this pass). |
-| `ingest_events.py` | Pass 2b. Reads both clickstream eras with their own schemas, maps old event names to new ones, converts prices to DECIMAL(12,2) cedis, turns anonymous customer 0 into null, rejects invalid rows, keeps one row per `event_id`, replaces `events` in one commit, reconciles per month. Full rebuild only. |
+| `ingest_events.py` | Pass 2b. Reads both clickstream eras with their own schemas, maps old event names to new ones, converts prices to DECIMAL(12,2) cedis, turns anonymous customer 0 into null, rejects invalid rows, keeps one row per `event_id`, replaces `events` in one commit, reconciles per month. Supports `--month YYYY-MM` since 16 December (section 8). |
 | `ingest_orders.py` | Part 6. Reads both order export eras, writes `customer_id` as text (`C` + 7 digits), rejects invalid lines, keeps the latest export of each order line, corrects the one-hour app time shift (H2) using the purchase events in `events`, replaces `order_lines` in one commit, reconciles per month. Supports `--month YYYY-MM`. Run it after `ingest_events.py`. |
 | `ingest_reference.py` | Part 7. Replaces `products` (Parquet) and `promotions` (CSV, times parsed to UTC timestamps) in one commit each, with rejects and reconciliation under month `all`. |
 
@@ -119,7 +123,7 @@ Every job log and check output is saved there; section 2 names the file for each
 | Curated order lines = purchase events | equal | 5,089,479 = 5,089,479 | `orders_checks_history.log` |
 | customer_id equivalence | not known | all orders match: old 906,739, new 1,987,471, 0 mismatches | `orders_checks_history.log` |
 | Orders `--month 2025-11` = full rebuild | 0 differences | 220,811 = 220,811 lines; 0 / 0 differing lines; only 2025-11 rewritten | `ingest_orders_history_month_2025-11.log`, `compare_orders_month_history_2025-11.log` |
-| Events `--month 2026-02` = full rebuild | 0 differences | **not run** (section 5) | none |
+| Events `--month 2026-02` = full rebuild | 0 differences | not run on 15 December; done on 16 December, identical (section 8) | `check_tables_compare_events_history_2026-02.log` |
 
 ### Runtimes (first measurements only, not the Phase 4 timing method)
 
@@ -173,12 +177,12 @@ Taken from the `succeeded in N s` line of each log.
    instructions reached me (the previous message was the edge-months query, which was already
    done). From the references to `work/sql/compare_month.sql` and an events month re-run, pass
    2c probably added `--month` to `ingest_events.py`. I did not invent that change. See
-   section 5.
+   section 5. *(Superseded: pass 2c arrived on 16 December and was built; see section 8.)*
 2. **The pass 2b events work was committed together with Part 6** (commit `3eaabd9`), because
    `common.py` held both. Pass 2b had been left uncommitted on your instruction.
 3. **`work/jobs/__pycache__/common.cpython-313.pyc` is tracked by git and was left out of every
    commit.** It changes on every run. Suggested fix: `git rm --cached` it and add `__pycache__/`
-   to `.gitignore`.
+   to `.gitignore`. *(Superseded: done on 16 December, Task 0 in section 8.)*
 4. **The history jobs ran in the background** and I waited for each to finish. The events job
    did not fail for memory, so `flagged.persist()` was **not** changed to `DISK_ONLY`.
 
@@ -200,6 +204,8 @@ Taken from the `succeeded in N s` line of each log.
     **before** any write. `--month`: the gaps are checked before the write. The expected count
     is for the whole dataset, so it is checked **after** the write on the whole table. If that
     check failed, the month would stay committed but the run would be logged `failed`.
+    *(Superseded: in `--month` runs the count is now checked before the write too; Task 3 in
+    section 8.)*
 11. **`--month` purchase window:** purchase events from the first day of the month minus one
     day up to the end of the month plus one day. That covers an order corrected across a month
     boundary.
@@ -253,7 +259,8 @@ Taken from the `succeeded in N s` line of each log.
 
    The pass 2c instructions that would have added it (and `work/sql/compare_month.sql`) were
    not received, so this step and its time-travel comparison were not run. Everything else in
-   Part 9 was independent of it and ran.
+   Part 9 was independent of it and ran. *(Superseded: done on 16 December, Task 2 in
+   section 8.)*
 2. **Orphan clean-up was tested, but found nothing to remove.** No write had been killed, so
    the commands are proven to run, but the deletion of real orphan files has not been
    exercised. To exercise it, kill a dev job during its write, then run the dry run with an
@@ -280,19 +287,21 @@ Taken from the `succeeded in N s` line of each log.
 - Decide which order statuses count as revenue, and record it in an ADR (F-05).
 - The customer_id equivalence check found every order matching its purchase events in both
   eras. Cross-era customer analysis now has evidence behind it; record that decision.
-- Add `--month` to `ingest_events.py` (pass 2c), including the next month's first folders for
-  late events (F-09), and run the February 2026 time-travel comparison.
 - Report the maximum event arrival lag on every run (F-09 residual risk); not built yet.
 
 **Phase 4**
-- Events on history: about 6 h, with cache spill to disk. Candidates: persist storage level
-  (`DISK_ONLY` or no persist), shuffle partitions (still the default 200), the ~9,200 small
-  input files (F-11), product skew (F-10).
+- Events on history: about 6 h for the full rebuild, with cache spill to disk, against 93 s
+  for one month (2026-02, 60 one-per-day files, 4.8 million rows, no spill). 24 months at that
+  rate would be about 37 minutes, if every month behaved like February (not measured: the
+  months with 96 small files a day may not). So the full run's cost is not just volume. Candidates:
+  persist storage level (`DISK_ONLY` or no persist), shuffle partitions (still the default
+  200), the ~9,200 small input files of July to October 2025 (F-11), product skew (F-10).
+- `check_tables.py --check events` takes 827 s on history, almost all in the distinct count of
+  `event_id`.
 - Compact the curated tables' files and expire old snapshots (`rollback` needs old snapshots,
   so agree a retention period first).
 - Measure runtimes with the Phase 4 timing method; the figures above are first measurements.
 - `reconciliation` and `run_log` grow by append on every run; decide on retention.
-- Remove the tracked `.pyc` file from git (decision 3).
 
 ## 7. How to verify it all yourself tomorrow
 
@@ -323,10 +332,140 @@ docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/job
 docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_orders.py --dataset dev --month 2025-11 2>&1 | grep -E 'INFO ingest|ERROR'"
 docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check compare --table order_lines --before <snapshot_id> --month 2025-11 2>/dev/null"
 
-# 5. History: read the saved evidence (or re-run steps 2 to 4 with --dataset history,
-#    ns=lake.kloudkart and db=kloudkart)
-Get-Content work/evidence/phase2/run_checks_history.log, work/evidence/phase2/orders_checks_history.log
+# 5. One-month re-run of events on dev (about 1 minute), with the same pattern:
+#    note the current events snapshot with --check history --table events, then
+docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev --month 2026-02 2>&1 | grep -E 'INFO ingest|ERROR'"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check compare --table events --before <snapshot_id> --month 2026-02 2>/dev/null"
+
+# 6. History: read the saved evidence (or re-run steps 2 to 5 with --dataset history)
+Get-Content work/evidence/phase2/check_tables_run_history.log, work/evidence/phase2/check_tables_orders_history.log
 Select-String -Path work/evidence/phase2/ingest_*_history*.log -Pattern "INFO ingest|ERROR ingest"
 ```
 
 For recovery, rollback and orphan clean-up, follow `work/runbooks/recovery.md`.
+
+## 8. Follow-up of 16 December 2026
+
+Four tasks: stop tracking `__pycache__`, replace the SQL checks with PySpark, add `--month` to
+the events job (pass 2c), and move the orders H2 check before the write in `--month` runs. The
+PC was kept awake during the history runs by a background process that asked Windows not to
+sleep (no power settings were changed); it was stopped at the end. Nothing was pushed.
+
+### Task 0: stop tracking `__pycache__`
+
+- **What changed:** `__pycache__/` added to `.gitignore`. The `.pyc` file had already been
+  removed from the index by your commit `cd7bb92` before this session resumed, so
+  `git rm -r --cached work/jobs/__pycache__` found nothing left to remove.
+- **Commits:** `cd7bb92` (yours, untracks the `.pyc`) and `944485f` (adds `__pycache__/` to
+  `.gitignore`). My first commit added the line twice, because your working copy already had
+  it; I amended that unpushed commit to remove the duplicate.
+
+### Task 1: SQL checks replaced by `check_tables.py`
+
+- **What changed:** new `work/jobs/check_tables.py`: one function per check, a `CHECKS` dict,
+  `main()` on `common.base_parser()` plus `--check`, `--table` and `--before`, Spark stopped in
+  `finally`, DataFrame API only, `.show(truncate=False)` for tables and the logger for single
+  numbers. New `work/jobs/table_admin.py` for rollback and orphan clean-up. All 10 files in
+  `work/sql/` deleted. The runbook and this report now use the new commands.
+- **Checks:** `run`, `events`, `orders`, `edge` and `compare` as you specified, plus three more
+  so that no SQL file was lost without a replacement: `reference` (was `check_reference.sql`),
+  `status` (was `run_status.sql`) and `history --table` (was `table_history.sql`).
+- **Commit:** `b3e57ef`.
+
+| Check | SQL evidence (15 Dec) | `check_tables.py` (16 Dec) | Same? | Evidence |
+|---|---|---|---|---|
+| events, dev | new 1,443,310 / old 713,521; 5 types; 0 duplicates; 0 zero ids | identical | yes; snapshot list grew from 1 to 3 (pass 2b run and the rollback test) | `check_tables_events_dev.log` |
+| events, history | new 72,155,649 / old 35,338,244; 5 types; 0; 0 | identical | yes; snapshot list unchanged (1) | `check_tables_events_history.log` |
+| run, dev / history | events reconciliation all balanced (25 / 26 months) | identical, plus the latest order_lines (2025-11 month run), products and promotions reconciliations; 0 unbalanced | yes (the check now covers every source, as you asked) | `check_tables_run_*.log` |
+| orders, dev | 14,524 corrected; 39,788 + 18,121 match; 101,727 = 101,727; 24 balanced months | identical | yes; snapshots unchanged (2) | `check_tables_orders_dev.log` |
+| orders, history | 724,621; 1,987,471 + 906,739 match; 5,089,479 = 5,089,479; 24 balanced | identical | yes; snapshots unchanged (2) | `check_tables_orders_history.log` |
+| reference, dev / history | 1,200; 72 + 2; 0 text mismatches; 2 to 24 h | identical | yes | `check_tables_reference_*.log` |
+| edge, dev | 46 events, 1 session, 1 inside | identical | yes | `check_tables_edge_dev.log` |
+| edge, history | 583 events, 69 sessions, 44 inside | identical | yes | `check_tables_edge_history.log` |
+| compare order_lines 2025-11, dev | 4,296 = 4,296; 0 / 0 differing | month 4,296 / outside 97,431 rows, same fingerprints | yes | `check_tables_compare_dev.log` |
+| compare order_lines 2025-11, history | 220,811 = 220,811; 0 / 0 | month 220,811 / outside 4,868,668, same fingerprints | yes | `check_tables_compare_history.log` |
+| status and history checks, dev and history | ran only as runbook tests on 15 Dec | every run has an ending; snapshot and history lists as in the runbook tests | yes | `check_tables_status_*.log`, `check_tables_history_*.log` |
+| `table_admin.py` rollback, dev | not applicable | `order_lines` rolled back from 335110848374499924 to 5606727851448308305 (identical data, as `compare` showed); 101,727 rows | works | `table_admin_rollback_dev.log` |
+| `table_admin.py` orphans dry run, dev | 0 files | 0 files; an `--older-than` under 24 h old is refused | works | `table_admin_orphans_dry_run_dev.log` |
+
+Check runtimes on history: events 827 s, orders 121 s, edge 49 s, compare 44 s, the rest 20
+to 25 s.
+
+### Task 2: pass 2c, `--month` for the events job
+
+- **What changed in `ingest_events.py`:** `import re`; `next_month()`, `month_window()` and
+  `files_for_month()` added as you gave them; `reconcile()` takes `month` and reads back only
+  `month_window(month)`; `main()` no longer refuses `--month`, filters each era's files with
+  `files_for_month()` and logs the count, filters the rows with `month_window()`, overwrites
+  `events` with `month_window(month)` and the rejects with `source = 'events' AND month =
+  <month>`; the docstring shows `[--month YYYY-MM]`.
+- **Commit:** `ce57656`.
+
+| Check | Expected | Dev | History | Evidence |
+|---|---|---|---|---|
+| Files read for 2026-02 | the month's and the next month's folders | old 0, new 60 | old 0, new 60 | `ingest_events_*_month_2026-02.log` |
+| Raw / duplicates / curated, 2026-02 | same as the full rebuild | 96,603 / 8,242 / 88,361 | 4,849,196 / 429,495 / 4,419,701 | same |
+| Rejected, balanced | 0, balanced | 0, balanced | 0, balanced | `check_tables_run_after_events_month_*.log` |
+| Run log | started + succeeded for 2026-02 | yes | yes | same |
+| compare inside the month | before = after | 88,361 rows, same fingerprint | 4,419,701 rows, same fingerprint | `check_tables_compare_events_*_2026-02.log` |
+| compare outside the month | before = after | 2,068,470 rows, same fingerprint | 103,074,192 rows, same fingerprint | same |
+| Month run time | record | 51 s | 93 s | job logs |
+
+BEFORE snapshots: dev 3678926131452296991, history 7443075843028904684.
+
+### Task 3: orders `--month` checks H2 before writing
+
+- **What changed in `ingest_orders.py`:** in a `--month` run, step 5 now adds the corrected
+  orders already in the table outside the month to the month's corrected orders, and fails
+  (run log `failed`, nothing written) unless the total equals
+  `H2_EXPECTED_CORRECTED_ORDERS[dataset]` and every corrected gap is 0 to 1 minute. The
+  after-write check (old step 8) is removed. The full rebuild already checked the count and
+  the gaps before any write (step 5 runs before the writes in step 6); it was not changed.
+- **Commit:** `fda5c3d`.
+
+| Check | Expected | Dev | History | Evidence |
+|---|---|---|---|---|
+| H2 before writing: month + other months | expected count | 1,048 + 13,476 = 14,524 | 53,801 + 670,820 = 724,621 | `ingest_orders_*_month_2025-11_task3.log` |
+| Corrected gaps outside 0 to 1 min | 0 | 0 | 0 | same |
+| Raw / superseded / curated, 2025-11 | as last night | 8,592 / 4,296 / 4,296 | 441,622 / 220,811 / 220,811 | same |
+| compare inside / outside 2025-11 | before = after | 4,296 / 97,431 rows, same fingerprints | 220,811 / 4,868,668, same fingerprints | `check_tables_compare_orders_*_2025-11.log` |
+| Month run time | record | 34 s | 60 s | job logs |
+
+BEFORE snapshots: dev 5606727851448308305 (current after the Task 1 rollback test), history
+4919499797636858364. The failure path (count wrong, nothing written) was not exercised,
+because making it fail would need wrong data or a changed constant.
+
+### Decisions Claude Code made in the follow-up (review these)
+
+1. **Time travel uses `versionAsOf`, not `snapshot-id`.** Your instruction named
+   `spark.read.option("snapshot-id", id)`. Iceberg 1.11 refuses it: `IllegalArgumentException:
+   Time travel option 'snapshot-id' is no longer supported, use Spark built-in 'versionAsOf'
+   instead`. `versionAsOf` takes the same snapshot id.
+2. **`table_admin.py` sends Spark SQL.** Rollback and orphan clean-up exist only as Iceberg
+   procedures (`CALL`); there is no DataFrame API for them. They are in a separate script, so
+   `check_tables.py` has no SQL strings. Every argument is validated first: the table comes
+   from a fixed list, the snapshot must be an integer, `--older-than` must match
+   `YYYY-MM-DD HH:MM:SS` and be at least 24 hours old, and deletion needs `--apply`.
+3. **Three extra checks** (`reference`, `status`, `history`) so that the deleted
+   `check_reference.sql`, `run_status.sql` and `table_history.sql` have replacements.
+4. **Check functions take `(spark, args, log)`**, not `(spark, dataset, log)` as in your
+   starting point, because `compare` and `history` need `--table`, `--before` and `--month`.
+5. **`--table` accepts every table key** (`events`, `order_lines`, `products`, `promotions`,
+   `rejects`, `reconciliation`, `run_log`), because `history` works on any table; `compare`
+   accepts only `events` and `order_lines`.
+6. **`compare` puts rows with a null time column in "outside"** and compares both windows with
+   the row count and the fingerprint; a window missing on one side counts as 0 rows.
+7. **`run` shows the latest reconciliation per source**, so after a month run that source shows
+   only the one month. `orders` still shows the latest *full* order_lines run.
+8. **Events month mode checks the contract only on the files it reads** (the filtered lists),
+   and skips an era with no files for the month (the old era has none for 2026-02). If neither
+   era has files, the run fails with "no clickstream files can hold events of <month>".
+9. **Task 1 rollback test on dev `order_lines`**, not `events`: rolling back to the parent of
+   the 2025-11 month snapshot leaves identical data (proven by `compare` just before), so
+   nothing needed restoring.
+10. **Commits per task stage only that task's files.** Task 2 and 3 code was written while
+    the Task 1 history checks ran, but committed separately. The runbook's month section, which
+    describes both month modes, went in with Task 3.
+11. **The empty `work/sql` folder is still on disk.** Windows refused to delete it
+    ("insufficient access rights", most likely a OneDrive lock); git does not track empty
+    folders, so it is not in the repository.
