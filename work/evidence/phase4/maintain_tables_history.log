@@ -1,0 +1,46 @@
+2026-12-16T16:17:25 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-16T16:17:35 INFO maintain_tables run 93a16d1b742b45eba7ba97ce46b0a82a started (retain_last 5)
+2026-12-16T16:17:41 INFO maintain_tables lake.kloudkart.order_lines: tag phase3_before created on snapshot 8510660398215303404
+2026-12-16T16:17:41 INFO maintain_tables lake.kloudkart.order_lines: tag phase3_after created on snapshot 3754077154070938134
+2026-12-16T16:17:41 INFO maintain_tables lake.kloudkart.events: tag phase4_before_dayspec created on snapshot 4523039679428673197
+2026-12-16T16:17:41 INFO maintain_tables lake.kloudkart.events: compaction skipped: partition spec changed (months -> days); compaction would rewrite the spec-0 month files into the day spec, i.e. rewrite history. Day files are already one per day.
+2026-12-16T16:17:45 INFO maintain_tables lake.kloudkart.events: expiry (retain_last 5) {'deleted_data_files_count': 0, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 0, 'deleted_manifest_lists_count': 0, 'deleted_statistics_files_count': 0}
+2026-12-16T16:17:51 INFO maintain_tables lake.kloudkart.events: no orphan files older than 2026-12-13 16:17:45
+2026-12-16T16:17:51 INFO maintain_tables lake.kloudkart.order_lines: compaction skipped: one file per month already; rewritten by every orders run
+2026-12-16T16:17:58 INFO maintain_tables lake.kloudkart.order_lines: expiry (retain_last 5) {'deleted_data_files_count': 2, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 2, 'deleted_manifest_lists_count': 2, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:00 INFO maintain_tables lake.kloudkart.order_lines: no orphan files older than 2026-12-13 16:17:58
+2026-12-16T16:18:00 INFO maintain_tables lake.kloudkart.products: compaction skipped: rewritten whole by every reference run (one file)
+2026-12-16T16:18:02 INFO maintain_tables lake.kloudkart.products: expiry (retain_last 5) {'deleted_data_files_count': 0, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 0, 'deleted_manifest_lists_count': 0, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:04 INFO maintain_tables lake.kloudkart.products: no orphan files older than 2026-12-13 16:18:02
+2026-12-16T16:18:04 INFO maintain_tables lake.kloudkart.promotions: compaction skipped: rewritten whole by every reference run (one file)
+2026-12-16T16:18:06 INFO maintain_tables lake.kloudkart.promotions: expiry (retain_last 5) {'deleted_data_files_count': 0, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 0, 'deleted_manifest_lists_count': 0, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:08 INFO maintain_tables lake.kloudkart.promotions: no orphan files older than 2026-12-13 16:18:06
+2026-12-16T16:18:08 INFO maintain_tables lake.kloudkart.rejected_rows: compaction {'rewritten_data_files_count': 0, 'added_data_files_count': 0, 'rewritten_bytes_count': 0, 'failed_data_files_count': 0, 'removed_delete_files_count': 0}
+2026-12-16T16:18:13 INFO maintain_tables lake.kloudkart.rejected_rows: expiry (retain_last 5) {'deleted_data_files_count': 0, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 0, 'deleted_manifest_lists_count': 7, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:15 INFO maintain_tables lake.kloudkart.rejected_rows: no orphan files older than 2026-12-13 16:18:13
+2026-12-16T16:18:16 INFO maintain_tables lake.kloudkart.reconciliation: compaction {'rewritten_data_files_count': 24, 'added_data_files_count': 1, 'rewritten_bytes_count': 71772, 'failed_data_files_count': 0, 'removed_delete_files_count': 0}
+2026-12-16T16:18:22 INFO maintain_tables lake.kloudkart.reconciliation: expiry (retain_last 5) {'deleted_data_files_count': 0, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 0, 'deleted_manifest_lists_count': 8, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:24 INFO maintain_tables lake.kloudkart.reconciliation: no orphan files older than 2026-12-13 16:18:22
+2026-12-16T16:18:25 INFO maintain_tables lake.kloudkart.run_log: compaction {'rewritten_data_files_count': 43, 'added_data_files_count': 1, 'rewritten_bytes_count': 106543, 'failed_data_files_count': 0, 'removed_delete_files_count': 0}
+2026-12-16T16:18:29 INFO maintain_tables lake.kloudkart.run_log: expiry (retain_last 5) {'deleted_data_files_count': 0, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 0, 'deleted_manifest_lists_count': 39, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:31 INFO maintain_tables lake.kloudkart.run_log: no orphan files older than 2026-12-13 16:18:29
+2026-12-16T16:18:31 INFO maintain_tables lake.kloudkart.promo_performance: compaction skipped: replaced whole by every build (one file)
+2026-12-16T16:18:36 INFO maintain_tables lake.kloudkart.promo_performance: expiry (retain_last 5) {'deleted_data_files_count': 2, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 2, 'deleted_manifest_lists_count': 2, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:38 INFO maintain_tables lake.kloudkart.promo_performance: no orphan files older than 2026-12-13 16:18:36
+2026-12-16T16:18:39 INFO maintain_tables lake.kloudkart.correction_outcomes: compaction {'rewritten_data_files_count': 20, 'added_data_files_count': 1, 'rewritten_bytes_count': 157940, 'failed_data_files_count': 0, 'removed_delete_files_count': 0}
+2026-12-16T16:18:44 INFO maintain_tables lake.kloudkart.correction_outcomes: expiry (retain_last 5) {'deleted_data_files_count': 0, 'deleted_position_delete_files_count': 0, 'deleted_equality_delete_files_count': 0, 'deleted_manifest_files_count': 0, 'deleted_manifest_lists_count': 1, 'deleted_statistics_files_count': 0}
+2026-12-16T16:18:46 INFO maintain_tables lake.kloudkart.correction_outcomes: no orphan files older than 2026-12-13 16:18:44
+2026-12-16T16:18:49 INFO maintain_tables summary (before -> after)
+2026-12-16T16:18:49 INFO maintain_tables table                        snapshots      data files                  data bytes                folder bytes
+2026-12-16T16:18:49 INFO maintain_tables events                      4 -> 4          55 -> 55       1995073192 -> 1995073192     4201926693 -> 4201933607  
+2026-12-16T16:18:49 INFO maintain_tables order_lines                 7 -> 5          24 -> 24        103322568 -> 103322568       232605866 -> 223470994   
+2026-12-16T16:18:49 INFO maintain_tables products                    2 -> 2           1 -> 1             20283 -> 20283               79845 -> 79845       
+2026-12-16T16:18:49 INFO maintain_tables promotions                  2 -> 2           1 -> 1              5510 -> 5510                51091 -> 51091       
+2026-12-16T16:18:49 INFO maintain_tables rejected_rows              12 -> 5           0 -> 0                 0 -> 0                  147242 -> 124009      
+2026-12-16T16:18:49 INFO maintain_tables reconciliation             12 -> 5          24 -> 1             71772 -> 4286               323231 -> 418183      
+2026-12-16T16:18:49 INFO maintain_tables run_log                    43 -> 5          43 -> 1            106543 -> 3666              1731113 -> 1923568     
+2026-12-16T16:18:49 INFO maintain_tables promo_performance           3 -> 1           1 -> 1             20575 -> 20575              123899 -> 57224       
+2026-12-16T16:18:49 INFO maintain_tables correction_outcomes         5 -> 5          20 -> 1            157940 -> 22665              247214 -> 334813      
+2026-12-16T16:18:49 INFO maintain_tables warehouse /home/jovyan/lake/warehouse: 4523294730 -> 4514451870 bytes (-8842860)
+2026-12-16T16:18:49 INFO maintain_tables 9 tables maintained in 80 s; run 93a16d1b742b45eba7ba97ce46b0a82a succeeded
+2026-12-16T16:18:50 INFO py4j.clientserver Closing down clientserver connection

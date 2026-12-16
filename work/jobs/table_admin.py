@@ -43,14 +43,22 @@ def rollback(spark, table, ident, args, log):
     log.info("rows now: %d", spark.table(table).count())
 
 
+def orphan_files(spark, ident, cutoff, apply):
+    """Files in the table folder that no snapshot refers to and older than cutoff (validated by
+    older_than); deleted only when apply is true. Returns the file locations."""
+    dry_run = "false" if apply else "true"
+    rows = spark.sql(f"CALL lake.system.remove_orphan_files(table => '{ident}', "
+                     f"older_than => TIMESTAMP '{cutoff}', dry_run => {dry_run})").collect()
+    return [r["orphan_file_location"] for r in rows]
+
+
 def remove_orphans(spark, table, ident, args, log):
     """List (dry run) or delete files in the table folder that no snapshot refers to."""
-    dry_run = "false" if args.apply else "true"
-    files = spark.sql(f"CALL lake.system.remove_orphan_files(table => '{ident}', "
-                      f"older_than => TIMESTAMP '{args.older_than}', dry_run => {dry_run})")
-    files.show(1000, truncate=False)
+    files = orphan_files(spark, ident, args.older_than, args.apply)
+    for path in files:
+        log.info("orphan file: %s", path)
     log.info("%s %d orphan file(s) older than %s", "deleted" if args.apply else "found (dry run)",
-             files.count(), args.older_than)
+             len(files), args.older_than)
 
 
 ACTIONS = {"rollback": rollback, "remove_orphans": remove_orphans}

@@ -36,6 +36,7 @@ a table back, and what to do when a source file changes shape.
 | `apply_corrections.py` | `order_lines` (Finance's discounts and `correction_reason`, one MERGE), `correction_outcomes`, `run_log` | no (always the whole list) |
 | `build_promo_performance.py` | `promo_performance`, `run_log` | no (always all promotions) |
 | `evolve_tables.py` | Table definitions only, no data: `order_lines` gets `correction_reason`; `events` is partitioned by day and hash-distributed; `run_log` | no (whole tables; a second run makes 0 changes) |
+| `maintain_tables.py` | Tags, compaction, snapshot expiry, orphan clean-up on every table; `run_log` (section 7) | no (whole tables) |
 
 Existing namespaces need `evolve_tables.py` once before `apply_corrections.py` (it stops with
 `run evolve_tables.py first` otherwise). New namespaces are created with these changes already.
@@ -365,3 +366,36 @@ the job (section 2, step 3). Because every write is an overwrite, the re-run bri
 tables back in line. **⚠ After re-running `ingest_orders.py`**, run `apply_corrections.py` and
 then `build_promo_performance.py` ("Required after every ingest_orders run"), or Finance's
 corrections are lost.
+
+## 7. Routine maintenance (`maintain_tables.py`)
+
+`maintain_tables.py` keeps the warehouse from growing without limit. For every table it:
+creates the evidence tags, compacts the small bookkeeping tables (`run_log`, `reconciliation`,
+`correction_outcomes`, `rejected_rows`), expires old snapshots and deletes orphan files. It never
+changes the rows readers see.
+
+- **When to run:** as its own scheduled job (for example weekly, at a quiet hour), not inside
+  `rebuild.sh`. Do not run it straight after a rebuild you may still want to roll back.
+- **It must run alone.** No other job may be running (`ps aux | grep [s]park-submit` shows
+  nothing): compaction of `run_log` or `reconciliation` can make another job's commit fail.
+- **`--retain-last 5` (default):** each table keeps its current snapshot and the 4 before it.
+  That is the rollback window of section 4: the last 4 runs for `events` (one commit per full
+  or month run), about the last 2 rebuilds for `order_lines` (`ingest_orders` and the
+  `apply_corrections` MERGE each commit). Older snapshots cannot be rolled back to or read by
+  time travel after the run, so take any rollback decision before maintenance.
+  `promo_performance` keeps only its current snapshot (each build replaces the table, so older
+  versions are not its ancestors): fix it by rebuilding, not by rolling back.
+- **Tags never expire.** `order_lines` keeps `phase3_before` and `phase3_after`, `events` keeps
+  `phase4_before_dayspec`, with their data files, until someone drops the tag. Read a tag with
+  `spark.read.option("tag", "phase3_before").table(...)`. The job stops before expiring anything
+  if a tagged snapshot is missing or a tag points elsewhere.
+- **Orphan files** are only deleted when older than 72 hours, so files of a write still in
+  progress are never touched. The log lists them (dry run) before deleting.
+- `events` is never compacted: it would rewrite the month-partitioned files into the day spec.
+
+```powershell
+docker compose exec spark bash -c "mkdir -p /home/jovyan/work/logs; set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py,/home/jovyan/work/jobs/table_admin.py /home/jovyan/work/jobs/maintain_tables.py --dataset dev --retain-last 5 2>/home/jovyan/work/logs/maintain_tables_dev.err | tee /home/jovyan/work/logs/maintain_tables_dev.log"
+```
+
+The log ends with a summary table: snapshots, data files, data bytes and folder size per table,
+before and after, and the warehouse size. The run must end with `succeeded`.

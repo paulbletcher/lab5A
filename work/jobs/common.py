@@ -24,6 +24,8 @@ DATA_ROOT = Path("/home/jovyan/data")
 DATASETS = {"dev": DATA_ROOT / "dev", "history": DATA_ROOT / "history"}
 # Project folder in the container (jobs, evidence); jobs may write evidence under it.
 WORK_ROOT = Path("/home/jovyan/work")
+# Iceberg warehouse of the catalog `lake` (spark-defaults.conf); one folder per namespace and table.
+WAREHOUSE = Path("/home/jovyan/lake/warehouse")
 TABLES = {
     "events": "events",
     "order_lines": "order_lines",
