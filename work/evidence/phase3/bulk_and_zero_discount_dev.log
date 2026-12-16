@@ -1,0 +1,46 @@
+===== a) customers with any order line of quantity >= 20 (curated order_lines, all statuses)
++-----------+----------+-------+-------+
+|customer_id|bulk_lines|min_qty|max_qty|
++-----------+----------+-------+-------+
+|C0100001   |699       |20     |200    |
++-----------+----------+-------+-------+
+
+totals: lines 699, customers 1, min 20, max 200
+Phase 1 (work/evidence/phase1/dev/decoy_bulk_quantity.csv): lines 699, customers 2, min 20, max 200
+
+===== b) promo_performance retail columns
++----------+-----------------+--------------------+-----------------------+-------------------------+
+|promo_code|promo_revenue_net|promo_revenue_retail|baseline_revenue_retail|lift_ratio_revenue_retail|
++----------+-----------------+--------------------+-----------------------+-------------------------+
+|FS2606A   |1525800.67       |201486.89           |9867.47                |20.4193                  |
+|FS2608B   |793491.21        |793491.21           |5043.23                |157.3379                 |
++----------+-----------------+--------------------+-----------------------+-------------------------+
+
+===== c) lines in window (Appliances, delivered/pending) by promo_code null / discount zero
+--- FS2606A: 2026-06-03 20:00:00 to 2026-06-03 22:00:00 UTC
++------------------+----------------+-----+------------------+----------------+
+|promo_code_is_null|discount_is_zero|lines|total_discount_ghs|promo_codes_seen|
++------------------+----------------+-----+------------------+----------------+
+|false             |false           |105  |995270.41         |FS2606A         |
+|true              |true            |12   |0.00              |                |
++------------------+----------------+-----+------------------+----------------+
+
+--- FS2608B: 2026-08-14 12:00:00 to 2026-08-14 14:00:00 UTC
++------------------+----------------+-----+------------------+----------------+
+|promo_code_is_null|discount_is_zero|lines|total_discount_ghs|promo_codes_seen|
++------------------+----------------+-----+------------------+----------------+
+|false             |false           |93   |115042.18         |FS2608B         |
+|true              |true            |20   |0.00              |                |
++------------------+----------------+-----+------------------+----------------+
+
+===== a) follow-up: the bulk lines by source era (old era customer_id was numeric, formatted C%07d at ingest)
++----------+-----------+----------+
+|source_era|customer_id|bulk_lines|
++----------+-----------+----------+
+|new       |C0100001   |477       |
+|old       |C0100001   |222       |
++----------+-----------+----------+
+
+
+Note: Phase 1 (work/notebooks/01_profile_dev.ipynb, decoy cell b) cast the old-era numeric customer_id to string without the C%07d format,
+so the same reseller counted twice (100001 old era, C0100001 new era). Curated order_lines: one reseller, C0100001, 699 lines (222 old + 477 new), quantity 20-200.

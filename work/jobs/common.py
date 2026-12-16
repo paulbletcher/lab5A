@@ -30,6 +30,7 @@ TABLES = {
     "rejects": "rejected_rows",
     "reconciliation": "reconciliation",
     "run_log": "run_log",
+    "promo_performance": "promo_performance",
 }
 
 # First order export with string customer_id (Phase 1, schema_eras.csv).
@@ -39,7 +40,7 @@ ORDERS_NEW_ERA_FROM = "2025-08-02" #because orders are exported on the second da
 # corrects exactly this many distinct orders. Evidence (Phase 1):
 #   dev:     work/evidence/phase1/dev/h2_gap_by_channel_month.csv (app orders 2025-03 to 2026-04)
 #   history: work/evidence/phase1/history/h2_window.csv (shifted_orders)
-H2_EXPECTED_CORRECTED_ORDERS = {"dev": 14524, "history": 724621}
+H2_EXPECTED_CORRECTED_ORDERS = {"dev": 14524, "history": 724621} #the number of app orders that Phase 1 proved have a timestamp one hour too late (finding H2), on each dataset.
 
 # Explicit schemas, one per source era. Never inferred, never merged.
 CLICKSTREAM_OLD = StructType([
