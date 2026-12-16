@@ -24,11 +24,16 @@ Every job is run the same way:
 docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/<job>.py --dataset <dataset> 2>&1 | tee /home/jovyan/work/evidence/phase2/<log name>.log"
 ```
 
-Every check file is run like this:
+Every check is run like this (`2>/dev/null` hides Spark's own warnings):
 
 ```powershell
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/<file>.sql 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset <dataset> --check <name> 2>/dev/null"
 ```
+
+Since 16 December there are no SQL files: the checks first written as `work/sql/*.sql` were
+ported to `check_tables.py` (DataFrame API) and the SQL files deleted (section 8). The
+evidence files from 15 December (`*_checks_*.log`, `compare_orders_month_*.log`,
+`runbook_test_*.log`) were produced by the SQL versions.
 
 ### Jobs (`work/jobs/`)
 
@@ -44,23 +49,23 @@ docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f 
 Each job writes `started` to `run_log` first and `succeeded` or `failed` last, and checks the
 schema contract before reading any data.
 
-### SQL checks (`work/sql/`)
+### Checks and maintenance (`work/jobs/`)
 
-| File | What it shows |
-|---|---|
-| `check_run.sql` | Latest run log rows, reconciliation of the latest events run, rejects, events commits. |
-| `check_events.sql` | Rows per era, event types, leftover duplicates, zero customer ids, events commits. |
-| `check_edge_months.sql` | Events outside October 2024 to September 2026, and whether their sessions cross midnight. |
-| `check_orders.sql` | H2 counts by `ts_check`, corrected orders by month, customer_id equivalence across eras, order lines against purchase events, reconciliation, rejects, commits. |
-| `compare_orders_month.sql` | Proves an orders `--month` run equals the full rebuild, with Iceberg time travel. |
-| `check_reference.sql` | Product and promotion counts, parsed times against the original text, Black Fridays, reconciliation. |
-| `run_status.sql` | One row per run with its ending (`NULL` = killed). |
-| `table_history.sql` | A table's snapshots, history and current row count. |
-| `rollback_table.sql` | Rolls a table back to a snapshot and verifies it. |
-| `remove_orphans.sql` | Iceberg `remove_orphan_files`, with dry run. |
+`check_tables.py --check <name>` (read-only, DataFrame API, one function per check):
 
-`table_history.sql`, `rollback_table.sql` and `remove_orphans.sql` take `--hivevar db=kloudkart_dev --hivevar tbl=events`
-(no `lake.` prefix) instead of `ns`; see the runbook.
+| `--check` | What it shows | Replaces |
+|---|---|---|
+| `run` | Latest 10 run log rows, latest reconciliation of every source, rejects by source and reason. | `check_run.sql` |
+| `events` | Rows per era, event types, leftover duplicates, zero customer ids, events commits. | `check_events.sql` |
+| `edge` | Events outside October 2024 to September 2026, and whether their sessions cross midnight. | `check_edge_months.sql` |
+| `orders` | H2 counts by `ts_check`, corrected orders by month, customer_id equivalence across eras, order lines against purchase events, reconciliation, rejects, commits. | `check_orders.sql` |
+| `compare --table events\|order_lines --before <id> --month YYYY-MM` | Rows and fingerprint inside and outside the month, before (time travel) and after; exits 1 if they differ. | `compare_orders_month.sql` |
+| `reference` | Product and promotion counts, parsed times against the original text, Black Fridays, reconciliation. | `check_reference.sql` |
+| `status` | One row per run with its ending (`NULL` = killed). | `run_status.sql` |
+| `history --table <table>` | A table's snapshots, history and current row count. | `table_history.sql` |
+
+`table_admin.py --action rollback|remove_orphans` runs Iceberg's two maintenance procedures
+(replaces `rollback_table.sql` and `remove_orphans.sql`); see the runbook.
 
 ### Runbook
 
@@ -308,19 +313,15 @@ docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /hom
 docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev 2>&1 | grep -E 'INFO ingest|ERROR'"
 docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_orders.py --dataset dev 2>&1 | grep -E 'INFO ingest|ERROR'"
 
-# 3. Checks on dev (compare with section 2)
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/run_status.sql 2>/dev/null"
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/check_run.sql 2>/dev/null"
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/check_events.sql 2>/dev/null"
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/check_orders.sql 2>/dev/null"
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/check_reference.sql 2>/dev/null"
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/check_edge_months.sql 2>/dev/null"
+# 3. Checks on dev (compare with section 2); repeat the line with --check status, run,
+#    events, orders, reference and edge
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check status 2>/dev/null"
 
 # 4. One-month re-run of orders on dev, and the time-travel comparison.
-#    First note the newest order_lines snapshot_id:
-docker compose exec spark bash -c "spark-sql --hivevar db=kloudkart_dev --hivevar tbl=order_lines -f /home/jovyan/work/sql/table_history.sql 2>/dev/null"
+#    First note the current order_lines snapshot_id (latest row of the history table):
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table order_lines 2>/dev/null"
 docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_orders.py --dataset dev --month 2025-11 2>&1 | grep -E 'INFO ingest|ERROR'"
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev --hivevar snap=<snapshot_id> --hivevar month_start=2025-11-01 --hivevar month_end=2025-12-01 -f /home/jovyan/work/sql/compare_orders_month.sql 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check compare --table order_lines --before <snapshot_id> --month 2025-11 2>/dev/null"
 
 # 5. History: read the saved evidence (or re-run steps 2 to 4 with --dataset history,
 #    ns=lake.kloudkart and db=kloudkart)

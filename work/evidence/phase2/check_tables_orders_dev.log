@@ -1,0 +1,1651 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 07:57:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-16T07:57:38 INFO numexpr.utils NumExpr defaulting to 8 threads.
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 07:57:39 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 07:57:39 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 07:57:39 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 07:57:39 INFO ResourceUtils: ==============================================================
+26/12/16 07:57:39 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 07:57:39 INFO ResourceUtils: ==============================================================
+26/12/16 07:57:39 INFO SparkContext: Submitted application: check_tables_orders
+26/12/16 07:57:39 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 07:57:39 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 07:57:39 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 07:57:39 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 07:57:39 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 07:57:39 INFO Utils: Successfully started service 'sparkDriver' on port 45829.
+26/12/16 07:57:39 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 07:57:39 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 07:57:39 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 07:57:39 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 07:57:39 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 07:57:39 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-96fc5498-6495-481e-8162-36b02fa9f6df
+26/12/16 07:57:39 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 07:57:39 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 07:57:39 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 07:57:39 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://dc9bf70a47d3:45829/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797407859029
+26/12/16 07:57:39 INFO SparkContext: Added file file:///home/jovyan/work/jobs/common.py at file:///home/jovyan/work/jobs/common.py with timestamp 1797407859029
+26/12/16 07:57:39 INFO Utils: Copying /home/jovyan/work/jobs/common.py to /tmp/spark-ebc8c75f-186c-420a-ab6d-0b2cb0174975/userFiles-8646c973-ba85-4732-bd9c-8b19bdbe6443/common.py
+26/12/16 07:57:40 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 07:57:40 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 07:57:40 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 07:57:40 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 07:57:40 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 07:57:40 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 07:57:40 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 07:57:40 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 07:57:40 INFO Executor: Starting executor ID driver on host dc9bf70a47d3
+26/12/16 07:57:40 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 07:57:40 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 07:57:40 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 07:57:40 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7168eb1f for default.
+26/12/16 07:57:40 INFO Executor: Fetching file:///home/jovyan/work/jobs/common.py with timestamp 1797407859029
+26/12/16 07:57:40 INFO Utils: /home/jovyan/work/jobs/common.py has been previously copied to /tmp/spark-ebc8c75f-186c-420a-ab6d-0b2cb0174975/userFiles-8646c973-ba85-4732-bd9c-8b19bdbe6443/common.py
+26/12/16 07:57:40 INFO Executor: Fetching spark://dc9bf70a47d3:45829/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797407859029
+26/12/16 07:57:40 INFO TransportClientFactory: Successfully created connection to dc9bf70a47d3/172.19.0.2:45829 after 24 ms (0 ms spent in bootstraps)
+26/12/16 07:57:40 INFO Utils: Fetching spark://dc9bf70a47d3:45829/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-ebc8c75f-186c-420a-ab6d-0b2cb0174975/userFiles-8646c973-ba85-4732-bd9c-8b19bdbe6443/fetchFileTemp16557617104741080444.tmp
+26/12/16 07:57:40 INFO Executor: Adding file:/tmp/spark-ebc8c75f-186c-420a-ab6d-0b2cb0174975/userFiles-8646c973-ba85-4732-bd9c-8b19bdbe6443/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 07:57:40 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42543.
+26/12/16 07:57:40 INFO NettyBlockTransferService: Server created on dc9bf70a47d3:42543
+26/12/16 07:57:40 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 07:57:40 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, dc9bf70a47d3, 42543, None)
+26/12/16 07:57:40 INFO BlockManagerMasterEndpoint: Registering block manager dc9bf70a47d3:42543 with 2.2 GiB RAM, BlockManagerId(driver, dc9bf70a47d3, 42543, None)
+26/12/16 07:57:40 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, dc9bf70a47d3, 42543, None)
+26/12/16 07:57:40 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, dc9bf70a47d3, 42543, None)
+26/12/16 07:57:41 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797407860100/events_1_local-1797407860100.zstd
+2026-12-16T07:57:43 INFO check_tables check orders on dev
+26/12/16 07:57:43 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/16 07:57:43 INFO SharedState: Warehouse path is 'file:/home/jovyan/spark-warehouse'.
+26/12/16 07:57:44 INFO CatalogUtil: Loading custom FileIO implementation: org.apache.iceberg.hadoop.HadoopFileIO
+26/12/16 07:57:45 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.order_lines
+26/12/16 07:57:45 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.events
+2026-12-16T07:57:46 INFO check_tables lines and orders by ts_check and channel
+26/12/16 07:57:47 INFO V2ScanRelationPushDown: 
+Output: order_id#0, ts_check#11, channel#12
+           
+26/12/16 07:57:47 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 335110848374499924 created at 2026-12-15T23:11:14.844+00:00 with filter true
+26/12/16 07:57:47 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:47 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 6 partition(s) for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:47 INFO MemoryStore: MemoryStore started with capacity 2.2 GiB
+26/12/16 07:57:47 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:47 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:47 INFO SparkContext: Created broadcast 0 from broadcast at SparkBatch.java:88
+26/12/16 07:57:47 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:47 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:47 INFO SparkContext: Created broadcast 1 from broadcast at SparkBatch.java:90
+26/12/16 07:57:48 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:48 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:48 INFO SparkContext: Created broadcast 2 from broadcast at SparkBatch.java:88
+26/12/16 07:57:48 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:48 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:48 INFO SparkContext: Created broadcast 3 from broadcast at SparkBatch.java:90
+26/12/16 07:57:48 INFO CodeGenerator: Code generated in 352.677102 ms
+26/12/16 07:57:48 INFO DAGScheduler: Registering RDD 3 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 0
+26/12/16 07:57:48 INFO DAGScheduler: Got map stage job 0 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 6 output partitions
+26/12/16 07:57:48 INFO DAGScheduler: Final stage: ShuffleMapStage 0 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:48 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:57:48 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:48 INFO DAGScheduler: Missing parents found for ShuffleMapStage 0: List()
+26/12/16 07:57:48 INFO DAGScheduler: Submitting ShuffleMapStage 0 (MapPartitionsRDD[3] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:48 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 38.6 KiB, free 2.2 GiB)
+26/12/16 07:57:49 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 16.0 KiB, free 2.2 GiB)
+26/12/16 07:57:49 INFO SparkContext: Created broadcast 4 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:49 INFO DAGScheduler: Submitting 6 missing tasks from ShuffleMapStage 0 (MapPartitionsRDD[3] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5))
+26/12/16 07:57:49 INFO TaskSchedulerImpl: Adding task set 0.0 with 6 tasks resource profile 0
+26/12/16 07:57:49 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 18550 bytes) 
+26/12/16 07:57:49 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18257 bytes) 
+26/12/16 07:57:49 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18257 bytes) 
+26/12/16 07:57:49 INFO TaskSetManager: Starting task 3.0 in stage 0.0 (TID 3) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18257 bytes) 
+26/12/16 07:57:49 INFO Executor: Running task 0.0 in stage 0.0 (TID 0)
+26/12/16 07:57:49 INFO Executor: Running task 1.0 in stage 0.0 (TID 1)
+26/12/16 07:57:49 INFO Executor: Running task 2.0 in stage 0.0 (TID 2)
+26/12/16 07:57:49 INFO Executor: Running task 3.0 in stage 0.0 (TID 3)
+26/12/16 07:57:49 INFO CodeGenerator: Code generated in 127.788999 ms
+26/12/16 07:57:49 INFO CodeGenerator: Code generated in 29.08799 ms
+26/12/16 07:57:49 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 07:57:49 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 07:57:49 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 07:57:49 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 07:57:49 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 07:57:49 INFO CodeGenerator: Code generated in 6.589958 ms
+26/12/16 07:57:49 INFO CodeGenerator: Code generated in 12.179521 ms
+26/12/16 07:57:49 INFO CodeGenerator: Code generated in 23.899494 ms
+26/12/16 07:57:49 INFO FormatModelRegistry: Unable to call register for (org.apache.iceberg.flink.data.FlinkFormatModels). Check for missing jars on the classpath: Cannot find method: register
+26/12/16 07:57:50 INFO VectorizedSparkParquetReaders: Enabling arrow.enable_unsafe_memory_access
+26/12/16 07:57:50 INFO VectorizedSparkParquetReaders: Disabling arrow.enable_null_check_for_get
+26/12/16 07:57:50 INFO BaseAllocator: Debug mode disabled. Enable with the VM option -Darrow.memory.debug.allocator=true.
+26/12/16 07:57:50 INFO DefaultAllocationManagerOption: allocation manager type not specified, using netty as the default type
+26/12/16 07:57:50 INFO CheckAllocator: Using DefaultAllocationManager at memory/DefaultAllocationManagerFactory.class
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:50 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO Executor: Finished task 3.0 in stage 0.0 (TID 3). 5373 bytes result sent to driver
+26/12/16 07:57:51 INFO Executor: Finished task 1.0 in stage 0.0 (TID 1). 5373 bytes result sent to driver
+26/12/16 07:57:51 INFO Executor: Finished task 2.0 in stage 0.0 (TID 2). 5373 bytes result sent to driver
+26/12/16 07:57:51 INFO Executor: Finished task 0.0 in stage 0.0 (TID 0). 5373 bytes result sent to driver
+26/12/16 07:57:51 INFO TaskSetManager: Starting task 4.0 in stage 0.0 (TID 4) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18257 bytes) 
+26/12/16 07:57:51 INFO Executor: Running task 4.0 in stage 0.0 (TID 4)
+26/12/16 07:57:51 INFO TaskSetManager: Starting task 5.0 in stage 0.0 (TID 5) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18257 bytes) 
+26/12/16 07:57:51 INFO Executor: Running task 5.0 in stage 0.0 (TID 5)
+26/12/16 07:57:51 INFO TaskSetManager: Finished task 3.0 in stage 0.0 (TID 3) in 2368 ms on dc9bf70a47d3 (executor driver) (1/6)
+26/12/16 07:57:51 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 2388 ms on dc9bf70a47d3 (executor driver) (2/6)
+26/12/16 07:57:51 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 2533 ms on dc9bf70a47d3 (executor driver) (3/6)
+26/12/16 07:57:51 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 2442 ms on dc9bf70a47d3 (executor driver) (4/6)
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:51 INFO Executor: Finished task 5.0 in stage 0.0 (TID 5). 5330 bytes result sent to driver
+26/12/16 07:57:51 INFO TaskSetManager: Finished task 5.0 in stage 0.0 (TID 5) in 279 ms on dc9bf70a47d3 (executor driver) (5/6)
+26/12/16 07:57:51 INFO Executor: Finished task 4.0 in stage 0.0 (TID 4). 5330 bytes result sent to driver
+26/12/16 07:57:51 INFO TaskSetManager: Finished task 4.0 in stage 0.0 (TID 4) in 294 ms on dc9bf70a47d3 (executor driver) (6/6)
+26/12/16 07:57:51 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/12/16 07:57:51 INFO DAGScheduler: ShuffleMapStage 0 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 2958 ms
+26/12/16 07:57:51 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:51 INFO DAGScheduler: running: HashSet()
+26/12/16 07:57:51 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:51 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:51 INFO ShufflePartitionsUtil: For shuffle(0, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 76.635929 ms
+26/12/16 07:57:52 INFO DAGScheduler: Registering RDD 6 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 1
+26/12/16 07:57:52 INFO DAGScheduler: Got map stage job 1 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:52 INFO DAGScheduler: Final stage: ShuffleMapStage 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:52 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 1)
+26/12/16 07:57:52 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:52 INFO DAGScheduler: Missing parents found for ShuffleMapStage 2: List()
+26/12/16 07:57:52 INFO DAGScheduler: Submitting ShuffleMapStage 2 (MapPartitionsRDD[6] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:52 INFO MemoryStore: Block broadcast_5 stored as values in memory (estimated size 58.4 KiB, free 2.2 GiB)
+26/12/16 07:57:52 INFO MemoryStore: Block broadcast_5_piece0 stored as bytes in memory (estimated size 21.0 KiB, free 2.2 GiB)
+26/12/16 07:57:52 INFO SparkContext: Created broadcast 5 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:52 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 2 (MapPartitionsRDD[6] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:52 INFO TaskSchedulerImpl: Adding task set 2.0 with 1 tasks resource profile 0
+26/12/16 07:57:52 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 6) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9877 bytes) 
+26/12/16 07:57:52 INFO Executor: Running task 0.0 in stage 2.0 (TID 6)
+26/12/16 07:57:52 INFO ShuffleBlockFetcherIterator: Getting 6 (1019.0 KiB) non-empty blocks including 6 (1019.0 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:52 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 18 ms
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 61.041948 ms
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 13.820876 ms
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 9.851331 ms
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 8.165301 ms
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 9.501945 ms
+26/12/16 07:57:52 INFO Executor: Finished task 0.0 in stage 2.0 (TID 6). 8082 bytes result sent to driver
+26/12/16 07:57:52 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 6) in 410 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:57:52 INFO TaskSchedulerImpl: Removed TaskSet 2.0 whose tasks have all completed, from pool 
+26/12/16 07:57:52 INFO DAGScheduler: ShuffleMapStage 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 444 ms
+26/12/16 07:57:52 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:52 INFO DAGScheduler: running: HashSet()
+26/12/16 07:57:52 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:52 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:52 INFO ShufflePartitionsUtil: For shuffle(1, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 23.2824 ms
+26/12/16 07:57:52 INFO HashAggregateExec: spark.sql.codegen.aggregate.map.twolevel.enabled is set to true, but current version of codegened fast hashmap does not support this aggregate.
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 16.421663 ms
+26/12/16 07:57:52 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:57:52 INFO DAGScheduler: Got job 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:52 INFO DAGScheduler: Final stage: ResultStage 5 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:52 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 4)
+26/12/16 07:57:52 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:52 INFO DAGScheduler: Missing parents found for ResultStage 5: List()
+26/12/16 07:57:52 INFO DAGScheduler: Submitting ResultStage 5 (MapPartitionsRDD[10] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:52 INFO MemoryStore: Block broadcast_6 stored as values in memory (estimated size 50.4 KiB, free 2.2 GiB)
+26/12/16 07:57:52 INFO MemoryStore: Block broadcast_6_piece0 stored as bytes in memory (estimated size 19.9 KiB, free 2.2 GiB)
+26/12/16 07:57:52 INFO SparkContext: Created broadcast 6 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:52 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 5 (MapPartitionsRDD[10] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:52 INFO TaskSchedulerImpl: Adding task set 5.0 with 1 tasks resource profile 0
+26/12/16 07:57:52 INFO TaskSetManager: Starting task 0.0 in stage 5.0 (TID 7) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:57:52 INFO Executor: Running task 0.0 in stage 5.0 (TID 7)
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 7.498064 ms
+26/12/16 07:57:52 INFO ShuffleBlockFetcherIterator: Getting 1 (397.0 B) non-empty blocks including 1 (397.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:52 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 13.710219 ms
+26/12/16 07:57:52 INFO Executor: Finished task 0.0 in stage 5.0 (TID 7). 9406 bytes result sent to driver
+26/12/16 07:57:52 INFO TaskSetManager: Finished task 0.0 in stage 5.0 (TID 7) in 96 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:57:52 INFO TaskSchedulerImpl: Removed TaskSet 5.0 whose tasks have all completed, from pool 
+26/12/16 07:57:52 INFO DAGScheduler: ResultStage 5 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 129 ms
+26/12/16 07:57:52 INFO DAGScheduler: Job 2 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:57:52 INFO TaskSchedulerImpl: Canceling stage 5
+26/12/16 07:57:52 INFO TaskSchedulerImpl: Killing all running tasks in stage 5: Stage finished
+26/12/16 07:57:52 INFO DAGScheduler: Job 2 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 170.195408 ms
+26/12/16 07:57:52 INFO CodeGenerator: Code generated in 10.088645 ms
+26/12/16 07:57:53 INFO CodeGenerator: Code generated in 9.950971 ms
++---------+--------+-----+------+
+|ts_check |channel |lines|orders|
++---------+--------+-----+------+
+|corrected|app     |25469|14524 |
+|ok       |app     |18428|10545 |
+|ok       |web     |47669|27081 |
+|ok       |whatsapp|10161|5759  |
++---------+--------+-----+------+
+
+2026-12-16T07:57:53 INFO check_tables corrected orders by month, with the size of the shift
+26/12/16 07:57:53 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.order_lines
+Pushed Filters: ts_corrected IS NOT NULL, ts_corrected = true
+Post-Scan Filters: isnotnull(ts_corrected#10),ts_corrected#10
+           
+26/12/16 07:57:53 INFO V2ScanRelationPushDown: 
+Output: order_id#0, order_ts#8, order_ts_original#9, ts_corrected#10
+           
+26/12/16 07:57:53 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 335110848374499924 created at 2026-12-15T23:11:14.844+00:00 with filter (ts_corrected IS NOT NULL AND ts_corrected = (hash-34edcf72))
+26/12/16 07:57:53 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:53 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 4 partition(s) for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_7 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_7_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO SparkContext: Created broadcast 7 from broadcast at SparkBatch.java:88
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_8 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_8_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO SparkContext: Created broadcast 8 from broadcast at SparkBatch.java:90
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_9 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_9_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO SparkContext: Created broadcast 9 from broadcast at SparkBatch.java:88
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_10 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_10_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO SparkContext: Created broadcast 10 from broadcast at SparkBatch.java:90
+26/12/16 07:57:53 INFO CodeGenerator: Code generated in 38.854929 ms
+26/12/16 07:57:53 INFO DAGScheduler: Registering RDD 14 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 2
+26/12/16 07:57:53 INFO DAGScheduler: Got map stage job 3 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 4 output partitions
+26/12/16 07:57:53 INFO DAGScheduler: Final stage: ShuffleMapStage 6 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:53 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:57:53 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:53 INFO DAGScheduler: Missing parents found for ShuffleMapStage 6: List()
+26/12/16 07:57:53 INFO DAGScheduler: Submitting ShuffleMapStage 6 (MapPartitionsRDD[14] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_11 stored as values in memory (estimated size 44.4 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO MemoryStore: Block broadcast_11_piece0 stored as bytes in memory (estimated size 18.2 KiB, free 2.2 GiB)
+26/12/16 07:57:53 INFO SparkContext: Created broadcast 11 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:53 INFO DAGScheduler: Submitting 4 missing tasks from ShuffleMapStage 6 (MapPartitionsRDD[14] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/16 07:57:53 INFO TaskSchedulerImpl: Adding task set 6.0 with 4 tasks resource profile 0
+26/12/16 07:57:53 INFO TaskSetManager: Starting task 0.0 in stage 6.0 (TID 8) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 19372 bytes) 
+26/12/16 07:57:53 INFO TaskSetManager: Starting task 1.0 in stage 6.0 (TID 9) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 19059 bytes) 
+26/12/16 07:57:53 INFO TaskSetManager: Starting task 2.0 in stage 6.0 (TID 10) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 19059 bytes) 
+26/12/16 07:57:53 INFO TaskSetManager: Starting task 3.0 in stage 6.0 (TID 11) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18357 bytes) 
+26/12/16 07:57:53 INFO Executor: Running task 0.0 in stage 6.0 (TID 8)
+26/12/16 07:57:53 INFO Executor: Running task 2.0 in stage 6.0 (TID 10)
+26/12/16 07:57:53 INFO Executor: Running task 3.0 in stage 6.0 (TID 11)
+26/12/16 07:57:53 INFO Executor: Running task 1.0 in stage 6.0 (TID 9)
+26/12/16 07:57:53 INFO CodeGenerator: Code generated in 31.207324 ms
+26/12/16 07:57:53 INFO CodeGenerator: Code generated in 6.182264 ms
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:53 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:54 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:54 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:54 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:54 INFO Executor: Finished task 3.0 in stage 6.0 (TID 11). 5335 bytes result sent to driver
+26/12/16 07:57:54 INFO TaskSetManager: Finished task 3.0 in stage 6.0 (TID 11) in 508 ms on dc9bf70a47d3 (executor driver) (1/4)
+26/12/16 07:57:54 INFO Executor: Finished task 2.0 in stage 6.0 (TID 10). 5378 bytes result sent to driver
+26/12/16 07:57:54 INFO TaskSetManager: Finished task 2.0 in stage 6.0 (TID 10) in 574 ms on dc9bf70a47d3 (executor driver) (2/4)
+26/12/16 07:57:54 INFO Executor: Finished task 1.0 in stage 6.0 (TID 9). 5378 bytes result sent to driver
+26/12/16 07:57:54 INFO TaskSetManager: Finished task 1.0 in stage 6.0 (TID 9) in 637 ms on dc9bf70a47d3 (executor driver) (3/4)
+26/12/16 07:57:54 INFO Executor: Finished task 0.0 in stage 6.0 (TID 8). 5378 bytes result sent to driver
+26/12/16 07:57:54 INFO TaskSetManager: Finished task 0.0 in stage 6.0 (TID 8) in 654 ms on dc9bf70a47d3 (executor driver) (4/4)
+26/12/16 07:57:54 INFO TaskSchedulerImpl: Removed TaskSet 6.0 whose tasks have all completed, from pool 
+26/12/16 07:57:54 INFO DAGScheduler: ShuffleMapStage 6 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 676 ms
+26/12/16 07:57:54 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:54 INFO DAGScheduler: running: HashSet()
+26/12/16 07:57:54 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:54 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:54 INFO ShufflePartitionsUtil: For shuffle(2, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:57:54 INFO CodeGenerator: Code generated in 59.479177 ms
+26/12/16 07:57:54 INFO DAGScheduler: Registering RDD 17 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 3
+26/12/16 07:57:54 INFO DAGScheduler: Got map stage job 4 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:54 INFO DAGScheduler: Final stage: ShuffleMapStage 8 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:54 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 7)
+26/12/16 07:57:54 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:54 INFO DAGScheduler: Missing parents found for ShuffleMapStage 8: List()
+26/12/16 07:57:54 INFO DAGScheduler: Submitting ShuffleMapStage 8 (MapPartitionsRDD[17] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:54 INFO MemoryStore: Block broadcast_12 stored as values in memory (estimated size 67.6 KiB, free 2.2 GiB)
+26/12/16 07:57:54 INFO MemoryStore: Block broadcast_12_piece0 stored as bytes in memory (estimated size 24.9 KiB, free 2.2 GiB)
+26/12/16 07:57:54 INFO SparkContext: Created broadcast 12 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:54 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 8 (MapPartitionsRDD[17] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:54 INFO TaskSchedulerImpl: Adding task set 8.0 with 1 tasks resource profile 0
+26/12/16 07:57:54 INFO TaskSetManager: Starting task 0.0 in stage 8.0 (TID 12) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9877 bytes) 
+26/12/16 07:57:54 INFO Executor: Running task 0.0 in stage 8.0 (TID 12)
+26/12/16 07:57:54 INFO ShuffleBlockFetcherIterator: Getting 4 (246.6 KiB) non-empty blocks including 4 (246.6 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:54 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 14 ms
+26/12/16 07:57:54 INFO CodeGenerator: Code generated in 153.458801 ms
+26/12/16 07:57:54 INFO CodeGenerator: Code generated in 30.102298 ms
+26/12/16 07:57:54 INFO CodeGenerator: Code generated in 18.440715 ms
+26/12/16 07:57:54 INFO CodeGenerator: Code generated in 36.265138 ms
+26/12/16 07:57:54 INFO CodeGenerator: Code generated in 19.122857 ms
+26/12/16 07:57:55 INFO Executor: Finished task 0.0 in stage 8.0 (TID 12). 8130 bytes result sent to driver
+26/12/16 07:57:55 INFO TaskSetManager: Finished task 0.0 in stage 8.0 (TID 12) in 553 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:57:55 INFO TaskSchedulerImpl: Removed TaskSet 8.0 whose tasks have all completed, from pool 
+26/12/16 07:57:55 INFO DAGScheduler: ShuffleMapStage 8 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 586 ms
+26/12/16 07:57:55 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:55 INFO DAGScheduler: running: HashSet()
+26/12/16 07:57:55 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:55 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:55 INFO ShufflePartitionsUtil: For shuffle(3, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 8.958666 ms
+26/12/16 07:57:55 INFO HashAggregateExec: spark.sql.codegen.aggregate.map.twolevel.enabled is set to true, but current version of codegened fast hashmap does not support this aggregate.
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 21.014898 ms
+26/12/16 07:57:55 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:57:55 INFO DAGScheduler: Got job 5 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:55 INFO DAGScheduler: Final stage: ResultStage 11 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:55 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 10)
+26/12/16 07:57:55 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:55 INFO DAGScheduler: Missing parents found for ResultStage 11: List()
+26/12/16 07:57:55 INFO DAGScheduler: Submitting ResultStage 11 (MapPartitionsRDD[21] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_13 stored as values in memory (estimated size 59.7 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_13_piece0 stored as bytes in memory (estimated size 22.7 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO SparkContext: Created broadcast 13 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:55 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 11 (MapPartitionsRDD[21] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:55 INFO TaskSchedulerImpl: Adding task set 11.0 with 1 tasks resource profile 0
+26/12/16 07:57:55 INFO TaskSetManager: Starting task 0.0 in stage 11.0 (TID 13) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:57:55 INFO Executor: Running task 0.0 in stage 11.0 (TID 13)
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 8.6377 ms
+26/12/16 07:57:55 INFO ShuffleBlockFetcherIterator: Getting 1 (1232.0 B) non-empty blocks including 1 (1232.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:55 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 2 ms
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 24.210789 ms
+26/12/16 07:57:55 INFO Executor: Finished task 0.0 in stage 11.0 (TID 13). 10066 bytes result sent to driver
+26/12/16 07:57:55 INFO TaskSetManager: Finished task 0.0 in stage 11.0 (TID 13) in 75 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:57:55 INFO TaskSchedulerImpl: Removed TaskSet 11.0 whose tasks have all completed, from pool 
+26/12/16 07:57:55 INFO DAGScheduler: ResultStage 11 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 97 ms
+26/12/16 07:57:55 INFO DAGScheduler: Job 5 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:57:55 INFO TaskSchedulerImpl: Canceling stage 11
+26/12/16 07:57:55 INFO TaskSchedulerImpl: Killing all running tasks in stage 11: Stage finished
+26/12/16 07:57:55 INFO DAGScheduler: Job 5 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 113.562657 ms
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 16.64007 ms
++-------+----------------+-----------------------------------+-----------------------------------+
+|month  |corrected_orders|min_shift                          |max_shift                          |
++-------+----------------+-----------------------------------+-----------------------------------+
+|2025-03|876             |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-04|861             |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-05|944             |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-06|926             |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-07|904             |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-08|972             |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-09|933             |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-10|1030            |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-11|1048            |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2025-12|1599            |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2026-01|1029            |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2026-02|1067            |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2026-03|1164            |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
+|2026-04|1171            |INTERVAL '0 01:00:00' DAY TO SECOND|INTERVAL '0 01:00:00' DAY TO SECOND|
++-------+----------------+-----------------------------------+-----------------------------------+
+
+26/12/16 07:57:55 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.order_lines
+Pushed Filters: ts_corrected IS NOT NULL, ts_corrected = true
+Post-Scan Filters: isnotnull(ts_corrected#10),ts_corrected#10
+           
+26/12/16 07:57:55 INFO V2ScanRelationPushDown: 
+Output: order_id#0, ts_corrected#10
+           
+26/12/16 07:57:55 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 335110848374499924 created at 2026-12-15T23:11:14.844+00:00 with filter (ts_corrected IS NOT NULL AND ts_corrected = (hash-34edcf72))
+26/12/16 07:57:55 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:55 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 4 partition(s) for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_14 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_14_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO SparkContext: Created broadcast 14 from broadcast at SparkBatch.java:88
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_15 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_15_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO SparkContext: Created broadcast 15 from broadcast at SparkBatch.java:90
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_16 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_16_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO SparkContext: Created broadcast 16 from broadcast at SparkBatch.java:88
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_17 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_17_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO SparkContext: Created broadcast 17 from broadcast at SparkBatch.java:90
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 28.450043 ms
+26/12/16 07:57:55 INFO DAGScheduler: Registering RDD 25 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 4
+26/12/16 07:57:55 INFO DAGScheduler: Got map stage job 6 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 4 output partitions
+26/12/16 07:57:55 INFO DAGScheduler: Final stage: ShuffleMapStage 12 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:55 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:57:55 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:55 INFO DAGScheduler: Missing parents found for ShuffleMapStage 12: List()
+26/12/16 07:57:55 INFO DAGScheduler: Submitting ShuffleMapStage 12 (MapPartitionsRDD[25] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_18 stored as values in memory (estimated size 33.6 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO MemoryStore: Block broadcast_18_piece0 stored as bytes in memory (estimated size 14.1 KiB, free 2.2 GiB)
+26/12/16 07:57:55 INFO SparkContext: Created broadcast 18 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:55 INFO DAGScheduler: Submitting 4 missing tasks from ShuffleMapStage 12 (MapPartitionsRDD[25] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/16 07:57:55 INFO TaskSchedulerImpl: Adding task set 12.0 with 4 tasks resource profile 0
+26/12/16 07:57:55 INFO TaskSetManager: Starting task 0.0 in stage 12.0 (TID 14) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 19232 bytes) 
+26/12/16 07:57:55 INFO TaskSetManager: Starting task 1.0 in stage 12.0 (TID 15) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18919 bytes) 
+26/12/16 07:57:55 INFO TaskSetManager: Starting task 2.0 in stage 12.0 (TID 16) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18919 bytes) 
+26/12/16 07:57:55 INFO TaskSetManager: Starting task 3.0 in stage 12.0 (TID 17) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18217 bytes) 
+26/12/16 07:57:55 INFO Executor: Running task 0.0 in stage 12.0 (TID 14)
+26/12/16 07:57:55 INFO Executor: Running task 1.0 in stage 12.0 (TID 15)
+26/12/16 07:57:55 INFO Executor: Running task 3.0 in stage 12.0 (TID 17)
+26/12/16 07:57:55 INFO Executor: Running task 2.0 in stage 12.0 (TID 16)
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 20.878857 ms
+26/12/16 07:57:55 INFO CodeGenerator: Code generated in 6.287469 ms
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:55 INFO Executor: Finished task 3.0 in stage 12.0 (TID 17). 5378 bytes result sent to driver
+26/12/16 07:57:55 INFO TaskSetManager: Finished task 3.0 in stage 12.0 (TID 17) in 243 ms on dc9bf70a47d3 (executor driver) (1/4)
+26/12/16 07:57:55 INFO Executor: Finished task 1.0 in stage 12.0 (TID 15). 5335 bytes result sent to driver
+26/12/16 07:57:55 INFO Executor: Finished task 2.0 in stage 12.0 (TID 16). 5335 bytes result sent to driver
+26/12/16 07:57:55 INFO Executor: Finished task 0.0 in stage 12.0 (TID 14). 5335 bytes result sent to driver
+26/12/16 07:57:55 INFO TaskSetManager: Finished task 1.0 in stage 12.0 (TID 15) in 268 ms on dc9bf70a47d3 (executor driver) (2/4)
+26/12/16 07:57:55 INFO TaskSetManager: Finished task 2.0 in stage 12.0 (TID 16) in 266 ms on dc9bf70a47d3 (executor driver) (3/4)
+26/12/16 07:57:55 INFO TaskSetManager: Finished task 0.0 in stage 12.0 (TID 14) in 274 ms on dc9bf70a47d3 (executor driver) (4/4)
+26/12/16 07:57:55 INFO TaskSchedulerImpl: Removed TaskSet 12.0 whose tasks have all completed, from pool 
+26/12/16 07:57:55 INFO DAGScheduler: ShuffleMapStage 12 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 293 ms
+26/12/16 07:57:55 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:55 INFO DAGScheduler: running: HashSet()
+26/12/16 07:57:55 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:55 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:55 INFO ShufflePartitionsUtil: For shuffle(4, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:57:56 INFO CodeGenerator: Code generated in 29.118629 ms
+26/12/16 07:57:56 INFO DAGScheduler: Registering RDD 28 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 5
+26/12/16 07:57:56 INFO DAGScheduler: Got map stage job 7 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:56 INFO DAGScheduler: Final stage: ShuffleMapStage 14 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:56 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 13)
+26/12/16 07:57:56 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:56 INFO DAGScheduler: Missing parents found for ShuffleMapStage 14: List()
+26/12/16 07:57:56 INFO DAGScheduler: Submitting ShuffleMapStage 14 (MapPartitionsRDD[28] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_19 stored as values in memory (estimated size 43.5 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_19_piece0 stored as bytes in memory (estimated size 18.6 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO SparkContext: Created broadcast 19 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:56 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 14 (MapPartitionsRDD[28] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:56 INFO TaskSchedulerImpl: Adding task set 14.0 with 1 tasks resource profile 0
+26/12/16 07:57:56 INFO TaskSetManager: Starting task 0.0 in stage 14.0 (TID 18) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9877 bytes) 
+26/12/16 07:57:56 INFO Executor: Running task 0.0 in stage 14.0 (TID 18)
+26/12/16 07:57:56 INFO ShuffleBlockFetcherIterator: Getting 4 (202.7 KiB) non-empty blocks including 4 (202.7 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:56 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/12/16 07:57:56 INFO CodeGenerator: Code generated in 19.899592 ms
+26/12/16 07:57:56 INFO Executor: Finished task 0.0 in stage 14.0 (TID 18). 7928 bytes result sent to driver
+26/12/16 07:57:56 INFO TaskSetManager: Finished task 0.0 in stage 14.0 (TID 18) in 84 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:57:56 INFO TaskSchedulerImpl: Removed TaskSet 14.0 whose tasks have all completed, from pool 
+26/12/16 07:57:56 INFO DAGScheduler: ShuffleMapStage 14 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 101 ms
+26/12/16 07:57:56 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:56 INFO DAGScheduler: running: HashSet()
+26/12/16 07:57:56 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:56 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:56 INFO CodeGenerator: Code generated in 8.430549 ms
+26/12/16 07:57:56 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:57:56 INFO DAGScheduler: Got job 8 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:56 INFO DAGScheduler: Final stage: ResultStage 17 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:56 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 16)
+26/12/16 07:57:56 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:56 INFO DAGScheduler: Missing parents found for ResultStage 17: List()
+26/12/16 07:57:56 INFO DAGScheduler: Submitting ResultStage 17 (MapPartitionsRDD[31] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_20 stored as values in memory (estimated size 13.8 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_20_piece0 stored as bytes in memory (estimated size 6.6 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO SparkContext: Created broadcast 20 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:56 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 17 (MapPartitionsRDD[31] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:56 INFO TaskSchedulerImpl: Adding task set 17.0 with 1 tasks resource profile 0
+26/12/16 07:57:56 INFO TaskSetManager: Starting task 0.0 in stage 17.0 (TID 19) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:57:56 INFO Executor: Running task 0.0 in stage 17.0 (TID 19)
+26/12/16 07:57:56 INFO ShuffleBlockFetcherIterator: Getting 1 (60.0 B) non-empty blocks including 1 (60.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:56 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 6 ms
+26/12/16 07:57:56 INFO CodeGenerator: Code generated in 10.744709 ms
+26/12/16 07:57:56 INFO Executor: Finished task 0.0 in stage 17.0 (TID 19). 3981 bytes result sent to driver
+26/12/16 07:57:56 INFO TaskSetManager: Finished task 0.0 in stage 17.0 (TID 19) in 64 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:57:56 INFO TaskSchedulerImpl: Removed TaskSet 17.0 whose tasks have all completed, from pool 
+26/12/16 07:57:56 INFO DAGScheduler: ResultStage 17 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 82 ms
+26/12/16 07:57:56 INFO DAGScheduler: Job 8 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:57:56 INFO TaskSchedulerImpl: Canceling stage 17
+26/12/16 07:57:56 INFO TaskSchedulerImpl: Killing all running tasks in stage 17: Stage finished
+26/12/16 07:57:56 INFO DAGScheduler: Job 8 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 108.557087 ms
+2026-12-16T07:57:56 INFO check_tables distinct corrected orders: 14524 (expected 14524)
+2026-12-16T07:57:56 INFO check_tables customer_id equivalence by export era
+26/12/16 07:57:56 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.events
+Pushed Filters: event_type IS NOT NULL, event_type = 'purchase', order_id IS NOT NULL
+Post-Scan Filters: isnotnull(event_type#24),(event_type#24 = purchase),isnotnull(order_id#30)
+           
+26/12/16 07:57:56 INFO V2ScanRelationPushDown: 
+Output: order_id#0, customer_id#2, source_era#17
+           
+26/12/16 07:57:56 INFO V2ScanRelationPushDown: 
+Output: customer_id#22L, event_type#24, order_id#30
+           
+26/12/16 07:57:56 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 335110848374499924 created at 2026-12-15T23:11:14.844+00:00 with filter true
+26/12/16 07:57:56 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:56 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 6 partition(s) for table lake.kloudkart_dev.order_lines
+26/12/16 07:57:56 INFO SnapshotScan: Scanning table lake.kloudkart_dev.events snapshot 3678926131452296991 created at 2026-12-15T23:17:01.193+00:00 with filter ((event_type IS NOT NULL AND event_type = (hash-61ab3aee)) AND order_id IS NOT NULL)
+26/12/16 07:57:56 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.events
+26/12/16 07:57:56 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 6 partition(s) for table lake.kloudkart_dev.events
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_21 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_21_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO SparkContext: Created broadcast 21 from broadcast at SparkBatch.java:88
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_22 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_22_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO SparkContext: Created broadcast 22 from broadcast at SparkBatch.java:90
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_23 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_23_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO SparkContext: Created broadcast 23 from broadcast at SparkBatch.java:88
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_24 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO MemoryStore: Block broadcast_24_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:56 INFO SparkContext: Created broadcast 24 from broadcast at SparkBatch.java:90
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_25 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_25_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO SparkContext: Created broadcast 25 from broadcast at SparkBatch.java:88
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_26 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_26_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO SparkContext: Created broadcast 26 from broadcast at SparkBatch.java:90
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_27 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_27_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO SparkContext: Created broadcast 27 from broadcast at SparkBatch.java:88
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_28 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_28_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO SparkContext: Created broadcast 28 from broadcast at SparkBatch.java:90
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 15.431726 ms
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 27.308285 ms
+26/12/16 07:57:57 INFO DAGScheduler: Registering RDD 37 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 6
+26/12/16 07:57:57 INFO DAGScheduler: Got map stage job 9 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 6 output partitions
+26/12/16 07:57:57 INFO DAGScheduler: Final stage: ShuffleMapStage 18 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:57 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:57:57 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:57 INFO DAGScheduler: Missing parents found for ShuffleMapStage 18: List()
+26/12/16 07:57:57 INFO DAGScheduler: Submitting ShuffleMapStage 18 (MapPartitionsRDD[37] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_29 stored as values in memory (estimated size 26.8 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_29_piece0 stored as bytes in memory (estimated size 10.9 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO SparkContext: Created broadcast 29 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:57 INFO DAGScheduler: Submitting 6 missing tasks from ShuffleMapStage 18 (MapPartitionsRDD[37] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5))
+26/12/16 07:57:57 INFO TaskSchedulerImpl: Adding task set 18.0 with 6 tasks resource profile 0
+26/12/16 07:57:57 INFO DAGScheduler: Registering RDD 40 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 7
+26/12/16 07:57:57 INFO TaskSetManager: Starting task 0.0 in stage 18.0 (TID 20) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 18560 bytes) 
+26/12/16 07:57:57 INFO DAGScheduler: Got map stage job 10 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 6 output partitions
+26/12/16 07:57:57 INFO DAGScheduler: Final stage: ShuffleMapStage 19 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:57 INFO TaskSetManager: Starting task 1.0 in stage 18.0 (TID 21) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18267 bytes) 
+26/12/16 07:57:57 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:57:57 INFO TaskSetManager: Starting task 2.0 in stage 18.0 (TID 22) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18267 bytes) 
+26/12/16 07:57:57 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:57 INFO TaskSetManager: Starting task 3.0 in stage 18.0 (TID 23) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18267 bytes) 
+26/12/16 07:57:57 INFO DAGScheduler: Missing parents found for ShuffleMapStage 19: List()
+26/12/16 07:57:57 INFO Executor: Running task 0.0 in stage 18.0 (TID 20)
+26/12/16 07:57:57 INFO Executor: Running task 1.0 in stage 18.0 (TID 21)
+26/12/16 07:57:57 INFO Executor: Running task 2.0 in stage 18.0 (TID 22)
+26/12/16 07:57:57 INFO DAGScheduler: Submitting ShuffleMapStage 19 (MapPartitionsRDD[40] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:57 INFO Executor: Running task 3.0 in stage 18.0 (TID 23)
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_30 stored as values in memory (estimated size 38.7 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO MemoryStore: Block broadcast_30_piece0 stored as bytes in memory (estimated size 16.1 KiB, free 2.2 GiB)
+26/12/16 07:57:57 INFO SparkContext: Created broadcast 30 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:57 INFO DAGScheduler: Submitting 6 missing tasks from ShuffleMapStage 19 (MapPartitionsRDD[40] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5))
+26/12/16 07:57:57 INFO TaskSchedulerImpl: Adding task set 19.0 with 6 tasks resource profile 0
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 11.7145 ms
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 7.772085 ms
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 7.71398 ms
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 5.234521 ms
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 6.315373 ms
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 4.477119 ms
+26/12/16 07:57:57 INFO CodeGenerator: Code generated in 6.557228 ms
+26/12/16 07:57:57 INFO Executor: Finished task 0.0 in stage 18.0 (TID 20). 5110 bytes result sent to driver
+26/12/16 07:57:57 INFO Executor: Finished task 1.0 in stage 18.0 (TID 21). 5110 bytes result sent to driver
+26/12/16 07:57:58 INFO Executor: Finished task 3.0 in stage 18.0 (TID 23). 5110 bytes result sent to driver
+26/12/16 07:57:58 INFO TaskSetManager: Starting task 4.0 in stage 18.0 (TID 24) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18267 bytes) 
+26/12/16 07:57:58 INFO Executor: Finished task 2.0 in stage 18.0 (TID 22). 5110 bytes result sent to driver
+26/12/16 07:57:58 INFO TaskSetManager: Finished task 0.0 in stage 18.0 (TID 20) in 784 ms on dc9bf70a47d3 (executor driver) (1/6)
+26/12/16 07:57:58 INFO Executor: Running task 4.0 in stage 18.0 (TID 24)
+26/12/16 07:57:58 INFO TaskSetManager: Starting task 5.0 in stage 18.0 (TID 25) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18267 bytes) 
+26/12/16 07:57:58 INFO TaskSetManager: Finished task 1.0 in stage 18.0 (TID 21) in 788 ms on dc9bf70a47d3 (executor driver) (2/6)
+26/12/16 07:57:58 INFO Executor: Running task 5.0 in stage 18.0 (TID 25)
+26/12/16 07:57:58 INFO TaskSetManager: Starting task 0.0 in stage 19.0 (TID 26) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 18334 bytes) 
+26/12/16 07:57:58 INFO TaskSetManager: Finished task 3.0 in stage 18.0 (TID 23) in 792 ms on dc9bf70a47d3 (executor driver) (3/6)
+26/12/16 07:57:58 INFO Executor: Running task 0.0 in stage 19.0 (TID 26)
+26/12/16 07:57:58 INFO TaskSetManager: Starting task 1.0 in stage 19.0 (TID 27) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:57:58 INFO TaskSetManager: Finished task 2.0 in stage 18.0 (TID 22) in 802 ms on dc9bf70a47d3 (executor driver) (4/6)
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO Executor: Running task 1.0 in stage 19.0 (TID 27)
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodeGenerator: Code generated in 31.182632 ms
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodeGenerator: Code generated in 32.245498 ms
+26/12/16 07:57:58 INFO CodeGenerator: Code generated in 5.135956 ms
+26/12/16 07:57:58 INFO CodeGenerator: Code generated in 6.453522 ms
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO Executor: Finished task 5.0 in stage 18.0 (TID 25). 5110 bytes result sent to driver
+26/12/16 07:57:58 INFO TaskSetManager: Starting task 2.0 in stage 19.0 (TID 28) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:57:58 INFO Executor: Running task 2.0 in stage 19.0 (TID 28)
+26/12/16 07:57:58 INFO TaskSetManager: Finished task 5.0 in stage 18.0 (TID 25) in 234 ms on dc9bf70a47d3 (executor driver) (5/6)
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO Executor: Finished task 4.0 in stage 18.0 (TID 24). 5110 bytes result sent to driver
+26/12/16 07:57:58 INFO TaskSetManager: Starting task 3.0 in stage 19.0 (TID 29) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO Executor: Running task 3.0 in stage 19.0 (TID 29)
+26/12/16 07:57:58 INFO TaskSetManager: Finished task 4.0 in stage 18.0 (TID 24) in 409 ms on dc9bf70a47d3 (executor driver) (6/6)
+26/12/16 07:57:58 INFO TaskSchedulerImpl: Removed TaskSet 18.0 whose tasks have all completed, from pool 
+26/12/16 07:57:58 INFO DAGScheduler: ShuffleMapStage 18 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 1210 ms
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO DAGScheduler: running: HashSet(ShuffleMapStage 19)
+26/12/16 07:57:58 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:58 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO ShufflePartitionsUtil: For shuffle(6, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodeGenerator: Code generated in 31.890919 ms
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO DAGScheduler: Registering RDD 45 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 8
+26/12/16 07:57:58 INFO DAGScheduler: Got map stage job 11 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:58 INFO DAGScheduler: Final stage: ShuffleMapStage 21 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:58 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 20)
+26/12/16 07:57:58 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:58 INFO DAGScheduler: Missing parents found for ShuffleMapStage 21: List()
+26/12/16 07:57:58 INFO DAGScheduler: Submitting ShuffleMapStage 21 (MapPartitionsRDD[45] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO MemoryStore: Block broadcast_31 stored as values in memory (estimated size 33.7 KiB, free 2020.1 MiB)
+26/12/16 07:57:58 INFO MemoryStore: Block broadcast_31_piece0 stored as bytes in memory (estimated size 14.0 KiB, free 2020.1 MiB)
+26/12/16 07:57:58 INFO SparkContext: Created broadcast 31 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:58 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 21 (MapPartitionsRDD[45] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:58 INFO TaskSchedulerImpl: Adding task set 21.0 with 1 tasks resource profile 0
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO Executor: Finished task 0.0 in stage 19.0 (TID 26). 5335 bytes result sent to driver
+26/12/16 07:57:58 INFO TaskSetManager: Starting task 4.0 in stage 19.0 (TID 30) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:57:58 INFO Executor: Running task 4.0 in stage 19.0 (TID 30)
+26/12/16 07:57:58 INFO TaskSetManager: Finished task 0.0 in stage 19.0 (TID 26) in 909 ms on dc9bf70a47d3 (executor driver) (1/6)
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:58 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO Executor: Finished task 1.0 in stage 19.0 (TID 27). 5378 bytes result sent to driver
+26/12/16 07:57:59 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO TaskSetManager: Starting task 5.0 in stage 19.0 (TID 31) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:57:59 INFO Executor: Running task 5.0 in stage 19.0 (TID 31)
+26/12/16 07:57:59 INFO TaskSetManager: Finished task 1.0 in stage 19.0 (TID 27) in 1041 ms on dc9bf70a47d3 (executor driver) (2/6)
+26/12/16 07:57:59 INFO Executor: Finished task 2.0 in stage 19.0 (TID 28). 5421 bytes result sent to driver
+26/12/16 07:57:59 INFO TaskSetManager: Starting task 0.0 in stage 21.0 (TID 32) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9877 bytes) 
+26/12/16 07:57:59 INFO TaskSetManager: Finished task 2.0 in stage 19.0 (TID 28) in 870 ms on dc9bf70a47d3 (executor driver) (3/6)
+26/12/16 07:57:59 INFO Executor: Running task 0.0 in stage 21.0 (TID 32)
+26/12/16 07:57:59 INFO ShuffleBlockFetcherIterator: Getting 6 (1301.2 KiB) non-empty blocks including 6 (1301.2 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:59 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 6 ms
+26/12/16 07:57:59 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO Executor: Finished task 3.0 in stage 19.0 (TID 29). 5378 bytes result sent to driver
+26/12/16 07:57:59 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 15.750085 ms
+26/12/16 07:57:59 INFO TaskSetManager: Finished task 3.0 in stage 19.0 (TID 29) in 857 ms on dc9bf70a47d3 (executor driver) (4/6)
+26/12/16 07:57:59 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 8.999584 ms
+26/12/16 07:57:59 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:57:59 INFO Executor: Finished task 4.0 in stage 19.0 (TID 30). 5378 bytes result sent to driver
+26/12/16 07:57:59 INFO TaskSetManager: Finished task 4.0 in stage 19.0 (TID 30) in 431 ms on dc9bf70a47d3 (executor driver) (5/6)
+26/12/16 07:57:59 INFO Executor: Finished task 5.0 in stage 19.0 (TID 31). 5335 bytes result sent to driver
+26/12/16 07:57:59 INFO TaskSetManager: Finished task 5.0 in stage 19.0 (TID 31) in 353 ms on dc9bf70a47d3 (executor driver) (6/6)
+26/12/16 07:57:59 INFO TaskSchedulerImpl: Removed TaskSet 19.0 whose tasks have all completed, from pool 
+26/12/16 07:57:59 INFO DAGScheduler: ShuffleMapStage 19 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 2171 ms
+26/12/16 07:57:59 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:57:59 INFO DAGScheduler: running: HashSet(ShuffleMapStage 21)
+26/12/16 07:57:59 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:57:59 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:57:59 INFO ShufflePartitionsUtil: For shuffle(7, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 5.162243 ms
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 4.514078 ms
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 7.895831 ms
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 7.492046 ms
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 39.171527 ms
+26/12/16 07:57:59 INFO DAGScheduler: Registering RDD 48 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 9
+26/12/16 07:57:59 INFO DAGScheduler: Got map stage job 12 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:57:59 INFO DAGScheduler: Final stage: ShuffleMapStage 23 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:57:59 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 22)
+26/12/16 07:57:59 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:57:59 INFO DAGScheduler: Missing parents found for ShuffleMapStage 23: List()
+26/12/16 07:57:59 INFO DAGScheduler: Submitting ShuffleMapStage 23 (MapPartitionsRDD[48] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:57:59 INFO MemoryStore: Block broadcast_32 stored as values in memory (estimated size 59.8 KiB, free 2.2 GiB)
+26/12/16 07:57:59 INFO MemoryStore: Block broadcast_32_piece0 stored as bytes in memory (estimated size 21.6 KiB, free 2.2 GiB)
+26/12/16 07:57:59 INFO SparkContext: Created broadcast 32 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:57:59 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 23 (MapPartitionsRDD[48] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:57:59 INFO TaskSchedulerImpl: Adding task set 23.0 with 1 tasks resource profile 0
+26/12/16 07:57:59 INFO TaskSetManager: Starting task 0.0 in stage 23.0 (TID 33) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9877 bytes) 
+26/12/16 07:57:59 INFO Executor: Running task 0.0 in stage 23.0 (TID 33)
+26/12/16 07:57:59 INFO ShuffleBlockFetcherIterator: Getting 6 (1195.9 KiB) non-empty blocks including 6 (1195.9 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:57:59 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 5 ms
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 47.597834 ms
+26/12/16 07:57:59 INFO CodeGenerator: Code generated in 36.505437 ms
+26/12/16 07:58:00 INFO Executor: Finished task 0.0 in stage 21.0 (TID 32). 7569 bytes result sent to driver
+26/12/16 07:58:00 INFO Executor: Finished task 0.0 in stage 23.0 (TID 33). 8130 bytes result sent to driver
+26/12/16 07:58:00 INFO TaskSetManager: Finished task 0.0 in stage 21.0 (TID 32) in 1118 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:00 INFO TaskSchedulerImpl: Removed TaskSet 21.0 whose tasks have all completed, from pool 
+26/12/16 07:58:00 INFO TaskSetManager: Finished task 0.0 in stage 23.0 (TID 33) in 649 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:00 INFO DAGScheduler: ShuffleMapStage 21 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 1426 ms
+26/12/16 07:58:00 INFO TaskSchedulerImpl: Removed TaskSet 23.0 whose tasks have all completed, from pool 
+26/12/16 07:58:00 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:58:00 INFO DAGScheduler: running: HashSet(ShuffleMapStage 23)
+26/12/16 07:58:00 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:58:00 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:58:00 INFO DAGScheduler: ShuffleMapStage 23 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 676 ms
+26/12/16 07:58:00 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:58:00 INFO DAGScheduler: running: HashSet()
+26/12/16 07:58:00 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:58:00 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:58:00 INFO ShufflePartitionsUtil: For shuffle(9, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:58:00 INFO HashAggregateExec: spark.sql.codegen.aggregate.map.twolevel.enabled is set to true, but current version of codegened fast hashmap does not support this aggregate.
+26/12/16 07:58:00 INFO CodeGenerator: Code generated in 40.943253 ms
+26/12/16 07:58:00 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:00 INFO DAGScheduler: Got job 13 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:00 INFO DAGScheduler: Final stage: ResultStage 26 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:00 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 25)
+26/12/16 07:58:00 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:00 INFO DAGScheduler: Missing parents found for ResultStage 26: List()
+26/12/16 07:58:00 INFO DAGScheduler: Submitting ResultStage 26 (MapPartitionsRDD[51] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:00 INFO MemoryStore: Block broadcast_33 stored as values in memory (estimated size 52.7 KiB, free 2.2 GiB)
+26/12/16 07:58:00 INFO MemoryStore: Block broadcast_33_piece0 stored as bytes in memory (estimated size 20.8 KiB, free 2.2 GiB)
+26/12/16 07:58:00 INFO SparkContext: Created broadcast 33 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:00 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 26 (MapPartitionsRDD[51] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:00 INFO TaskSchedulerImpl: Adding task set 26.0 with 1 tasks resource profile 0
+26/12/16 07:58:00 INFO TaskSetManager: Starting task 0.0 in stage 26.0 (TID 34) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:58:00 INFO Executor: Running task 0.0 in stage 26.0 (TID 34)
+26/12/16 07:58:00 INFO ShuffleBlockFetcherIterator: Getting 1 (875.5 KiB) non-empty blocks including 1 (875.5 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:58:00 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/12/16 07:58:00 INFO CodeGenerator: Code generated in 27.119891 ms
+26/12/16 07:58:00 INFO Executor: Finished task 0.0 in stage 26.0 (TID 34). 908291 bytes result sent to driver
+26/12/16 07:58:00 INFO TaskSetManager: Finished task 0.0 in stage 26.0 (TID 34) in 230 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:00 INFO TaskSchedulerImpl: Removed TaskSet 26.0 whose tasks have all completed, from pool 
+26/12/16 07:58:00 INFO DAGScheduler: ResultStage 26 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 267 ms
+26/12/16 07:58:00 INFO DAGScheduler: Job 13 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:00 INFO TaskSchedulerImpl: Canceling stage 26
+26/12/16 07:58:00 INFO TaskSchedulerImpl: Killing all running tasks in stage 26: Stage finished
+26/12/16 07:58:00 INFO DAGScheduler: Job 13 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 292.524534 ms
+26/12/16 07:58:00 INFO CodeGenerator: Code generated in 6.565806 ms
+26/12/16 07:58:00 INFO MemoryStore: Block broadcast_34 stored as values in memory (estimated size 34.0 MiB, free 2.2 GiB)
+26/12/16 07:58:00 INFO MemoryStore: Block broadcast_34_piece0 stored as bytes in memory (estimated size 1370.1 KiB, free 2.2 GiB)
+26/12/16 07:58:00 INFO SparkContext: Created broadcast 34 from $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:00 INFO ShufflePartitionsUtil: For shuffle(8, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:58:01 INFO CodeGenerator: Code generated in 40.298405 ms
+26/12/16 07:58:01 INFO CodeGenerator: Code generated in 17.67222 ms
+26/12/16 07:58:01 INFO DAGScheduler: Registering RDD 56 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 10
+26/12/16 07:58:01 INFO DAGScheduler: Got map stage job 14 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:01 INFO DAGScheduler: Final stage: ShuffleMapStage 29 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:01 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 28)
+26/12/16 07:58:01 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:01 INFO DAGScheduler: Missing parents found for ShuffleMapStage 29: List()
+26/12/16 07:58:01 INFO DAGScheduler: Submitting ShuffleMapStage 29 (MapPartitionsRDD[56] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:01 INFO MemoryStore: Block broadcast_35 stored as values in memory (estimated size 94.8 KiB, free 2.2 GiB)
+26/12/16 07:58:01 INFO MemoryStore: Block broadcast_35_piece0 stored as bytes in memory (estimated size 35.6 KiB, free 2.2 GiB)
+26/12/16 07:58:01 INFO SparkContext: Created broadcast 35 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:01 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 29 (MapPartitionsRDD[56] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:01 INFO TaskSchedulerImpl: Adding task set 29.0 with 1 tasks resource profile 0
+26/12/16 07:58:01 INFO TaskSetManager: Starting task 0.0 in stage 29.0 (TID 35) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9877 bytes) 
+26/12/16 07:58:01 INFO Executor: Running task 0.0 in stage 29.0 (TID 35)
+26/12/16 07:58:01 INFO ShuffleBlockFetcherIterator: Getting 1 (967.3 KiB) non-empty blocks including 1 (967.3 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:58:01 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/12/16 07:58:01 INFO CodeGenerator: Code generated in 11.641417 ms
+26/12/16 07:58:01 INFO CodeGenerator: Code generated in 8.491071 ms
+26/12/16 07:58:01 INFO CodeGenerator: Code generated in 7.839459 ms
+26/12/16 07:58:01 INFO CodeGenerator: Code generated in 30.689601 ms
+26/12/16 07:58:01 INFO CodeGenerator: Code generated in 10.170257 ms
+26/12/16 07:58:02 INFO Executor: Finished task 0.0 in stage 29.0 (TID 35). 15358 bytes result sent to driver
+26/12/16 07:58:02 INFO TaskSetManager: Finished task 0.0 in stage 29.0 (TID 35) in 818 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:02 INFO TaskSchedulerImpl: Removed TaskSet 29.0 whose tasks have all completed, from pool 
+26/12/16 07:58:02 INFO DAGScheduler: ShuffleMapStage 29 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 848 ms
+26/12/16 07:58:02 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:58:02 INFO DAGScheduler: running: HashSet()
+26/12/16 07:58:02 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:58:02 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:58:02 INFO ShufflePartitionsUtil: For shuffle(10, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 15.236985 ms
+26/12/16 07:58:02 INFO HashAggregateExec: spark.sql.codegen.aggregate.map.twolevel.enabled is set to true, but current version of codegened fast hashmap does not support this aggregate.
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 17.304455 ms
+26/12/16 07:58:02 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:02 INFO DAGScheduler: Got job 15 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:02 INFO DAGScheduler: Final stage: ResultStage 33 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:02 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 32)
+26/12/16 07:58:02 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:02 INFO DAGScheduler: Missing parents found for ResultStage 33: List()
+26/12/16 07:58:02 INFO DAGScheduler: Submitting ResultStage 33 (MapPartitionsRDD[60] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_36 stored as values in memory (estimated size 90.9 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_36_piece0 stored as bytes in memory (estimated size 31.8 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 36 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:02 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 33 (MapPartitionsRDD[60] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:02 INFO TaskSchedulerImpl: Adding task set 33.0 with 1 tasks resource profile 0
+26/12/16 07:58:02 INFO TaskSetManager: Starting task 0.0 in stage 33.0 (TID 36) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:58:02 INFO Executor: Running task 0.0 in stage 33.0 (TID 36)
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 7.716756 ms
+26/12/16 07:58:02 INFO ShuffleBlockFetcherIterator: Getting 1 (176.0 B) non-empty blocks including 1 (176.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:58:02 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 13.705171 ms
+26/12/16 07:58:02 INFO Executor: Finished task 0.0 in stage 33.0 (TID 36). 16426 bytes result sent to driver
+26/12/16 07:58:02 INFO TaskSetManager: Finished task 0.0 in stage 33.0 (TID 36) in 67 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:02 INFO TaskSchedulerImpl: Removed TaskSet 33.0 whose tasks have all completed, from pool 
+26/12/16 07:58:02 INFO DAGScheduler: ResultStage 33 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 92 ms
+26/12/16 07:58:02 INFO DAGScheduler: Job 15 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:02 INFO TaskSchedulerImpl: Canceling stage 33
+26/12/16 07:58:02 INFO TaskSchedulerImpl: Killing all running tasks in stage 33: Stage finished
+26/12/16 07:58:02 INFO DAGScheduler: Job 15 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 108.544411 ms
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 7.985068 ms
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 6.633372 ms
++----------+------+------+
+|source_era|result|orders|
++----------+------+------+
+|new       |match |39788 |
+|old       |match |18121 |
++----------+------+------+
+
+2026-12-16T07:58:02 INFO check_tables examples of mismatching orders (empty when all match)
+26/12/16 07:58:02 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.order_lines
+Pushed Filters: customer_id IS NOT NULL, order_id IS NOT NULL
+Post-Scan Filters: isnotnull(customer_id#2),isnotnull(order_id#0)
+           
+26/12/16 07:58:02 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.events
+Pushed Filters: event_type IS NOT NULL, event_type = 'purchase', order_id IS NOT NULL
+Post-Scan Filters: isnotnull(event_type#24),(event_type#24 = purchase),isnotnull(order_id#30)
+           
+26/12/16 07:58:02 INFO V2ScanRelationPushDown: 
+Output: order_id#0, customer_id#2, source_era#17
+           
+26/12/16 07:58:02 INFO V2ScanRelationPushDown: 
+Output: customer_id#22L, event_type#24, order_id#30
+           
+26/12/16 07:58:02 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 335110848374499924 created at 2026-12-15T23:11:14.844+00:00 with filter (customer_id IS NOT NULL AND order_id IS NOT NULL)
+26/12/16 07:58:02 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 07:58:02 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 6 partition(s) for table lake.kloudkart_dev.order_lines
+26/12/16 07:58:02 INFO SnapshotScan: Scanning table lake.kloudkart_dev.events snapshot 3678926131452296991 created at 2026-12-15T23:17:01.193+00:00 with filter ((event_type IS NOT NULL AND event_type = (hash-61ab3aee)) AND order_id IS NOT NULL)
+26/12/16 07:58:02 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.events
+26/12/16 07:58:02 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 6 partition(s) for table lake.kloudkart_dev.events
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_37 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_37_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 37 from broadcast at SparkBatch.java:88
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_38 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_38_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 38 from broadcast at SparkBatch.java:90
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_39 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_39_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 39 from broadcast at SparkBatch.java:88
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_40 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_40_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 40 from broadcast at SparkBatch.java:90
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_41 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_41_piece0 stored as bytes in memory (estimated size 33.7 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 41 from broadcast at SparkBatch.java:88
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_42 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_42_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 42 from broadcast at SparkBatch.java:90
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_43 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_43_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 43 from broadcast at SparkBatch.java:88
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_44 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_44_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 44 from broadcast at SparkBatch.java:90
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 8.899183 ms
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 18.249014 ms
+26/12/16 07:58:02 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:02 INFO DAGScheduler: Registering RDD 68 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 11
+26/12/16 07:58:02 INFO DAGScheduler: Got map stage job 16 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 6 output partitions
+26/12/16 07:58:02 INFO DAGScheduler: Final stage: ShuffleMapStage 34 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:02 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:02 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:02 INFO DAGScheduler: Missing parents found for ShuffleMapStage 34: List()
+26/12/16 07:58:02 INFO DAGScheduler: Submitting ShuffleMapStage 34 (MapPartitionsRDD[68] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_45 stored as values in memory (estimated size 37.9 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_45_piece0 stored as bytes in memory (estimated size 15.9 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 45 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:02 INFO DAGScheduler: Submitting 6 missing tasks from ShuffleMapStage 34 (MapPartitionsRDD[68] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5))
+26/12/16 07:58:02 INFO TaskSchedulerImpl: Adding task set 34.0 with 6 tasks resource profile 0
+26/12/16 07:58:02 INFO DAGScheduler: Got job 17 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 6 output partitions
+26/12/16 07:58:02 INFO TaskSetManager: Starting task 0.0 in stage 34.0 (TID 37) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 18334 bytes) 
+26/12/16 07:58:02 INFO DAGScheduler: Final stage: ResultStage 35 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:02 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:02 INFO TaskSetManager: Starting task 1.0 in stage 34.0 (TID 38) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:58:02 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:02 INFO TaskSetManager: Starting task 2.0 in stage 34.0 (TID 39) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:58:02 INFO DAGScheduler: Missing parents found for ResultStage 35: List()
+26/12/16 07:58:02 INFO DAGScheduler: Submitting ResultStage 35 (MapPartitionsRDD[64] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:02 INFO TaskSetManager: Starting task 3.0 in stage 34.0 (TID 40) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:58:02 INFO Executor: Running task 1.0 in stage 34.0 (TID 38)
+26/12/16 07:58:02 INFO Executor: Running task 2.0 in stage 34.0 (TID 39)
+26/12/16 07:58:02 INFO Executor: Running task 3.0 in stage 34.0 (TID 40)
+26/12/16 07:58:02 INFO Executor: Running task 0.0 in stage 34.0 (TID 37)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_46 stored as values in memory (estimated size 15.5 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO MemoryStore: Block broadcast_46_piece0 stored as bytes in memory (estimated size 6.1 KiB, free 2.2 GiB)
+26/12/16 07:58:02 INFO SparkContext: Created broadcast 46 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:02 INFO DAGScheduler: Submitting 6 missing tasks from ResultStage 35 (MapPartitionsRDD[64] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5))
+26/12/16 07:58:02 INFO TaskSchedulerImpl: Adding task set 35.0 with 6 tasks resource profile 0
+26/12/16 07:58:02 INFO CodeGenerator: Code generated in 22.18173 ms
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:02 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO Executor: Finished task 0.0 in stage 34.0 (TID 37). 5378 bytes result sent to driver
+26/12/16 07:58:03 INFO TaskSetManager: Starting task 4.0 in stage 34.0 (TID 41) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:58:03 INFO Executor: Running task 4.0 in stage 34.0 (TID 41)
+26/12/16 07:58:03 INFO TaskSetManager: Finished task 0.0 in stage 34.0 (TID 37) in 719 ms on dc9bf70a47d3 (executor driver) (1/6)
+26/12/16 07:58:03 INFO Executor: Finished task 1.0 in stage 34.0 (TID 38). 5378 bytes result sent to driver
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO TaskSetManager: Starting task 5.0 in stage 34.0 (TID 42) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18343 bytes) 
+26/12/16 07:58:03 INFO TaskSetManager: Finished task 1.0 in stage 34.0 (TID 38) in 811 ms on dc9bf70a47d3 (executor driver) (2/6)
+26/12/16 07:58:03 INFO Executor: Running task 5.0 in stage 34.0 (TID 42)
+26/12/16 07:58:03 INFO Executor: Finished task 2.0 in stage 34.0 (TID 39). 5378 bytes result sent to driver
+26/12/16 07:58:03 INFO TaskSetManager: Starting task 0.0 in stage 35.0 (TID 43) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 18974 bytes) 
+26/12/16 07:58:03 INFO Executor: Finished task 3.0 in stage 34.0 (TID 40). 5378 bytes result sent to driver
+26/12/16 07:58:03 INFO TaskSetManager: Finished task 2.0 in stage 34.0 (TID 39) in 857 ms on dc9bf70a47d3 (executor driver) (3/6)
+26/12/16 07:58:03 INFO Executor: Running task 0.0 in stage 35.0 (TID 43)
+26/12/16 07:58:03 INFO TaskSetManager: Starting task 1.0 in stage 35.0 (TID 44) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18661 bytes) 
+26/12/16 07:58:03 INFO Executor: Running task 1.0 in stage 35.0 (TID 44)
+26/12/16 07:58:03 INFO TaskSetManager: Finished task 3.0 in stage 34.0 (TID 40) in 907 ms on dc9bf70a47d3 (executor driver) (4/6)
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodeGenerator: Code generated in 27.08789 ms
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:03 INFO Executor: Finished task 0.0 in stage 35.0 (TID 43). 155060 bytes result sent to driver
+26/12/16 07:58:03 INFO TaskSetManager: Starting task 2.0 in stage 35.0 (TID 45) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18661 bytes) 
+26/12/16 07:58:03 INFO TaskSetManager: Finished task 0.0 in stage 35.0 (TID 43) in 406 ms on dc9bf70a47d3 (executor driver) (1/6)
+26/12/16 07:58:03 INFO Executor: Running task 2.0 in stage 35.0 (TID 45)
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO Executor: Finished task 1.0 in stage 35.0 (TID 44). 156795 bytes result sent to driver
+26/12/16 07:58:04 INFO TaskSetManager: Starting task 3.0 in stage 35.0 (TID 46) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18661 bytes) 
+26/12/16 07:58:04 INFO TaskSetManager: Finished task 1.0 in stage 35.0 (TID 44) in 467 ms on dc9bf70a47d3 (executor driver) (2/6)
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO Executor: Running task 3.0 in stage 35.0 (TID 46)
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO Executor: Finished task 3.0 in stage 35.0 (TID 46). 156045 bytes result sent to driver
+26/12/16 07:58:04 INFO Executor: Finished task 4.0 in stage 34.0 (TID 41). 5335 bytes result sent to driver
+26/12/16 07:58:04 INFO TaskSetManager: Starting task 4.0 in stage 35.0 (TID 47) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18661 bytes) 
+26/12/16 07:58:04 INFO Executor: Finished task 2.0 in stage 35.0 (TID 45). 168868 bytes result sent to driver
+26/12/16 07:58:04 INFO Executor: Running task 4.0 in stage 35.0 (TID 47)
+26/12/16 07:58:04 INFO TaskSetManager: Starting task 5.0 in stage 35.0 (TID 48) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18661 bytes) 
+26/12/16 07:58:04 INFO TaskSetManager: Finished task 4.0 in stage 34.0 (TID 41) in 970 ms on dc9bf70a47d3 (executor driver) (5/6)
+26/12/16 07:58:04 INFO Executor: Running task 5.0 in stage 35.0 (TID 48)
+26/12/16 07:58:04 INFO TaskSetManager: Finished task 3.0 in stage 35.0 (TID 46) in 324 ms on dc9bf70a47d3 (executor driver) (3/6)
+26/12/16 07:58:04 INFO TaskSetManager: Finished task 2.0 in stage 35.0 (TID 45) in 403 ms on dc9bf70a47d3 (executor driver) (4/6)
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO Executor: Finished task 5.0 in stage 34.0 (TID 42). 5335 bytes result sent to driver
+26/12/16 07:58:04 INFO TaskSetManager: Finished task 5.0 in stage 34.0 (TID 42) in 903 ms on dc9bf70a47d3 (executor driver) (6/6)
+26/12/16 07:58:04 INFO TaskSchedulerImpl: Removed TaskSet 34.0 whose tasks have all completed, from pool 
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO DAGScheduler: ShuffleMapStage 34 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 1729 ms
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:58:04 INFO DAGScheduler: running: HashSet(ResultStage 35)
+26/12/16 07:58:04 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:58:04 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:04 INFO Executor: Finished task 4.0 in stage 35.0 (TID 47). 167094 bytes result sent to driver
+26/12/16 07:58:04 INFO TaskSetManager: Finished task 4.0 in stage 35.0 (TID 47) in 224 ms on dc9bf70a47d3 (executor driver) (5/6)
+26/12/16 07:58:04 INFO Executor: Finished task 5.0 in stage 35.0 (TID 48). 118475 bytes result sent to driver
+26/12/16 07:58:04 INFO TaskSetManager: Finished task 5.0 in stage 35.0 (TID 48) in 232 ms on dc9bf70a47d3 (executor driver) (6/6)
+26/12/16 07:58:04 INFO TaskSchedulerImpl: Removed TaskSet 35.0 whose tasks have all completed, from pool 
+26/12/16 07:58:04 INFO DAGScheduler: ResultStage 35 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 1853 ms
+26/12/16 07:58:04 INFO DAGScheduler: Job 17 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:04 INFO TaskSchedulerImpl: Canceling stage 35
+26/12/16 07:58:04 INFO TaskSchedulerImpl: Killing all running tasks in stage 35: Stage finished
+26/12/16 07:58:04 INFO DAGScheduler: Job 17 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 1900.408657 ms
+26/12/16 07:58:04 INFO CodeGenerator: Code generated in 9.295546 ms
+26/12/16 07:58:04 INFO MemoryStore: Block broadcast_47 stored as values in memory (estimated size 36.0 MiB, free 2.2 GiB)
+26/12/16 07:58:04 INFO MemoryStore: Block broadcast_47_piece0 stored as bytes in memory (estimated size 1607.8 KiB, free 2.2 GiB)
+26/12/16 07:58:04 INFO SparkContext: Created broadcast 47 from $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:04 INFO ShufflePartitionsUtil: For shuffle(11, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 07:58:04 INFO HashAggregateExec: spark.sql.codegen.aggregate.map.twolevel.enabled is set to true, but current version of codegened fast hashmap does not support this aggregate.
+26/12/16 07:58:04 INFO CodeGenerator: Code generated in 28.918446 ms
+26/12/16 07:58:04 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:04 INFO DAGScheduler: Got job 18 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:04 INFO DAGScheduler: Final stage: ResultStage 37 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:04 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 36)
+26/12/16 07:58:04 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:04 INFO DAGScheduler: Missing parents found for ResultStage 37: List()
+26/12/16 07:58:04 INFO DAGScheduler: Submitting ResultStage 37 (MapPartitionsRDD[72] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:04 INFO MemoryStore: Block broadcast_48 stored as values in memory (estimated size 78.7 KiB, free 2.2 GiB)
+26/12/16 07:58:04 INFO MemoryStore: Block broadcast_48_piece0 stored as bytes in memory (estimated size 28.7 KiB, free 2.2 GiB)
+26/12/16 07:58:04 INFO SparkContext: Created broadcast 48 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:04 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 37 (MapPartitionsRDD[72] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:04 INFO TaskSchedulerImpl: Adding task set 37.0 with 1 tasks resource profile 0
+26/12/16 07:58:04 INFO TaskSetManager: Starting task 0.0 in stage 37.0 (TID 49) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:58:04 INFO Executor: Running task 0.0 in stage 37.0 (TID 49)
+26/12/16 07:58:04 INFO ShuffleBlockFetcherIterator: Getting 6 (895.7 KiB) non-empty blocks including 6 (895.7 KiB) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:58:04 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/12/16 07:58:04 INFO CodeGenerator: Code generated in 42.90574 ms
+26/12/16 07:58:04 INFO CodeGenerator: Code generated in 5.525997 ms
+26/12/16 07:58:05 INFO Executor: Finished task 0.0 in stage 37.0 (TID 49). 10589 bytes result sent to driver
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 0.0 in stage 37.0 (TID 49) in 407 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Removed TaskSet 37.0 whose tasks have all completed, from pool 
+26/12/16 07:58:05 INFO DAGScheduler: ResultStage 37 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 426 ms
+26/12/16 07:58:05 INFO DAGScheduler: Job 18 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Canceling stage 37
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Killing all running tasks in stage 37: Stage finished
+26/12/16 07:58:05 INFO DAGScheduler: Job 18 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 443.066283 ms
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 8.368209 ms
++--------+----------+-----------+--------------+
+|order_id|source_era|customer_id|event_customer|
++--------+----------+-----------+--------------+
++--------+----------+-----------+--------------+
+
+26/12/16 07:58:05 INFO SnapshotScan: Scanning table lake.kloudkart_dev.order_lines snapshot 335110848374499924 created at 2026-12-15T23:11:14.844+00:00 with filter true
+26/12/16 07:58:05 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.order_lines
+26/12/16 07:58:05 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.order_lines
+Pushed Aggregate Functions:
+ COUNT(*)
+Pushed Group by:
+ 
+           
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 6.899997 ms
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 3.559849 ms
+26/12/16 07:58:05 INFO DAGScheduler: Registering RDD 75 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 12
+26/12/16 07:58:05 INFO DAGScheduler: Got map stage job 19 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:05 INFO DAGScheduler: Final stage: ShuffleMapStage 38 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:05 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:05 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:05 INFO DAGScheduler: Missing parents found for ShuffleMapStage 38: List()
+26/12/16 07:58:05 INFO DAGScheduler: Submitting ShuffleMapStage 38 (MapPartitionsRDD[75] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_49 stored as values in memory (estimated size 13.9 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_49_piece0 stored as bytes in memory (estimated size 6.8 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO SparkContext: Created broadcast 49 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:05 INFO DAGScheduler: Submitting 1 missing tasks from ShuffleMapStage 38 (MapPartitionsRDD[75] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Adding task set 38.0 with 1 tasks resource profile 0
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 0.0 in stage 38.0 (TID 50) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 10113 bytes) 
+26/12/16 07:58:05 INFO Executor: Running task 0.0 in stage 38.0 (TID 50)
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 7.19505 ms
+26/12/16 07:58:05 INFO Executor: Finished task 0.0 in stage 38.0 (TID 50). 1878 bytes result sent to driver
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 0.0 in stage 38.0 (TID 50) in 25 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Removed TaskSet 38.0 whose tasks have all completed, from pool 
+26/12/16 07:58:05 INFO DAGScheduler: ShuffleMapStage 38 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 40 ms
+26/12/16 07:58:05 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:58:05 INFO DAGScheduler: running: HashSet()
+26/12/16 07:58:05 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:58:05 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 6.457995 ms
+26/12/16 07:58:05 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:05 INFO DAGScheduler: Got job 20 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:05 INFO DAGScheduler: Final stage: ResultStage 40 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:05 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 39)
+26/12/16 07:58:05 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:05 INFO DAGScheduler: Missing parents found for ResultStage 40: List()
+26/12/16 07:58:05 INFO DAGScheduler: Submitting ResultStage 40 (MapPartitionsRDD[78] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_50 stored as values in memory (estimated size 15.0 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_50_piece0 stored as bytes in memory (estimated size 7.0 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO SparkContext: Created broadcast 50 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:05 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 40 (MapPartitionsRDD[78] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Adding task set 40.0 with 1 tasks resource profile 0
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 0.0 in stage 40.0 (TID 51) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:58:05 INFO Executor: Running task 0.0 in stage 40.0 (TID 51)
+26/12/16 07:58:05 INFO ShuffleBlockFetcherIterator: Getting 1 (60.0 B) non-empty blocks including 1 (60.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:58:05 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 1 ms
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 9.14405 ms
+26/12/16 07:58:05 INFO Executor: Finished task 0.0 in stage 40.0 (TID 51). 3895 bytes result sent to driver
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 0.0 in stage 40.0 (TID 51) in 25 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Removed TaskSet 40.0 whose tasks have all completed, from pool 
+26/12/16 07:58:05 INFO DAGScheduler: ResultStage 40 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 37 ms
+26/12/16 07:58:05 INFO DAGScheduler: Job 20 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Canceling stage 40
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Killing all running tasks in stage 40: Stage finished
+26/12/16 07:58:05 INFO DAGScheduler: Job 20 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 52.497566 ms
+26/12/16 07:58:05 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.events
+Pushed Filters: event_type IS NOT NULL, event_type = 'purchase'
+Post-Scan Filters: isnotnull(event_type#24),(event_type#24 = purchase)
+           
+26/12/16 07:58:05 INFO V2ScanRelationPushDown: 
+Output: event_type#24
+           
+26/12/16 07:58:05 INFO SnapshotScan: Scanning table lake.kloudkart_dev.events snapshot 3678926131452296991 created at 2026-12-15T23:17:01.193+00:00 with filter (event_type IS NOT NULL AND event_type = (hash-61ab3aee))
+26/12/16 07:58:05 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.events
+26/12/16 07:58:05 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 7 partition(s) for table lake.kloudkart_dev.events
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_51 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_51_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO SparkContext: Created broadcast 51 from broadcast at SparkBatch.java:88
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_52 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_52_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO SparkContext: Created broadcast 52 from broadcast at SparkBatch.java:90
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_53 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_53_piece0 stored as bytes in memory (estimated size 33.5 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO SparkContext: Created broadcast 53 from broadcast at SparkBatch.java:88
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_54 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_54_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO SparkContext: Created broadcast 54 from broadcast at SparkBatch.java:90
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 8.820601 ms
+26/12/16 07:58:05 INFO DAGScheduler: Registering RDD 82 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 13
+26/12/16 07:58:05 INFO DAGScheduler: Got map stage job 21 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 7 output partitions
+26/12/16 07:58:05 INFO DAGScheduler: Final stage: ShuffleMapStage 41 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:05 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:05 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:05 INFO DAGScheduler: Missing parents found for ShuffleMapStage 41: List()
+26/12/16 07:58:05 INFO DAGScheduler: Submitting ShuffleMapStage 41 (MapPartitionsRDD[82] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_55 stored as values in memory (estimated size 19.6 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO MemoryStore: Block broadcast_55_piece0 stored as bytes in memory (estimated size 8.4 KiB, free 2.2 GiB)
+26/12/16 07:58:05 INFO SparkContext: Created broadcast 55 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:05 INFO DAGScheduler: Submitting 7 missing tasks from ShuffleMapStage 41 (MapPartitionsRDD[82] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6))
+26/12/16 07:58:05 INFO TaskSchedulerImpl: Adding task set 41.0 with 7 tasks resource profile 0
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 0.0 in stage 41.0 (TID 52) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 18177 bytes) 
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 1.0 in stage 41.0 (TID 53) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 18186 bytes) 
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 2.0 in stage 41.0 (TID 54) (dc9bf70a47d3,executor driver, partition 2, PROCESS_LOCAL, 18186 bytes) 
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 3.0 in stage 41.0 (TID 55) (dc9bf70a47d3,executor driver, partition 3, PROCESS_LOCAL, 18186 bytes) 
+26/12/16 07:58:05 INFO Executor: Running task 0.0 in stage 41.0 (TID 52)
+26/12/16 07:58:05 INFO Executor: Running task 1.0 in stage 41.0 (TID 53)
+26/12/16 07:58:05 INFO Executor: Running task 2.0 in stage 41.0 (TID 54)
+26/12/16 07:58:05 INFO Executor: Running task 3.0 in stage 41.0 (TID 55)
+26/12/16 07:58:05 INFO CodeGenerator: Code generated in 13.010729 ms
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO Executor: Finished task 0.0 in stage 41.0 (TID 52). 4761 bytes result sent to driver
+26/12/16 07:58:05 INFO Executor: Finished task 2.0 in stage 41.0 (TID 54). 4761 bytes result sent to driver
+26/12/16 07:58:05 INFO Executor: Finished task 3.0 in stage 41.0 (TID 55). 4761 bytes result sent to driver
+26/12/16 07:58:05 INFO Executor: Finished task 1.0 in stage 41.0 (TID 53). 4761 bytes result sent to driver
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 4.0 in stage 41.0 (TID 56) (dc9bf70a47d3,executor driver, partition 4, PROCESS_LOCAL, 18186 bytes) 
+26/12/16 07:58:05 INFO Executor: Running task 4.0 in stage 41.0 (TID 56)
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 5.0 in stage 41.0 (TID 57) (dc9bf70a47d3,executor driver, partition 5, PROCESS_LOCAL, 18186 bytes) 
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 0.0 in stage 41.0 (TID 52) in 173 ms on dc9bf70a47d3 (executor driver) (1/7)
+26/12/16 07:58:05 INFO Executor: Running task 5.0 in stage 41.0 (TID 57)
+26/12/16 07:58:05 INFO TaskSetManager: Starting task 6.0 in stage 41.0 (TID 58) (dc9bf70a47d3,executor driver, partition 6, PROCESS_LOCAL, 17145 bytes) 
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 2.0 in stage 41.0 (TID 54) in 171 ms on dc9bf70a47d3 (executor driver) (2/7)
+26/12/16 07:58:05 INFO Executor: Running task 6.0 in stage 41.0 (TID 58)
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 3.0 in stage 41.0 (TID 55) in 171 ms on dc9bf70a47d3 (executor driver) (3/7)
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 1.0 in stage 41.0 (TID 53) in 178 ms on dc9bf70a47d3 (executor driver) (4/7)
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO Executor: Finished task 6.0 in stage 41.0 (TID 58). 4761 bytes result sent to driver
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 6.0 in stage 41.0 (TID 58) in 85 ms on dc9bf70a47d3 (executor driver) (5/7)
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO Executor: Finished task 5.0 in stage 41.0 (TID 57). 4761 bytes result sent to driver
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:05 INFO TaskSetManager: Finished task 5.0 in stage 41.0 (TID 57) in 112 ms on dc9bf70a47d3 (executor driver) (6/7)
+26/12/16 07:58:05 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO Executor: Finished task 4.0 in stage 41.0 (TID 56). 4761 bytes result sent to driver
+26/12/16 07:58:06 INFO TaskSetManager: Finished task 4.0 in stage 41.0 (TID 56) in 155 ms on dc9bf70a47d3 (executor driver) (7/7)
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Removed TaskSet 41.0 whose tasks have all completed, from pool 
+26/12/16 07:58:06 INFO DAGScheduler: ShuffleMapStage 41 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 336 ms
+26/12/16 07:58:06 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:58:06 INFO DAGScheduler: running: HashSet()
+26/12/16 07:58:06 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:58:06 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 6.06217 ms
+26/12/16 07:58:06 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:06 INFO DAGScheduler: Got job 22 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:06 INFO DAGScheduler: Final stage: ResultStage 43 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:06 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 42)
+26/12/16 07:58:06 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:06 INFO DAGScheduler: Missing parents found for ResultStage 43: List()
+26/12/16 07:58:06 INFO DAGScheduler: Submitting ResultStage 43 (MapPartitionsRDD[85] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_56 stored as values in memory (estimated size 13.8 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_56_piece0 stored as bytes in memory (estimated size 6.6 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 56 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:06 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 43 (MapPartitionsRDD[85] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Adding task set 43.0 with 1 tasks resource profile 0
+26/12/16 07:58:06 INFO TaskSetManager: Starting task 0.0 in stage 43.0 (TID 59) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:58:06 INFO Executor: Running task 0.0 in stage 43.0 (TID 59)
+26/12/16 07:58:06 INFO ShuffleBlockFetcherIterator: Getting 7 (420.0 B) non-empty blocks including 7 (420.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:58:06 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 1 ms
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 6.31818 ms
+26/12/16 07:58:06 INFO Executor: Finished task 0.0 in stage 43.0 (TID 59). 3895 bytes result sent to driver
+26/12/16 07:58:06 INFO TaskSetManager: Finished task 0.0 in stage 43.0 (TID 59) in 25 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Removed TaskSet 43.0 whose tasks have all completed, from pool 
+26/12/16 07:58:06 INFO DAGScheduler: ResultStage 43 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 39 ms
+26/12/16 07:58:06 INFO DAGScheduler: Job 22 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Canceling stage 43
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Killing all running tasks in stage 43: Stage finished
+26/12/16 07:58:06 INFO DAGScheduler: Job 22 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 53.85746 ms
+2026-12-16T07:58:06 INFO check_tables curated order lines 101727, purchase events 101727 (should be equal)
+2026-12-16T07:58:06 INFO check_tables reconciliation of the latest full order_lines run
+26/12/16 07:58:06 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.run_log
+26/12/16 07:58:06 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.reconciliation
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.reconciliation
+Pushed Filters: source IS NOT NULL, source = 'order_lines', run_id IS NOT NULL
+Post-Scan Filters: isnotnull(source#368),(source#368 = order_lines),isnotnull(run_id#367)
+           
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.run_log
+Pushed Filters: status IS NOT NULL, status = 'succeeded', month IS NULL, run_id IS NOT NULL
+Post-Scan Filters: isnotnull(status#358),(status#358 = succeeded),isnull(month#357),isnotnull(run_id#354)
+           
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.reconciliation
+Pushed Filters: source IS NOT NULL, source = 'order_lines', run_id IS NOT NULL
+Post-Scan Filters: isnotnull(source#393),(source#393 = order_lines),isnotnull(run_id#392)
+           
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.run_log
+Pushed Filters: status IS NOT NULL, status = 'succeeded', month IS NULL, run_id IS NOT NULL
+Post-Scan Filters: isnotnull(status#405),(status#405 = succeeded),isnull(month#404),isnotnull(run_id#401)
+           
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Output: run_id#367, source#368, month#369, raw_rows#370L, rejected_rows#371L, duplicate_rows#372L, curated_rows#373L, balanced#374
+           
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Output: run_id#354, month#357, status#358
+           
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Output: run_id#392, source#393, checked_at#400
+           
+26/12/16 07:58:06 INFO V2ScanRelationPushDown: 
+Output: run_id#401, month#404, status#405
+           
+26/12/16 07:58:06 INFO SnapshotScan: Scanning table lake.kloudkart_dev.reconciliation snapshot 4247129067527546407 created at 2026-12-15T23:17:07.640+00:00 with filter ((source IS NOT NULL AND source = (hash-0ee3cca4)) AND run_id IS NOT NULL)
+26/12/16 07:58:06 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.reconciliation
+26/12/16 07:58:06 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 2 partition(s) for table lake.kloudkart_dev.reconciliation
+26/12/16 07:58:06 INFO SnapshotScan: Scanning table lake.kloudkart_dev.run_log snapshot 3240742687974661365 created at 2026-12-15T23:17:07.879+00:00 with filter (((status IS NOT NULL AND status = (hash-020b815d)) AND month IS NULL) AND run_id IS NOT NULL)
+26/12/16 07:58:06 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.run_log
+26/12/16 07:58:06 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 1 partition(s) for table lake.kloudkart_dev.run_log
+26/12/16 07:58:06 INFO SnapshotScan: Scanning table lake.kloudkart_dev.reconciliation snapshot 4247129067527546407 created at 2026-12-15T23:17:07.640+00:00 with filter ((source IS NOT NULL AND source = (hash-0ee3cca4)) AND run_id IS NOT NULL)
+26/12/16 07:58:06 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.reconciliation
+26/12/16 07:58:06 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 2 partition(s) for table lake.kloudkart_dev.reconciliation
+26/12/16 07:58:06 INFO SnapshotScan: Scanning table lake.kloudkart_dev.run_log snapshot 3240742687974661365 created at 2026-12-15T23:17:07.879+00:00 with filter (((status IS NOT NULL AND status = (hash-020b815d)) AND month IS NULL) AND run_id IS NOT NULL)
+26/12/16 07:58:06 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.run_log
+26/12/16 07:58:06 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 1 partition(s) for table lake.kloudkart_dev.run_log
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_57 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_57_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 57 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_58 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_58_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 58 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_59 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_59_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 59 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_60 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_60_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 60 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_61 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_61_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 61 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_62 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_62_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 62 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_63 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_63_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 63 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_64 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_64_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 64 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_65 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_65_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 65 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_66 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_66_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 66 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_67 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_67_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 67 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_68 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_68_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 68 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_69 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_69_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 69 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_70 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_70_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 70 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_71 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_71_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 71 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_72 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_72_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 72 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 5.779573 ms
+26/12/16 07:58:06 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:06 INFO DAGScheduler: Got job 23 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:06 INFO DAGScheduler: Final stage: ResultStage 44 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:06 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:06 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:06 INFO DAGScheduler: Missing parents found for ResultStage 44: List()
+26/12/16 07:58:06 INFO DAGScheduler: Submitting ResultStage 44 (MapPartitionsRDD[89] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_73 stored as values in memory (estimated size 15.7 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_73_piece0 stored as bytes in memory (estimated size 6.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 73 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:06 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 44 (MapPartitionsRDD[89] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Adding task set 44.0 with 1 tasks resource profile 0
+26/12/16 07:58:06 INFO TaskSetManager: Starting task 0.0 in stage 44.0 (TID 60) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 17388 bytes) 
+26/12/16 07:58:06 INFO Executor: Running task 0.0 in stage 44.0 (TID 60)
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 9.419701 ms
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO Executor: Finished task 0.0 in stage 44.0 (TID 60). 4564 bytes result sent to driver
+26/12/16 07:58:06 INFO TaskSetManager: Finished task 0.0 in stage 44.0 (TID 60) in 52 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Removed TaskSet 44.0 whose tasks have all completed, from pool 
+26/12/16 07:58:06 INFO DAGScheduler: ResultStage 44 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 65 ms
+26/12/16 07:58:06 INFO DAGScheduler: Job 23 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Canceling stage 44
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Killing all running tasks in stage 44: Stage finished
+26/12/16 07:58:06 INFO DAGScheduler: Job 23 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 80.483272 ms
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_74 stored as values in memory (estimated size 32.0 MiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_74_piece0 stored as bytes in memory (estimated size 344.0 B, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 74 from $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_75 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_75_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 75 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_76 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_76_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 76 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_77 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_77_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 77 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_78 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_78_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 78 from broadcast at SparkBatch.java:90
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 8.354093 ms
+26/12/16 07:58:06 INFO DAGScheduler: Registering RDD 94 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 14
+26/12/16 07:58:06 INFO DAGScheduler: Got map stage job 24 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 2 output partitions
+26/12/16 07:58:06 INFO DAGScheduler: Final stage: ShuffleMapStage 45 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:06 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:06 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:06 INFO DAGScheduler: Missing parents found for ShuffleMapStage 45: List()
+26/12/16 07:58:06 INFO DAGScheduler: Submitting ShuffleMapStage 45 (MapPartitionsRDD[94] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_79 stored as values in memory (estimated size 40.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_79_piece0 stored as bytes in memory (estimated size 15.8 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 79 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:06 INFO DAGScheduler: Submitting 2 missing tasks from ShuffleMapStage 45 (MapPartitionsRDD[94] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1))
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Adding task set 45.0 with 2 tasks resource profile 0
+26/12/16 07:58:06 INFO TaskSetManager: Starting task 0.0 in stage 45.0 (TID 61) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 16955 bytes) 
+26/12/16 07:58:06 INFO TaskSetManager: Starting task 1.0 in stage 45.0 (TID 62) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 15769 bytes) 
+26/12/16 07:58:06 INFO Executor: Running task 1.0 in stage 45.0 (TID 62)
+26/12/16 07:58:06 INFO Executor: Running task 0.0 in stage 45.0 (TID 61)
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 10.151767 ms
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 5.380067 ms
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 6.722818 ms
+26/12/16 07:58:06 INFO CodeGenerator: Code generated in 3.606936 ms
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO Executor: Finished task 1.0 in stage 45.0 (TID 62). 7344 bytes result sent to driver
+26/12/16 07:58:06 INFO TaskSetManager: Finished task 1.0 in stage 45.0 (TID 62) in 72 ms on dc9bf70a47d3 (executor driver) (1/2)
+26/12/16 07:58:06 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:06 INFO Executor: Finished task 0.0 in stage 45.0 (TID 61). 7344 bytes result sent to driver
+26/12/16 07:58:06 INFO TaskSetManager: Finished task 0.0 in stage 45.0 (TID 61) in 87 ms on dc9bf70a47d3 (executor driver) (2/2)
+26/12/16 07:58:06 INFO TaskSchedulerImpl: Removed TaskSet 45.0 whose tasks have all completed, from pool 
+26/12/16 07:58:06 INFO DAGScheduler: ShuffleMapStage 45 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 106 ms
+26/12/16 07:58:06 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 07:58:06 INFO DAGScheduler: running: HashSet()
+26/12/16 07:58:06 INFO DAGScheduler: waiting: HashSet()
+26/12/16 07:58:06 INFO DAGScheduler: failed: HashSet()
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_80 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_80_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 80 from broadcast at SparkBatch.java:88
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_81 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO MemoryStore: Block broadcast_81_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:06 INFO SparkContext: Created broadcast 81 from broadcast at SparkBatch.java:90
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 4.966338 ms
+26/12/16 07:58:07 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:07 INFO DAGScheduler: Got job 25 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 07:58:07 INFO DAGScheduler: Final stage: ResultStage 47 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:07 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 46)
+26/12/16 07:58:07 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:07 INFO DAGScheduler: Missing parents found for ResultStage 47: List()
+26/12/16 07:58:07 INFO DAGScheduler: Submitting ResultStage 47 (MapPartitionsRDD[98] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_82 stored as values in memory (estimated size 43.7 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_82_piece0 stored as bytes in memory (estimated size 17.8 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 82 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:07 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 47 (MapPartitionsRDD[98] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Adding task set 47.0 with 1 tasks resource profile 0
+26/12/16 07:58:07 INFO TaskSetManager: Starting task 0.0 in stage 47.0 (TID 63) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 07:58:07 INFO Executor: Running task 0.0 in stage 47.0 (TID 63)
+26/12/16 07:58:07 INFO ShuffleBlockFetcherIterator: Getting 2 (212.0 B) non-empty blocks including 2 (212.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 07:58:07 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 2 ms
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 5.689616 ms
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 5.164106 ms
+26/12/16 07:58:07 INFO Executor: Finished task 0.0 in stage 47.0 (TID 63). 9529 bytes result sent to driver
+26/12/16 07:58:07 INFO TaskSetManager: Finished task 0.0 in stage 47.0 (TID 63) in 44 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Removed TaskSet 47.0 whose tasks have all completed, from pool 
+26/12/16 07:58:07 INFO DAGScheduler: ResultStage 47 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 60 ms
+26/12/16 07:58:07 INFO DAGScheduler: Job 25 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Canceling stage 47
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Killing all running tasks in stage 47: Stage finished
+26/12/16 07:58:07 INFO DAGScheduler: Job 25 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 76.793116 ms
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_83 stored as values in memory (estimated size 32.0 MiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_83_piece0 stored as bytes in memory (estimated size 203.0 B, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 83 from $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_84 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_84_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 84 from broadcast at SparkBatch.java:88
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_85 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_85_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 85 from broadcast at SparkBatch.java:90
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 6.89773 ms
+26/12/16 07:58:07 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 07:58:07 INFO DAGScheduler: Got job 26 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 2 output partitions
+26/12/16 07:58:07 INFO DAGScheduler: Final stage: ResultStage 48 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 07:58:07 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:07 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:07 INFO DAGScheduler: Missing parents found for ResultStage 48: List()
+26/12/16 07:58:07 INFO DAGScheduler: Submitting ResultStage 48 (MapPartitionsRDD[103] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_86 stored as values in memory (estimated size 24.3 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_86_piece0 stored as bytes in memory (estimated size 8.5 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 86 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:07 INFO DAGScheduler: Submitting 2 missing tasks from ResultStage 48 (MapPartitionsRDD[103] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1))
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Adding task set 48.0 with 2 tasks resource profile 0
+26/12/16 07:58:07 INFO TaskSetManager: Starting task 0.0 in stage 48.0 (TID 64) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 17264 bytes) 
+26/12/16 07:58:07 INFO TaskSetManager: Starting task 1.0 in stage 48.0 (TID 65) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 16078 bytes) 
+26/12/16 07:58:07 INFO Executor: Running task 0.0 in stage 48.0 (TID 64)
+26/12/16 07:58:07 INFO Executor: Running task 1.0 in stage 48.0 (TID 65)
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 8.906785 ms
+26/12/16 07:58:07 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:07 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:07 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:07 INFO Executor: Finished task 1.0 in stage 48.0 (TID 65). 5000 bytes result sent to driver
+26/12/16 07:58:07 INFO TaskSetManager: Finished task 1.0 in stage 48.0 (TID 65) in 36 ms on dc9bf70a47d3 (executor driver) (1/2)
+26/12/16 07:58:07 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:07 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 07:58:07 INFO Executor: Finished task 0.0 in stage 48.0 (TID 64). 5977 bytes result sent to driver
+26/12/16 07:58:07 INFO TaskSetManager: Finished task 0.0 in stage 48.0 (TID 64) in 58 ms on dc9bf70a47d3 (executor driver) (2/2)
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Removed TaskSet 48.0 whose tasks have all completed, from pool 
+26/12/16 07:58:07 INFO DAGScheduler: ResultStage 48 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 73 ms
+26/12/16 07:58:07 INFO DAGScheduler: Job 26 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Canceling stage 48
+26/12/16 07:58:07 INFO TaskSchedulerImpl: Killing all running tasks in stage 48: Stage finished
+26/12/16 07:58:07 INFO DAGScheduler: Job 26 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 89.811617 ms
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 7.773665 ms
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 4.583172 ms
++-------+--------+-------------+---------------+------------+--------+
+|month  |raw_rows|rejected_rows|superseded_rows|curated_rows|balanced|
++-------+--------+-------------+---------------+------------+--------+
+|2024-10|2890    |0            |0              |2890        |true    |
+|2024-11|3228    |0            |0              |3228        |true    |
+|2024-12|4717    |0            |0              |4717        |true    |
+|2025-01|3114    |0            |0              |3114        |true    |
+|2025-02|3226    |0            |0              |3226        |true    |
+|2025-03|3534    |0            |0              |3534        |true    |
+|2025-04|3597    |0            |0              |3597        |true    |
+|2025-05|3920    |0            |0              |3920        |true    |
+|2025-06|3735    |0            |0              |3735        |true    |
+|2025-07|3668    |0            |0              |3668        |true    |
+|2025-08|3984    |0            |0              |3984        |true    |
+|2025-09|3937    |0            |0              |3937        |true    |
+|2025-10|4195    |0            |0              |4195        |true    |
+|2025-11|8592    |0            |4296           |4296        |true    |
+|2025-12|6523    |0            |0              |6523        |true    |
+|2026-01|4198    |0            |0              |4198        |true    |
+|2026-02|4287    |0            |0              |4287        |true    |
+|2026-03|4520    |0            |0              |4520        |true    |
+|2026-04|4809    |0            |0              |4809        |true    |
+|2026-05|4931    |0            |0              |4931        |true    |
+|2026-06|4829    |0            |0              |4829        |true    |
+|2026-07|5073    |0            |0              |5073        |true    |
+|2026-08|5283    |0            |0              |5283        |true    |
+|2026-09|5233    |0            |0              |5233        |true    |
++-------+--------+-------------+---------------+------------+--------+
+
+2026-12-16T07:58:07 INFO check_tables rejected order lines by reason and month
+26/12/16 07:58:07 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.rejected_rows
+26/12/16 07:58:07 INFO BaseSparkScanBuilder: Evaluating completely on Iceberg side: source IS NOT NULL
+26/12/16 07:58:07 INFO BaseSparkScanBuilder: Evaluating completely on Iceberg side: source = 'order_lines'
+26/12/16 07:58:07 INFO V2ScanRelationPushDown: 
+Pushing operators to lake.kloudkart_dev.rejected_rows
+Pushed Filters: source IS NOT NULL, source = 'order_lines'
+Post-Scan Filters: 
+           
+26/12/16 07:58:07 INFO SparkScanBuilder: Skipping aggregate pushdown: group by aggregation push down is not supported
+26/12/16 07:58:07 INFO V2ScanRelationPushDown: 
+Output: source#470, month#471, reason#472
+           
+26/12/16 07:58:07 INFO SnapshotScan: Scanning table lake.kloudkart_dev.rejected_rows snapshot 1133027518063314642 created at 2026-12-15T23:17:02.744+00:00 with filter (source IS NOT NULL AND source = (hash-0ee3cca4))
+26/12/16 07:58:07 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart_dev.rejected_rows
+26/12/16 07:58:07 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 0 partition(s) for table lake.kloudkart_dev.rejected_rows
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_87 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_87_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 87 from broadcast at SparkBatch.java:88
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_88 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_88_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 88 from broadcast at SparkBatch.java:90
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_89 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_89_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 89 from broadcast at SparkBatch.java:88
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_90 stored as values in memory (estimated size 32.0 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_90_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.1 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 90 from broadcast at SparkBatch.java:90
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 35.057724 ms
++------+-----+-----+
+|reason|month|lines|
++------+-----+-----+
++------+-----+-----+
+
+2026-12-16T07:58:07 INFO check_tables commit history of lake.kloudkart_dev.order_lines
+26/12/16 07:58:07 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart_dev.order_lines.snapshots
+26/12/16 07:58:07 INFO V2ScanRelationPushDown: 
+Output: committed_at#506, snapshot_id#507L, operation#509
+           
+26/12/16 07:58:07 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 1 partition(s) for table lake.kloudkart_dev.order_lines.snapshots
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_91 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_91_piece0 stored as bytes in memory (estimated size 33.6 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 91 from broadcast at SparkBatch.java:88
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_92 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_92_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 92 from broadcast at SparkBatch.java:90
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_93 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_93_piece0 stored as bytes in memory (estimated size 33.6 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 93 from broadcast at SparkBatch.java:88
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_94 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_94_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO SparkContext: Created broadcast 94 from broadcast at SparkBatch.java:90
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 15.726216 ms
+26/12/16 07:58:07 INFO CodeGenerator: Code generated in 10.08741 ms
+26/12/16 07:58:07 INFO SparkContext: Starting job: showString at NativeMethodAccessorImpl.java:0
+26/12/16 07:58:07 INFO DAGScheduler: Got job 27 (showString at NativeMethodAccessorImpl.java:0) with 1 output partitions
+26/12/16 07:58:07 INFO DAGScheduler: Final stage: ResultStage 49 (showString at NativeMethodAccessorImpl.java:0)
+26/12/16 07:58:07 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 07:58:07 INFO DAGScheduler: Missing parents: List()
+26/12/16 07:58:07 INFO DAGScheduler: Missing parents found for ResultStage 49: List()
+26/12/16 07:58:07 INFO DAGScheduler: Submitting ResultStage 49 (MapPartitionsRDD[113] at showString at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_95 stored as values in memory (estimated size 14.1 KiB, free 2.2 GiB)
+26/12/16 07:58:07 INFO MemoryStore: Block broadcast_95_piece0 stored as bytes in memory (estimated size 6.0 KiB, free 2.2 GiB)
+26/12/16 07:58:08 INFO SparkContext: Created broadcast 95 from broadcast at DAGScheduler.scala:1686
+26/12/16 07:58:08 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 49 (MapPartitionsRDD[113] at showString at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0))
+26/12/16 07:58:08 INFO TaskSchedulerImpl: Adding task set 49.0 with 1 tasks resource profile 0
+26/12/16 07:58:08 INFO TaskSetManager: Starting task 0.0 in stage 49.0 (TID 66) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 15841 bytes) 
+26/12/16 07:58:08 INFO Executor: Running task 0.0 in stage 49.0 (TID 66)
+26/12/16 07:58:08 INFO CodeGenerator: Code generated in 5.340308 ms
+26/12/16 07:58:08 INFO CodeGenerator: Code generated in 5.468184 ms
+26/12/16 07:58:08 INFO Executor: Finished task 0.0 in stage 49.0 (TID 66). 4291 bytes result sent to driver
+26/12/16 07:58:08 INFO TaskSetManager: Finished task 0.0 in stage 49.0 (TID 66) in 63 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 07:58:08 INFO TaskSchedulerImpl: Removed TaskSet 49.0 whose tasks have all completed, from pool 
+26/12/16 07:58:08 INFO DAGScheduler: ResultStage 49 (showString at NativeMethodAccessorImpl.java:0) finished in 153 ms
+26/12/16 07:58:08 INFO DAGScheduler: Job 27 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 07:58:08 INFO TaskSchedulerImpl: Canceling stage 49
+26/12/16 07:58:08 INFO TaskSchedulerImpl: Killing all running tasks in stage 49: Stage finished
+26/12/16 07:58:08 INFO DAGScheduler: Job 27 finished: showString at NativeMethodAccessorImpl.java:0, took 186.698256 ms
+26/12/16 07:58:08 INFO CodeGenerator: Code generated in 6.610146 ms
++-------------------+---------+-----------------------+
+|snapshot_id        |operation|committed_at           |
++-------------------+---------+-----------------------+
+|5606727851448308305|overwrite|2026-12-15 23:09:27.03 |
+|335110848374499924 |overwrite|2026-12-15 23:11:14.844|
++-------------------+---------+-----------------------+
+
+26/12/16 07:58:08 INFO SparkContext: SparkContext is stopping with exitCode 0 from stop at NativeMethodAccessorImpl.java:0.
+26/12/16 07:58:08 INFO SparkUI: Stopped Spark web UI at http://dc9bf70a47d3:4040
+26/12/16 07:58:08 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/12/16 07:58:08 INFO MemoryStore: MemoryStore cleared
+26/12/16 07:58:08 INFO BlockManager: BlockManager stopped
+26/12/16 07:58:08 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/12/16 07:58:08 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/12/16 07:58:08 INFO SparkContext: Successfully stopped SparkContext (Uptime: 29202 ms)
+2026-12-16T07:58:08 INFO py4j.clientserver Closing down clientserver connection

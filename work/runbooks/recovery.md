@@ -10,18 +10,21 @@ a table back, and what to do when a source file changes shape.
   (`docker compose up -d`).
 - There are two datasets, each with its own Iceberg namespace in the catalog `lake`:
 
-  | Dataset | `--dataset` | Namespace (`ns`) | Database name (`db`) |
-  |---|---|---|---|
-  | 2% development copy | `dev` | `lake.kloudkart_dev` | `kloudkart_dev` |
-  | Full history | `history` | `lake.kloudkart` | `kloudkart` |
+  | Dataset | `--dataset` | Namespace |
+  |---|---|---|
+  | 2% development copy | `dev` | `lake.kloudkart_dev` |
+  | Full history | `history` | `lake.kloudkart` |
 
   Try every recovery step on `dev` first. The examples below use dev. For history, replace
-  `dev`, `lake.kloudkart_dev` and `kloudkart_dev` with `history`, `lake.kloudkart` and
-  `kloudkart`.
+  `--dataset dev` with `--dataset history`.
 - The raw exports in `/home/jovyan/data` are evidence. Never write, move or delete anything
   there. Every fix below works on the Iceberg tables only.
-- The SQL files are in `work/sql/` (in the container: `/home/jovyan/work/sql/`). Multi-line
-  SQL always goes in a file run with `spark-sql -f`, because PowerShell breaks inline quoting.
+- Every check and maintenance step is a Python script in `work/jobs/` (in the container:
+  `/home/jovyan/work/jobs/`), run with `spark-submit`. There are no SQL files.
+  - `check_tables.py --check <name>` reads the tables and prints results; it never writes.
+  - `table_admin.py --action rollback|remove_orphans` changes table metadata or files.
+- Adding `2>/dev/null` to a command hides Spark's own warnings, so only the results and the
+  script's log lines are printed.
 
 ### The jobs and the tables they write
 
@@ -44,6 +47,23 @@ docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /hom
 A job exits with code 0 when it succeeded and 1 when it stopped on a check (schema contract,
 reconciliation or the H2 gate). A crash prints a Python traceback and exits with a non-zero code.
 
+Run a check like this (example: `status` on dev):
+
+```powershell
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check status 2>/dev/null"
+```
+
+| `--check` | What it shows |
+|---|---|
+| `status` | One row per run with its ending (section 1). |
+| `run` | Latest run log rows, latest reconciliation of every source, rejects by reason. |
+| `events` | Rows per era and event type, leftover duplicates, anonymous customers, commits. |
+| `orders` | H2 correction, customer_id equivalence, order lines against purchases, reconciliation, commits. |
+| `reference` | Products and promotions counts, parsed promotion times, reconciliation. |
+| `edge` | Events outside October 2024 to September 2026 and the sessions they belong to. |
+| `history --table <table>` | A table's snapshots, which were current, and its row count now. |
+| `compare --table events\|order_lines --before <snapshot id> --month YYYY-MM` | A month re-run against an earlier snapshot (section 3). |
+
 ## 1. How to tell whether a run finished
 
 Every run writes a `started` row to `run_log` before it does anything else. When it ends it
@@ -57,10 +77,10 @@ written and reconciled. So:
 | `started` only | Killed (out of memory, container stopped, Ctrl+C), or still running. |
 
 ```powershell
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/run_status.sql 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check status 2>/dev/null"
 ```
 
-`run_status.sql` prints one row per run, newest first. A run whose `ending` is `NULL` never
+`--check status` prints one row per run, newest first. A run whose `ending` is `NULL` never
 finished. Before treating it as killed, make sure nothing is still running:
 
 ```powershell
@@ -69,17 +89,17 @@ docker compose exec spark bash -c "ps aux | grep [s]park-submit"
 
 No output means no job is running, so a `NULL` ending means the run was killed.
 
-`check_run.sql` shows the latest run log rows plus the reconciliation of the latest events run:
+`--check run` shows the latest run log rows plus the latest reconciliation of every source:
 
 ```powershell
-docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev -f /home/jovyan/work/sql/check_run.sql 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check run 2>/dev/null"
 ```
 
 ## 2. How to recover a failed or killed run
 
 ### Step 1: find out what happened
 
-Run `run_status.sql` (section 1). For a `failed` run, read `message`. For more detail, read the
+Run `--check status` (section 1). For a `failed` run, read `message`. For more detail, read the
 job's log file in `work/evidence/phase2/` and look for lines containing `ERROR`.
 
 - **Schema contract error** (`schema problem(s)` or `file(s) in no known export folder`): the
@@ -94,10 +114,11 @@ job's log file in `work/evidence/phase2/` and look for lines containing `ERROR`.
 
 Each table is replaced in a single Iceberg commit (one snapshot). Readers always see either the
 whole previous snapshot or the whole new one, never part of a write. To confirm this, list the
-commits of every table the job writes (see the table in "Before you start"):
+commits of every table the job writes (see the table in "Before you start"). `--table` takes
+`events`, `order_lines`, `products`, `promotions`, `rejects`, `reconciliation` or `run_log`:
 
 ```powershell
-docker compose exec spark bash -c "spark-sql --hivevar db=kloudkart_dev --hivevar tbl=events -f /home/jovyan/work/sql/table_history.sql 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table events 2>/dev/null"
 ```
 
 How to read the output:
@@ -113,37 +134,37 @@ How to read the output:
 Re-run the same job with the same arguments (section "Before you start"). Every write is an
 overwrite of the same data, so re-running is safe and gives the same result. The new run gets
 a new `run_id`, and the old run's rows stay in `run_log` and `reconciliation` as history.
-Check that the new run shows `succeeded` in `run_status.sql`.
+Check that the new run shows `succeeded` in `--check status`.
 
 ### Step 4: clean up leftover files
 
 A killed write can leave data files in the table folder that no snapshot refers to (orphan
 files). They take disk space but readers never see them. Remove them with Iceberg's
-`remove_orphan_files`, through `remove_orphans.sql`.
+`remove_orphan_files`, through `table_admin.py --action remove_orphans`.
 
 Safety rules:
 - No job may be running (`ps aux | grep [s]park-submit` shows nothing).
-- `older_than` must be safely in the past: at least 24 hours ago, and before the start of any
-  run that might still be writing. Files newer than `older_than` are never touched, so a write
-  in progress cannot lose its files. Orphans from a run killed today are removed by a clean-up
-  run tomorrow or later.
-- Always run a dry run first (`dry_run=true`): it lists the files it would delete and deletes
-  nothing.
+- `--older-than` must be safely in the past: at least 24 hours ago (the script refuses anything
+  newer), and before the start of any run that might still be writing. Files newer than
+  `--older-than` are never touched, so a write in progress cannot lose its files. Orphans from
+  a run killed today are removed by a clean-up run tomorrow or later.
+- Always run a dry run first (without `--apply`): it lists the files it would delete and
+  deletes nothing.
 
 ```powershell
 # 1. Dry run: lists orphan files, deletes nothing
-docker compose exec spark bash -c "spark-sql --hivevar db=kloudkart_dev --hivevar tbl=events --hivevar 'older_than=2026-12-14 00:00:00' --hivevar dry_run=true -f /home/jovyan/work/sql/remove_orphans.sql 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/table_admin.py --dataset dev --table events --action remove_orphans --older-than '2026-12-14 00:00:00' 2>/dev/null"
 
 # 2. Read the list. If every file is under the table's own data folder, delete them:
-docker compose exec spark bash -c "spark-sql --hivevar db=kloudkart_dev --hivevar tbl=events --hivevar 'older_than=2026-12-14 00:00:00' --hivevar dry_run=false -f /home/jovyan/work/sql/remove_orphans.sql 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/table_admin.py --dataset dev --table events --action remove_orphans --older-than '2026-12-14 00:00:00' --apply 2>/dev/null"
 ```
 
 Repeat for each table the killed job writes. An empty list (`orphan_file_location` with no rows
-under it) means there is nothing to clean.
+under it, and `0 orphan file(s)` in the log) means there is nothing to clean.
 
-Tested on dev on 2026-12-15: both commands ran on `kloudkart_dev.events` and found no orphan
-files, as expected, because no write had been killed
-(`work/evidence/phase2/runbook_test_07_orphans_dry_run_dev.log`, `runbook_test_08_orphans_remove_dev.log`).
+Tested on dev: on 2026-12-15 (with the earlier SQL version: `runbook_test_07`, `runbook_test_08`)
+and on 2026-12-16 with `table_admin.py` (`table_admin_orphans_dry_run_dev.log`). Both found no
+orphan files, as expected, because no write had been killed.
 
 ## 3. How to re-run one month safely
 
@@ -152,11 +173,11 @@ are few), keeps the lines whose corrected order time falls in that month, and re
 month's time window of `order_lines`, and only that month's `order_lines` rejects, each in one
 commit. The other months are not touched.
 
-1. Note the current snapshot of `order_lines` (the newest `snapshot_id` in the output). You
-   need it to compare afterwards:
+1. Note the current snapshot of `order_lines` (the newest current `snapshot_id` in the
+   history). You need it to compare afterwards:
 
    ```powershell
-   docker compose exec spark bash -c "spark-sql --hivevar db=kloudkart_dev --hivevar tbl=order_lines -f /home/jovyan/work/sql/table_history.sql 2>/dev/null"
+   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table order_lines 2>/dev/null"
    ```
 
 2. Re-run the month:
@@ -169,15 +190,16 @@ commit. The other months are not touched.
    `succeeded`. After a month run, the job also checks that the whole table still has the
    expected number of corrected orders (H2), and fails otherwise.
 
-3. Compare with the snapshot from step 1 using time travel. Put that snapshot in `snap`:
+3. Compare with the snapshot from step 1 using time travel:
 
    ```powershell
-   docker compose exec spark bash -c "spark-sql --hivevar ns=lake.kloudkart_dev --hivevar snap=<snapshot_id> --hivevar month_start=2025-11-01 --hivevar month_end=2025-12-01 -f /home/jovyan/work/sql/compare_orders_month.sql 2>/dev/null"
+   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check compare --table order_lines --before <snapshot_id> --month 2025-11 2>/dev/null"
    ```
 
-   Expected: the month has the same number of lines before and after; `only_in_full_rebuild`
-   and `only_after_month_run` are both 0 (no line differs in any column except `ingested_at`);
-   only the re-run month appears under `rewritten_lines`; the reconciliation row is balanced.
+   It prints, for the month and for everything outside it, the row count and a fingerprint (the
+   sum of a hash of every column except `ingested_at`) before and after. Expected: `before and
+   after are identical in the month and outside it`, exit code 0. If they differ, it logs
+   `before and after differ in: ...` and exits with code 1.
 
 `ingest_events.py` has no `--month` yet: re-run it in full (about 2 minutes on dev). Late
 events arrive up to 7 days after the event date, so a future events month run must also read
@@ -190,35 +212,40 @@ quickly. A rollback is one metadata commit: no data files are rewritten, and the
 snapshot stays in the history.
 
 1. List the table's snapshots and choose the last good one (by `committed_at`, and the run in
-   `run_status.sql` that wrote it):
+   `--check status` that wrote it):
 
    ```powershell
-   docker compose exec spark bash -c "spark-sql --hivevar db=kloudkart_dev --hivevar tbl=events -f /home/jovyan/work/sql/table_history.sql 2>/dev/null"
+   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table events 2>/dev/null"
    ```
 
-2. Roll back (`rollback_table.sql` calls `CALL lake.system.rollback_to_snapshot`):
+2. Roll back (`table_admin.py` calls Iceberg's `rollback_to_snapshot` procedure):
 
    ```powershell
-   docker compose exec spark bash -c "spark-sql --hivevar db=kloudkart_dev --hivevar tbl=events --hivevar snap=<snapshot_id> -f /home/jovyan/work/sql/rollback_table.sql 2>/dev/null"
+   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/table_admin.py --dataset dev --table events --action rollback --snapshot <snapshot_id> 2>/dev/null"
    ```
 
-   It prints `previous_snapshot_id` and `current_snapshot_id`, then the current snapshot and
-   row count. The stderr log contains a harmless warning,
+   It logs the previous and current snapshot ids, then the latest history rows and the row
+   count. Spark's warnings (hidden by `2>/dev/null`) include a harmless
    `WARN Spark3Util: Failed to load catalog: kloudkart_dev` with `CATALOG_NOT_FOUND`: Iceberg
    first tries the database name as a catalog, then finds the table in `lake`.
 
-3. Verify: run `table_history.sql` again. The newest row under `made_current_at` must be the
-   chosen snapshot, the snapshots you undid show `is_current_ancestor = false`, and `rows_now`
-   must be the chosen snapshot's `total_after`. Then run the table's check file
-   (`check_events.sql`, `check_orders.sql` or `check_reference.sql`).
+3. Verify: run `--check history --table <table>` again. The newest row under `made_current_at`
+   must be the chosen snapshot, the snapshots you undid show `is_current_ancestor = false`, and
+   `rows now` must be the chosen snapshot's `total_after`. Then run the table's check
+   (`--check events`, `--check orders` or `--check reference`).
 
 4. A rollback changes only that table. `rejected_rows` and `reconciliation` still describe the
    later run. To make everything consistent again, fix the cause and re-run the job.
 
-Tested on dev on 2026-12-15: `kloudkart_dev.events` was rolled back from snapshot
-6486025122133911507 to 6604518080856613047, verified, and restored by re-running
-`ingest_events.py` (new snapshot 3678926131452296991, 2,156,831 rows, run succeeded). Evidence:
-`work/evidence/phase2/runbook_test_01` to `runbook_test_06`.
+Tested on dev:
+- 2026-12-15, with the earlier SQL version: `kloudkart_dev.events` was rolled back from
+  snapshot 6486025122133911507 to 6604518080856613047, verified, and restored by re-running
+  `ingest_events.py` (new snapshot 3678926131452296991, 2,156,831 rows, run succeeded).
+  Evidence: `work/evidence/phase2/runbook_test_01` to `runbook_test_06`.
+- 2026-12-16, with `table_admin.py`: `kloudkart_dev.order_lines` was rolled back from the
+  2025-11 month-run snapshot 335110848374499924 to its parent 5606727851448308305 (the full
+  rebuild, which `--check compare` had shown to hold identical data); 101,727 rows. Evidence:
+  `table_admin_rollback_dev.log`.
 
 ## 5. When a source column changes
 

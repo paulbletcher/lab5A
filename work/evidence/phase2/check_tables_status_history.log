@@ -1,0 +1,188 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 08:15:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-16T08:15:26 INFO numexpr.utils NumExpr defaulting to 8 threads.
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 08:15:27 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 08:15:27 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 08:15:27 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 08:15:27 INFO ResourceUtils: ==============================================================
+26/12/16 08:15:27 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 08:15:27 INFO ResourceUtils: ==============================================================
+26/12/16 08:15:27 INFO SparkContext: Submitted application: check_tables_status
+26/12/16 08:15:27 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 08:15:27 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 08:15:27 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 08:15:27 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 08:15:27 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 08:15:27 INFO Utils: Successfully started service 'sparkDriver' on port 44119.
+26/12/16 08:15:27 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 08:15:27 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 08:15:27 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 08:15:27 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 08:15:27 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 08:15:27 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-fa56a2a3-c057-4da2-916a-39bdf3f38fea
+26/12/16 08:15:27 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 08:15:28 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 08:15:28 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 08:15:28 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://dc9bf70a47d3:44119/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797408927298
+26/12/16 08:15:28 INFO SparkContext: Added file file:///home/jovyan/work/jobs/common.py at file:///home/jovyan/work/jobs/common.py with timestamp 1797408927298
+26/12/16 08:15:28 INFO Utils: Copying /home/jovyan/work/jobs/common.py to /tmp/spark-159964f8-bde7-4a66-8e7e-c22feb9f42d0/userFiles-98421d4f-5c46-4c91-89c7-a99236fe06b0/common.py
+26/12/16 08:15:28 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 08:15:28 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 08:15:28 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 08:15:28 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 08:15:28 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 08:15:28 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 08:15:28 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 08:15:28 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 08:15:28 INFO Executor: Starting executor ID driver on host dc9bf70a47d3
+26/12/16 08:15:28 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 08:15:28 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 08:15:28 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 08:15:28 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7168eb1f for default.
+26/12/16 08:15:28 INFO Executor: Fetching file:///home/jovyan/work/jobs/common.py with timestamp 1797408927298
+26/12/16 08:15:28 INFO Utils: /home/jovyan/work/jobs/common.py has been previously copied to /tmp/spark-159964f8-bde7-4a66-8e7e-c22feb9f42d0/userFiles-98421d4f-5c46-4c91-89c7-a99236fe06b0/common.py
+26/12/16 08:15:28 INFO Executor: Fetching spark://dc9bf70a47d3:44119/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797408927298
+26/12/16 08:15:28 INFO TransportClientFactory: Successfully created connection to dc9bf70a47d3/172.19.0.2:44119 after 26 ms (0 ms spent in bootstraps)
+26/12/16 08:15:28 INFO Utils: Fetching spark://dc9bf70a47d3:44119/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-159964f8-bde7-4a66-8e7e-c22feb9f42d0/userFiles-98421d4f-5c46-4c91-89c7-a99236fe06b0/fetchFileTemp17746692012947768665.tmp
+26/12/16 08:15:29 INFO Executor: Adding file:/tmp/spark-159964f8-bde7-4a66-8e7e-c22feb9f42d0/userFiles-98421d4f-5c46-4c91-89c7-a99236fe06b0/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 08:15:29 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 33007.
+26/12/16 08:15:29 INFO NettyBlockTransferService: Server created on dc9bf70a47d3:33007
+26/12/16 08:15:29 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 08:15:29 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, dc9bf70a47d3, 33007, None)
+26/12/16 08:15:29 INFO BlockManagerMasterEndpoint: Registering block manager dc9bf70a47d3:33007 with 2.2 GiB RAM, BlockManagerId(driver, dc9bf70a47d3, 33007, None)
+26/12/16 08:15:29 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, dc9bf70a47d3, 33007, None)
+26/12/16 08:15:29 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, dc9bf70a47d3, 33007, None)
+26/12/16 08:15:29 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797408928521/events_1_local-1797408928521.zstd
+2026-12-16T08:15:32 INFO check_tables check status on history
+26/12/16 08:15:32 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/16 08:15:32 INFO SharedState: Warehouse path is 'file:/home/jovyan/spark-warehouse'.
+26/12/16 08:15:33 INFO CatalogUtil: Loading custom FileIO implementation: org.apache.iceberg.hadoop.HadoopFileIO
+26/12/16 08:15:33 INFO BaseMetastoreCatalog: Table loaded by catalog: lake.kloudkart.run_log
+2026-12-16T08:15:34 INFO check_tables runs, newest first (ending null = killed, or still running)
+26/12/16 08:15:35 INFO SparkScanBuilder: Skipping aggregate pushdown: group by aggregation push down is not supported
+26/12/16 08:15:35 INFO V2ScanRelationPushDown: 
+Output: run_id#0, job#1, dataset#2, month#3, status#4, logged_at#5, rows_written#6L, message#7
+           
+26/12/16 08:15:35 INFO SnapshotScan: Scanning table lake.kloudkart.run_log snapshot 6744643483911030120 created at 2026-12-16T05:29:14.972+00:00 with filter true
+26/12/16 08:15:35 INFO BaseDistributedDataScan: Planning file tasks locally for table lake.kloudkart.run_log
+26/12/16 08:15:36 INFO SparkPartitioningAwareScan: Reporting UnknownPartitioning with 2 partition(s) for table lake.kloudkart.run_log
+26/12/16 08:15:36 INFO MemoryStore: MemoryStore started with capacity 2.2 GiB
+26/12/16 08:15:36 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 08:15:36 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 08:15:36 INFO SparkContext: Created broadcast 0 from broadcast at SparkBatch.java:88
+26/12/16 08:15:36 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 08:15:36 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 08:15:36 INFO SparkContext: Created broadcast 1 from broadcast at SparkBatch.java:90
+26/12/16 08:15:37 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 08:15:37 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 33.4 KiB, free 2.2 GiB)
+26/12/16 08:15:37 INFO SparkContext: Created broadcast 2 from broadcast at SparkBatch.java:88
+26/12/16 08:15:37 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 32.0 KiB, free 2.2 GiB)
+26/12/16 08:15:37 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 32.2 KiB, free 2.2 GiB)
+26/12/16 08:15:37 INFO SparkContext: Created broadcast 3 from broadcast at SparkBatch.java:90
+26/12/16 08:15:37 INFO CodeGenerator: Code generated in 325.93888 ms
+26/12/16 08:15:38 INFO DAGScheduler: Registering RDD 4 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) as input to shuffle 0
+26/12/16 08:15:38 INFO DAGScheduler: Got map stage job 0 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 2 output partitions
+26/12/16 08:15:38 INFO DAGScheduler: Final stage: ShuffleMapStage 0 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 08:15:38 INFO DAGScheduler: Parents of final stage: List()
+26/12/16 08:15:38 INFO DAGScheduler: Missing parents: List()
+26/12/16 08:15:38 INFO DAGScheduler: Missing parents found for ShuffleMapStage 0: List()
+26/12/16 08:15:38 INFO DAGScheduler: Submitting ShuffleMapStage 0 (MapPartitionsRDD[4] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 08:15:38 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 34.4 KiB, free 2.2 GiB)
+26/12/16 08:15:38 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 13.2 KiB, free 2.2 GiB)
+26/12/16 08:15:38 INFO SparkContext: Created broadcast 4 from broadcast at DAGScheduler.scala:1686
+26/12/16 08:15:38 INFO DAGScheduler: Submitting 2 missing tasks from ShuffleMapStage 0 (MapPartitionsRDD[4] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0, 1))
+26/12/16 08:15:38 INFO TaskSchedulerImpl: Adding task set 0.0 with 2 tasks resource profile 0
+26/12/16 08:15:38 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (dc9bf70a47d3,executor driver, partition 0, PROCESS_LOCAL, 16896 bytes) 
+26/12/16 08:15:38 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (dc9bf70a47d3,executor driver, partition 1, PROCESS_LOCAL, 16900 bytes) 
+26/12/16 08:15:38 INFO Executor: Running task 1.0 in stage 0.0 (TID 1)
+26/12/16 08:15:38 INFO Executor: Running task 0.0 in stage 0.0 (TID 0)
+26/12/16 08:15:38 INFO CodeGenerator: Code generated in 28.460492 ms
+26/12/16 08:15:38 INFO CodeGenerator: Code generated in 25.419396 ms
+26/12/16 08:15:38 INFO CodeGenerator: Code generated in 13.937475 ms
+26/12/16 08:15:38 INFO FormatModelRegistry: Unable to call register for (org.apache.iceberg.flink.data.FlinkFormatModels). Check for missing jars on the classpath: Cannot find method: register
+26/12/16 08:15:38 INFO VectorizedSparkParquetReaders: Enabling arrow.enable_unsafe_memory_access
+26/12/16 08:15:38 INFO VectorizedSparkParquetReaders: Disabling arrow.enable_null_check_for_get
+26/12/16 08:15:38 INFO BaseAllocator: Debug mode disabled. Enable with the VM option -Darrow.memory.debug.allocator=true.
+26/12/16 08:15:38 INFO DefaultAllocationManagerOption: allocation manager type not specified, using netty as the default type
+26/12/16 08:15:38 INFO CheckAllocator: Using DefaultAllocationManager at memory/DefaultAllocationManagerFactory.class
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodecPool: Got brand-new decompressor [.zstd]
+26/12/16 08:15:39 INFO CodeGenerator: Code generated in 10.260282 ms
+26/12/16 08:15:39 INFO CodeGenerator: Code generated in 18.152753 ms
+26/12/16 08:15:39 INFO CodeGenerator: Code generated in 7.993679 ms
+26/12/16 08:15:39 INFO CodeGenerator: Code generated in 13.664317 ms
+26/12/16 08:15:39 INFO CodeGenerator: Code generated in 29.539661 ms
+26/12/16 08:15:39 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 08:15:39 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 08:15:39 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 08:15:39 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 08:15:39 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 08:15:39 INFO Executor: Finished task 0.0 in stage 0.0 (TID 0). 5196 bytes result sent to driver
+26/12/16 08:15:39 INFO Executor: Finished task 1.0 in stage 0.0 (TID 1). 5196 bytes result sent to driver
+26/12/16 08:15:39 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 1384 ms on dc9bf70a47d3 (executor driver) (1/2)
+26/12/16 08:15:39 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 1427 ms on dc9bf70a47d3 (executor driver) (2/2)
+26/12/16 08:15:39 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/12/16 08:15:39 INFO DAGScheduler: ShuffleMapStage 0 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 1567 ms
+26/12/16 08:15:39 INFO DAGScheduler: looking for newly runnable stages
+26/12/16 08:15:39 INFO DAGScheduler: running: HashSet()
+26/12/16 08:15:39 INFO DAGScheduler: waiting: HashSet()
+26/12/16 08:15:39 INFO DAGScheduler: failed: HashSet()
+26/12/16 08:15:39 INFO ShufflePartitionsUtil: For shuffle(0, advisory target size: 67108864, actual target size 1048576, minimum partition size: 1048576
+26/12/16 08:15:39 INFO CodeGenerator: Code generated in 32.572976 ms
+26/12/16 08:15:39 INFO CodeGenerator: Code generated in 55.4084 ms
+26/12/16 08:15:40 INFO SparkContext: Starting job: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768
+26/12/16 08:15:40 INFO DAGScheduler: Got job 1 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) with 1 output partitions
+26/12/16 08:15:40 INFO DAGScheduler: Final stage: ResultStage 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768)
+26/12/16 08:15:40 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 1)
+26/12/16 08:15:40 INFO DAGScheduler: Missing parents: List()
+26/12/16 08:15:40 INFO DAGScheduler: Missing parents found for ResultStage 2: List()
+26/12/16 08:15:40 INFO DAGScheduler: Submitting ResultStage 2 (MapPartitionsRDD[9] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768), which has no missing parents
+26/12/16 08:15:40 INFO MemoryStore: Block broadcast_5 stored as values in memory (estimated size 40.3 KiB, free 2.2 GiB)
+26/12/16 08:15:40 INFO MemoryStore: Block broadcast_5_piece0 stored as bytes in memory (estimated size 16.6 KiB, free 2.2 GiB)
+26/12/16 08:15:40 INFO SparkContext: Created broadcast 5 from broadcast at DAGScheduler.scala:1686
+26/12/16 08:15:40 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 2 (MapPartitionsRDD[9] at $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) (first 15 tasks are for partitions Vector(0))
+26/12/16 08:15:40 INFO TaskSchedulerImpl: Adding task set 2.0 with 1 tasks resource profile 0
+26/12/16 08:15:40 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 2) (dc9bf70a47d3,executor driver, partition 0, NODE_LOCAL, 9888 bytes) 
+26/12/16 08:15:40 INFO Executor: Running task 0.0 in stage 2.0 (TID 2)
+26/12/16 08:15:40 INFO CodeGenerator: Code generated in 27.744779 ms
+26/12/16 08:15:40 INFO ShuffleBlockFetcherIterator: Getting 2 (1101.0 B) non-empty blocks including 2 (1101.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/12/16 08:15:40 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 59 ms
+26/12/16 08:15:40 INFO CodeGenerator: Code generated in 51.704167 ms
+26/12/16 08:15:41 INFO CodeGenerator: Code generated in 60.969938 ms
+26/12/16 08:15:41 INFO CodeGenerator: Code generated in 86.836091 ms
+26/12/16 08:15:41 INFO CodeGenerator: Code generated in 52.781601 ms
+26/12/16 08:15:41 INFO Executor: Finished task 0.0 in stage 2.0 (TID 2). 7947 bytes result sent to driver
+26/12/16 08:15:41 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 2) in 1289 ms on dc9bf70a47d3 (executor driver) (1/1)
+26/12/16 08:15:41 INFO TaskSchedulerImpl: Removed TaskSet 2.0 whose tasks have all completed, from pool 
+26/12/16 08:15:41 INFO DAGScheduler: ResultStage 2 ($anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768) finished in 1436 ms
+26/12/16 08:15:41 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/16 08:15:41 INFO TaskSchedulerImpl: Canceling stage 2
+26/12/16 08:15:41 INFO TaskSchedulerImpl: Killing all running tasks in stage 2: Stage finished
+26/12/16 08:15:41 INFO DAGScheduler: Job 1 finished: $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java:1768, took 1588.069861 ms
+26/12/16 08:15:41 INFO CodeGenerator: Code generated in 61.567912 ms
+26/12/16 08:15:42 INFO CodeGenerator: Code generated in 43.665279 ms
++--------------------------------+----------------+-------+-------+--------------------------+---------+--------------------------+------------+-------+
+|run_id                          |job             |dataset|month  |started_at                |ending   |ended_at                  |rows_written|message|
++--------------------------------+----------------+-------+-------+--------------------------+---------+--------------------------+------------+-------+
+|8155594b4b294b3a8da392b12da2b968|ingest_orders   |history|2025-11|2026-12-16 05:28:21.935396|succeeded|2026-12-16 05:29:14.765822|220811      |NULL   |
+|b735bf90beed47a1ab447abc17913bfb|ingest_orders   |history|all    |2026-12-16 05:21:42.472935|succeeded|2026-12-16 05:23:14.916576|5089479     |NULL   |
+|b209df1265b942ef99ef766a1a2eb0cb|ingest_events   |history|all    |2026-12-15 23:20:15.427116|succeeded|2026-12-16 05:21:06.024061|107493893   |NULL   |
+|90d4796168db4856af68af1c7b92f611|ingest_reference|history|all    |2026-12-15 23:19:55.627185|succeeded|2026/12/16 08:15:42 INFO SparkContext: SparkContext is stopping with exitCode 0 from stop at NativeMethodAccessorImpl.java:0.
+26-12-15 23:20:02.953055|1274        |NULL   |
++--------------------------------+----------------+-------+-------+--------------------------+---------+--------------------------+------------+-------+
+
+26/12/16 08:15:42 INFO SparkUI: Stopped Spark web UI at http://dc9bf70a47d3:4040
+26/12/16 08:15:42 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/12/16 08:15:42 INFO MemoryStore: MemoryStore cleared
+26/12/16 08:15:42 INFO BlockManager: BlockManager stopped
+26/12/16 08:15:42 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/12/16 08:15:42 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/12/16 08:15:42 INFO SparkContext: Successfully stopped SparkContext (Uptime: 14962 ms)
+2026-12-16T08:15:42 INFO py4j.clientserver Closing down clientserver connection
