@@ -30,7 +30,7 @@ a table back, and what to do when a source file changes shape.
 
 | Job | Writes | `--month` |
 |---|---|---|
-| `ingest_events.py` | `events`, `rejected_rows` (source `events`), `reconciliation`, `run_log` | not supported yet |
+| `ingest_events.py` | `events`, `rejected_rows` (source `events`), `reconciliation`, `run_log` | yes |
 | `ingest_orders.py` | `order_lines`, `rejected_rows` (source `order_lines`), `reconciliation`, `run_log` | yes |
 | `ingest_reference.py` | `products`, `promotions`, `rejected_rows` (sources `products`, `promotions`), `reconciliation`, `run_log` | no (always the whole file) |
 
@@ -168,32 +168,41 @@ orphan files, as expected, because no write had been killed.
 
 ## 3. How to re-run one month safely
 
-Only `ingest_orders.py` supports `--month YYYY-MM` at present. It reads all order exports (they
-are few), keeps the lines whose corrected order time falls in that month, and replaces only that
-month's time window of `order_lines`, and only that month's `order_lines` rejects, each in one
+`ingest_events.py` and `ingest_orders.py` accept `--month YYYY-MM`. Each replaces only that
+month's time window of its table, and only that month's rejects for its source, each in one
 commit. The other months are not touched.
+- **Events** read only the export folders of that month and of the next month (events arrive up
+  to 7 days late), keep the events whose `event_ts` falls in the month, and remove duplicates
+  among them. The log says how many files of each era it read.
+- **Orders** read all order exports (they are few, and a re-export of one month sits in a later
+  month's folder), and keep the lines whose corrected order time falls in the month. Before
+  writing anything, the job checks that the month's corrected orders plus the corrected orders
+  already in the table for all other months equal the expected H2 count, and that every
+  corrected gap is 0 to 1 minute. If not, it logs `failed` and writes nothing.
 
-1. Note the current snapshot of `order_lines` (the newest current `snapshot_id` in the
+The example below re-runs February 2026 of events; for orders use `--table order_lines` and
+`ingest_orders.py`.
+
+1. Note the current snapshot of the table (the newest row under `made_current_at` in the
    history). You need it to compare afterwards:
 
    ```powershell
-   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table order_lines 2>/dev/null"
+   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table events 2>/dev/null"
    ```
 
 2. Re-run the month:
 
    ```powershell
-   docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_orders.py --dataset dev --month 2025-11 2>&1 | tee /home/jovyan/work/evidence/phase2/ingest_orders_dev_month_2025-11.log"
+   docker compose exec spark bash -c "set -o pipefail; spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev --month 2026-02 2>&1 | tee /home/jovyan/work/evidence/phase2/ingest_events_dev_month_2026-02.log"
    ```
 
    The log's `reconciliation totals` line covers that month only, and the run must end with
-   `succeeded`. After a month run, the job also checks that the whole table still has the
-   expected number of corrected orders (H2), and fails otherwise.
+   `succeeded`.
 
 3. Compare with the snapshot from step 1 using time travel:
 
    ```powershell
-   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check compare --table order_lines --before <snapshot_id> --month 2025-11 2>/dev/null"
+   docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check compare --table events --before <snapshot_id> --month 2026-02 2>/dev/null"
    ```
 
    It prints, for the month and for everything outside it, the row count and a fingerprint (the
@@ -201,9 +210,8 @@ commit. The other months are not touched.
    after are identical in the month and outside it`, exit code 0. If they differ, it logs
    `before and after differ in: ...` and exits with code 1.
 
-`ingest_events.py` has no `--month` yet: re-run it in full (about 2 minutes on dev). Late
-events arrive up to 7 days after the event date, so a future events month run must also read
-the first folders of the next month.
+4. Check the month's reconciliation and run log rows with `--check run`: the latest `events`
+   reconciliation is the one month, and it must be balanced.
 
 ## 4. How to roll a table back to a known-good snapshot
 

@@ -233,16 +233,25 @@ def main():
             log.info("lines superseded by a later export, from export %s: %d",
                      r["export_date"], r["count"])
 
-        # 5. H2 gate before any write: every corrected gap must now be 0 to 1 minute, and a full
-        #    rebuild must correct exactly the expected number of orders.
+        # 5. H2 gate before any write: every corrected gap must now be 0 to 1 minute, and the
+        #    corrected orders must add up to the expected count. In month mode that is the
+        #    month's new data plus the corrected orders already in the table for all other months.
         corrected_orders, bad_gaps = h2_stats(flagged)
         log.info("H2: %d distinct orders corrected, %d corrected lines with a gap outside 0-1 min",
                  corrected_orders, bad_gaps)
+        total_corrected = corrected_orders
+        if args.month:
+            in_month = (F.col("order_ts") >= F.lit(start)) & (F.col("order_ts") < F.lit(end))
+            other_months = (spark.table(table).filter(F.col("ts_corrected") & ~in_month)
+                            .select("order_id").distinct().count())
+            total_corrected += other_months
+            log.info("H2: %d corrected orders already in the table outside %s, %d in total",
+                     other_months, args.month, total_corrected)
         problem = None
         if bad_gaps:
             problem = f"H2 check failed: {bad_gaps} corrected lines have a new gap outside 0-1 minute"
-        elif not args.month and corrected_orders != expected_corrected:
-            problem = (f"H2 check failed: {corrected_orders} orders corrected, "
+        elif total_corrected != expected_corrected:
+            problem = (f"H2 check failed: {total_corrected} orders corrected, "
                        f"expected {expected_corrected}")
         if problem:
             log.error(problem)
@@ -275,20 +284,7 @@ def main():
                            totals["curated_rows"], message)
             return 1
 
-        # 8. After a one-month run, the whole table must still hold the expected corrected orders.
-        if args.month:
-            table_corrected = (spark.table(table).filter(F.col("ts_corrected"))
-                               .select("order_id").distinct().count())
-            log.info("H2: %d distinct corrected orders in the whole table", table_corrected)
-            if table_corrected != expected_corrected:
-                message = (f"H2 check failed after the month write: {table_corrected} orders "
-                           f"corrected in the table, expected {expected_corrected}")
-                log.error(message)
-                common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                               totals["curated_rows"], message)
-                return 1
-
-        # 9. Record success only after every step has committed and balanced.
+        # 8. Record success only after every step has committed and balanced.
         common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded",
                        totals["curated_rows"])
         log.info("run %s succeeded in %.0f s", run_id, time.time() - started)
