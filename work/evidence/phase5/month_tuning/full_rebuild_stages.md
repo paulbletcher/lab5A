@@ -116,7 +116,7 @@ Event 105 'Power source change': 2026-12-17 10:24:15 AcOnline=false (battery 22,
 
 | run | ran (UTC) | power |
 |---|---|---|
-| p4_warm1 | 2026-12-16 22:56:57-23:16:26 | AC (no power event in the run) |
+| p4_warm1 | 2026-12-16 22:56:57-23:16:26 | AC (no power-source change); Modern Standby entered 23:14:39, left 23:15:23 (corrected 17 Dec: first written as no power event) |
 | p5_proof | 2026-12-17 09:19:36-09:36:35 | AC; Modern Standby entered 09:23:27, left 09:24:33 (untimed run) |
 | p5_cold | 10:14:55-10:36:18 | AC until 10:24:15, then battery |
 | p5_warm1 | 10:36:19-10:59:17 | battery the whole run (AC back at 10:59:11, 6 s before the end) |

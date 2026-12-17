@@ -38,8 +38,9 @@ TABLES = {
     "correction_outcomes": "correction_outcomes",
 }
 
-# First order export with string customer_id (Phase 1, schema_eras.csv).
-ORDERS_NEW_ERA_FROM = "2025-08-02" #because orders are exported on the second day of the next month.
+# First order export with string customer_id (Phase 1, schema_eras.csv); the date is the 2nd
+# because orders are exported on the second day of the next month.
+ORDERS_NEW_ERA_FROM = "2025-08-02"
 
 # H2: app orders whose order_ts is one hour late, per dataset. ingest_orders fails unless it
 # corrects exactly this many distinct orders. Evidence (Phase 1):

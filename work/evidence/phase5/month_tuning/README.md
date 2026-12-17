@@ -43,26 +43,28 @@ Median and worst: warm median (mean of the two warm runs, as in Phase 4) 138 s a
 
 ## 3. Full rebuild (history; it changed through run_pipeline.py)
 
-| Run | Phase 4 | Phase 5 | Phase 5 ingest_events |
-|---|---|---|---|
-| cold | 1210 | 1283 | 1041 |
-| warm 1 | 1169 | 1378 | 1126 |
-| warm 2 | 1188 | 1163 | 969 |
-| warm median / worst | 1179 / 1210 | 1271 / 1378 | |
+| Run | Phase 4 | Phase 5 on AC | Phase 5 on AC, ingest_events | Phase 5 first timing (void, battery) | its ingest_events |
+|---|---|---|---|---|---|
+| cold | 1210 | 1103 | 923 | 1283 | 1041 |
+| warm 1 | 1169 | 1073 | 885 | 1378 | 1126 |
+| warm 2 | 1188 | 1084 | 897 | 1163 | 969 |
+| warm median / worst | 1179 / 1210 | **1079 / 1103** | | 1271 / 1378 | |
 
-Evidence: `work/evidence/phase4/timing/*_history_tuned_{cold,warm1,warm2}.txt`;
-`20261217T101455Z_history_full_cold.txt`, `20261217T103619Z_history_full_warm1.txt`,
+Evidence: `work/evidence/phase4/timing/*_history_tuned_{cold,warm1,warm2}.txt`; on AC
+`work/evidence/phase5/full_rebuild_timing/` (three summaries with power and memory, and README.md);
+first timing `20261217T101455Z_history_full_cold.txt`, `20261217T103619Z_history_full_warm1.txt`,
 `20261217T105918Z_history_full_warm2.txt`.
 
-The full rebuild did not get faster: every small step did (evolve_tables 19-20 s to 12-16 s,
-ingest_reference 19-21 s to 5-6 s, apply_corrections 38-40 s to 18-24 s, check_tables 14-15 s to 1-2 s),
-but ingest_events took 969-1126 s against 889-923 s. `full_ingest_events_stages.md` compares the
-ingest_events stages of Phase 4 warm 1 (889 s), the Phase 5 proof rebuild (852 s, same code as the
-timed runs, one session) and the three timed runs: the plan, task counts and data are the same in all
-five (7,866 MB shuffle write, 7,477 MB write shuffle, no spill); the timed runs are slower per task
-(window stage 389-441 s against 354-357 s; write stage 239-329 s with 146-186 s GC against 205-219 s
-with 128-129 s GC). The proof rebuild ran the same single-session code as fast as Phase 4, so the
-slowdown is not shown to come from the change; with three timed runs it cannot be attributed further.
+On AC the full rebuild is faster than Phase 4: warm median 1,079 s against 1,179 s, worst 1,103 s
+against 1,210 s, so every run is under the 1,200 s target. The first Phase 5 timing (1283, 1378 and
+1163 s) was slower because the laptop ran on battery: the Windows Kernel-Power log shows the power
+source change to battery at 10:24:15 UTC, part-way through the cold run, and back to AC at 10:59:11, 6 s
+before the end of warm 1; warm 2 ran while the battery recharged from about 30 %
+(`power_events_2026-12-17.txt`, `full_rebuild_stages.md`). Those three runs are void and kept only as
+evidence. `full_ingest_events_stages.md` and `full_rebuild_stages.md` show the plan, task counts and
+data were the same in every run (7,866 MB shuffle write, about 7,477 MB write shuffle, no spill); only
+the time per task changed, and the untimed proof rebuild on AC (852 s ingest_events, same
+single-session code) was as fast as Phase 4 (889 s).
 
 ## 4. Where the time went before the changes (Phase 4 warm 1 month run)
 

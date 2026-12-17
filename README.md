@@ -1,102 +1,88 @@
-# Module 5A resources: Kloud Kart history lab
+# Kloud Kart curated history (Module 5A lab)
 
-Everything runs on your own machine in Docker. You need Docker Desktop (or
-Docker Engine with Compose v2), about 8 GB of free RAM and about 12 GB of free
-disk (the image is about 7 GB; the full history is a few GB).
+Kloud Kart's analyst, Adwoa, measures promotions with a Pandas script that runs out of memory on her
+2 GB laptop and gets several numbers wrong. This project rebuilds two years of Kloud Kart's raw
+exports (107.5 million clickstream events, 5.1 million order lines and Finance's correction list)
+into curated Apache Iceberg tables with Spark on one machine, applies the corrections with a before
+and after view, and reports what each of the 74 promotions did. It also answers the owner, Nana:
+whether Kloud Kart needs a cluster (no), and whether a full rebuild fits in 20 minutes and one month
+in 3 minutes.
 
-| File | What it is |
+Everything runs in Docker on one machine: a JupyterLab and Spark 4.1 container (4 CPUs / 6 GB) with
+the Iceberg catalog `lake`, and a 2 CPU / 2 GB "laptop" container for the Pandas baseline.
+
+## Deliverables
+
+| Deliverable | What it is |
 |---|---|
-| `docker-compose.yml` | JupyterLab with PySpark 4.1 (local mode), the Iceberg runtime, the Spark UI, an optional history server, and the 2 GB "laptop" for the Pandas baseline |
-| `spark-defaults.conf` | Mounted into the container: loads Iceberg and defines the catalog `lake` |
-| `generate_history.py` | Rebuilds the two-year export for your cohort |
-| `analyst_promo_report.py` | Adwoa's Pandas script, exactly as she runs it |
-| `.env.example` | Variables to copy into `.env` |
+| [work/client_memo.md](work/client_memo.md) | Memo to Nana: what the promotions did, what was built, what to buy |
+| [work/data_findings.md](work/data_findings.md) | Every data problem found, ranked by risk, with the reconciliation and what was done |
+| [work/runtime_report.md](work/runtime_report.md) | Timings against the targets, the Pandas baseline, tuning and file layout before and after |
+| [work/improvement.md](work/improvement.md) | The improvement beyond the brief: month refresh of the promotion figures |
+| [work/runbooks/recovery.md](work/runbooks/recovery.md) | Recovery runbook: failed runs, one-month reruns, rollbacks, schema changes, maintenance |
+| [ADR-001](work/decisions/ADR-001-single-machine-no-cluster.md) | One machine with Spark, no cluster |
+| [ADR-002](work/decisions/ADR-002-table-layout.md) | Events by day, order lines by month, zstd, default file size |
+| [ADR-003](work/decisions/ADR-003-duplicates-and-corrections.md) | Duplicates, re-exports and Finance's corrections |
+| [ADR-004](work/decisions/ADR-004-uneven-work.md) | Uneven work across tasks |
+| [ADR-005](work/decisions/ADR-005-baseline-and-revenue.md) | Promotion baseline and what counts as revenue |
+| [ADR-006](work/decisions/ADR-006-app-time-correction.md) | The one-hour app order time correction |
+| [work/docs/analyst_script_review.md](work/docs/analyst_script_review.md) | Why Adwoa's script runs out of memory and where its numbers go wrong |
+| [work/docs/phase2_build_report.md](work/docs/phase2_build_report.md) | Build report of the batch pipeline (Phase 2) |
+| [work/postmortems/](work/postmortems/) | Empty: the failure drills have not happened yet |
 
-## 1. Start the environment
+## Run order
 
-```bash
-cp .env.example .env            # set COHORT and a JUPYTER_TOKEN of your own
-docker compose up -d            # first start downloads the image and the Iceberg jar
-docker compose ps               # iceberg-jar should show "exited (0)", spark "running"
-```
+Run every command from the repository root.
 
-Open `http://localhost:8888/lab?token=<your JUPYTER_TOKEN>`. While a Spark
-session is running, its UI is at `http://localhost:4040` (a second session at
-the same time gets 4041). If a port is taken on your machine, change it in `.env`.
+1. Set up once. Copy [.env.example](.env.example) to `.env` and set `COHORT` and `JUPYTER_TOKEN`
+   (`.env` is never committed). Then start the containers:
 
-The Spark container is pinned to 4 CPUs and 6 GB of memory with no swap. Don't
-change the limits: your measurements have to be comparable with everyone else's.
+   ```bash
+   docker compose up -d
+   ```
 
-## 2. Generate the history
+2. Generate the exports once, inside the container. The raw exports in `/home/jovyan/data` are
+   evidence: nothing in this project writes to them.
 
-Run the generator inside the container, so it writes straight into the data
-volume:
+   ```bash
+   docker compose exec spark bash -c 'python /home/jovyan/tools/generate_history.py --cohort "$COHORT" --out /home/jovyan/data/dev --scale 0.02'
+   docker compose exec spark bash -c 'python /home/jovyan/tools/generate_history.py --cohort "$COHORT" --out /home/jovyan/data/history'
+   ```
 
-```bash
-# a small copy for development (a few minutes)
-docker compose exec spark bash -c 'python /home/jovyan/tools/generate_history.py --cohort "$COHORT" --out /home/jovyan/data/dev --scale 0.02'
+3. Full rebuild of every curated table, in the one correct order and in one Spark session:
 
-# the full two-year history (allow 20-40 minutes)
-docker compose exec spark bash -c 'python /home/jovyan/tools/generate_history.py --cohort "$COHORT" --out /home/jovyan/data/history'
-```
+   ```bash
+   docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh dev        # 2% copy, about 3 minutes
+   docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh history    # full history, about 18 minutes
+   ```
 
-`$COHORT` is read inside the container from your `.env`: set it to the cohort
-name you were given, exactly. The same cohort and scale always produce the
-same data. The output folder must not already contain anything.
+4. One month, after a full rebuild of the same dataset (a month run skips the table changes, so a new
+   or rebuilt namespace needs a full rebuild first):
 
-## 3. Where things live
+   ```bash
+   docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh history 2026-02
+   ```
 
-| Path in the container | Stored in | What goes there |
-|---|---|---|
-| `/home/jovyan/work` | `./work` on your disk | your code, notebooks, ADRs and reports |
-| `/home/jovyan/data` | Docker volume `kk-data` | the generated exports (treat as read-only) |
-| `/home/jovyan/lake/warehouse` | Docker volume `kk-lake` | the Iceberg catalog `lake` |
-| `/home/jovyan/lake/spark-events` | Docker volume `kk-lake` | Spark event logs |
+Each run writes `work/logs/<run>/summary.txt` with every step's result and seconds; every step must
+read `OK`. Recovery and single-job commands are in [the runbook](work/runbooks/recovery.md).
 
-The data and warehouse live in volumes, not in `./work`, because bind-mounted
-folders are slow for thousands of files on Windows and macOS, and that
-slowness would end up in your measurements. Browse them in JupyterLab's
-terminal or with `docker compose exec spark bash`.
+## What each folder holds
 
-## 4. Run a batch job
+| Path | What it holds |
+|---|---|
+| [docker-compose.yml](docker-compose.yml), [spark-defaults.conf](spark-defaults.conf) | The containers and their pinned limits; Iceberg and the `lake` catalog |
+| [generate_history.py](generate_history.py) | Generator of the raw exports (run as in step 2) |
+| [analyst_promo_report.py](analyst_promo_report.py) | Adwoa's Pandas script, unchanged (the baseline) |
+| [work/jobs/](work/jobs/) | The Spark jobs: `run_pipeline.py` runs them in order; each also runs alone with `spark-submit` |
+| [work/scripts/](work/scripts/) | `rebuild.sh` (the pipeline) and `run_baseline.ps1` (the Pandas baseline) |
+| [work/bench/](work/bench/) | Measuring tools: the cluster comparison, screening runs, stage analysis of Spark event logs |
+| [work/notebooks/](work/notebooks/) | Profiling of the dev copy and the history (Phase 1) and promotion exploration |
+| [work/evidence/](work/evidence/) | Logs, CSVs and timing summaries behind every number, one folder per phase |
+| [work/decisions/](work/decisions/) | Architecture decision records ADR-001 to ADR-006 |
+| [work/docs/](work/docs/) | The analyst script review and the Phase 2 build report |
+| [work/runbooks/](work/runbooks/) | The recovery runbook |
+| [work/postmortems/](work/postmortems/) | Postmortems of the failure drills (none yet) |
+| [work/baseline_report.csv](work/baseline_report.csv) | The output of Adwoa's script on the dev copy |
 
-For anything you time, submit a script rather than running notebook cells:
-
-```bash
-docker compose exec spark spark-submit /home/jovyan/work/jobs/<your_job>.py
-```
-
-`spark-defaults.conf` sets up Iceberg, the `lake` catalog, 4 GB of driver
-memory and event logging. It deliberately leaves every performance setting at
-Spark's default. Set those in your own code.
-
-To see the UI of a job that has already finished:
-
-```bash
-docker compose --profile history up -d spark-history
-# then http://localhost:18080
-```
-
-## 5. Run the Pandas baseline
-
-```bash
-docker compose --profile baseline run --rm pandas
-echo $?     # 137 means the kernel killed it for running out of memory
-```
-
-It runs Adwoa's script against `/home/jovyan/data/history` with 2 GB of memory
-and 2 CPUs, and writes `work/baseline_report.csv` if it gets that far. To point
-it at another generated copy, for example the dev one:
-
-```bash
-BASELINE_DATASET=dev docker compose --profile baseline run --rm pandas
-```
-
-Watch its memory from another terminal with `docker stats`.
-
-## 6. Reset
-
-```bash
-docker compose down        # stop; keeps the data, the warehouse and the jar
-docker compose down -v     # also deletes the generated data and the warehouse
-```
+Not in git: `.env`, `work/logs/` (run logs) and `work/tmp/` (scratch). The generated data and the
+Iceberg warehouse live in the Docker volumes `kk-data` and `kk-lake`, not in this folder.
