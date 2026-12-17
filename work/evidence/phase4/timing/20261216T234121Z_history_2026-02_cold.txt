@@ -1,0 +1,11 @@
+Run 20261216T234121Z  dataset=history  month=2026-02
+Command: bash /home/jovyan/work/scripts/rebuild.sh history 2026-02
+#    step                       result    seconds  spark_app
+1    check_sources              OK              9  -
+2    evolve_tables              OK             21  eventlog_v2_local-1797464495575
+3    ingest_events              OK             72  eventlog_v2_local-1797464517086
+4    ingest_orders              OK             60  eventlog_v2_local-1797464590974
+5    apply_corrections          OK             32  eventlog_v2_local-1797464649096
+6    build_promo_performance    OK             72  eventlog_v2_local-1797464680229
+7    check_tables               OK             14  eventlog_v2_local-1797464752364
+Total: 280 s   Logs: /home/jovyan/work/logs/20261216T234121Z_history_2026-02
