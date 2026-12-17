@@ -1,0 +1,6 @@
+2026-12-17T14:11:21 INFO ingest_events run 17ddf984cb6a4581b39ec6a72575fec7 started (month: all)
+2026-12-17T14:11:21 INFO ingest_events clickstream_old: schema contract OK for 10 file(s)
+2026-12-17T14:11:22 ERROR ingest_events clickstream_new: 3 schema problem(s) across 9189 file(s). Stopping before any write.
+  /home/jovyan/data/dev/clickstream/ingest_date=2026-10-04/part-rehearsal.parquet: column 'price_pesewas' is missing
+  /home/jovyan/data/dev/clickstream/ingest_date=2026-10-04/part-rehearsal.parquet: unexpected column 'ingest_date' (dictionary<values=string, indices=int32, ordered=0>)
+  /home/jovyan/data/dev/clickstream/ingest_date=2026-10-04/part-rehearsal.parquet: unexpected column 'price_pesewa' (int64)

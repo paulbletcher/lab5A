@@ -1,0 +1,4 @@
+2026-12-17T14:09:31 INFO numexpr.utils NumExpr defaulting to 8 threads.
+2026-12-17T14:09:34 INFO table_admin remove_orphans on lake.kloudkart_dev.events
+2026-12-17T14:09:54 INFO table_admin deleted 0 orphan file(s) older than 2026-12-16 14:08:00
+2026-12-17T14:09:55 INFO py4j.clientserver Closing down clientserver connection

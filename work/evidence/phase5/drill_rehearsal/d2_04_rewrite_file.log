@@ -1,0 +1,4 @@
+TIME 2026-12-17T14:11:32Z
+source columns:  ['event_id', 'session_id', 'customer_id', 'product_id', 'event_type', 'event_ts', 'price_pesewas', 'device', 'city', 'referrer', 'order_id', 'app_version']
+written columns: ['event_id', 'session_id', 'customer_id', 'product_id', 'event_type', 'event_ts', 'price_pesewa', 'device', 'city', 'referrer', 'order_id', 'app_version'] rows 12
+source sha256: 500dab9ff67462539a68079fa3967faa1ee6603ae51a4fb4dde09665dcf2ec31 (unchanged: 500dab9f...)

@@ -1,0 +1,5 @@
+usage: table_admin.py [-h] --dataset {dev,history} [--month MONTH]
+                      --table {correction_outcomes,events,order_lines,products,promo_performance,promotions,reconciliation,rejects,run_log}
+                      --action {remove_orphans,rollback} [--snapshot SNAPSHOT]
+                      [--older-than OLDER_THAN] [--apply]
+table_admin.py: error: argument --older-than: --older-than must be at least 24 hours in the past

@@ -1,0 +1,17 @@
+data files in events/data before: 3418
+START 2026-12-17T14:02:37.539Z
+TRIGGER 2026-12-17T14:03:53.058Z: 26/12/17 14:03:53 INFO DataWritingSparkTask: Committed partition 0 (task 306, attempt 0, stage 8.0)
+KILL 2026-12-17T14:03:53.539Z (pkill -9 -f SparkSubmit, exit 0)
+bash: line 16: 39742 Killed                  spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/ingest_events.py --dataset dev > $L 2>&1
+spark-submit exit code 137
+events write lines:
+26/12/17 14:03:39 INFO OverwriteByExpressionExec: Start processing data source write support: IcebergBatchWrite(table=lake.kloudkart_dev.events, forma
+26/12/17 14:03:46 INFO DataWritingSparkTask: Writer for partition 0 is committing.
+26/12/17 14:03:46 INFO DataWritingSparkTask: Writer for partition 3 is committing.
+26/12/17 14:03:46 INFO DataWritingSparkTask: Writer for partition 1 is committing.
+26/12/17 14:03:46 INFO DataWritingSparkTask: Writer for partition 2 is committing.
+26/12/17 14:03:53 INFO DataWritingSparkTask: Committed partition 0 (task 306, attempt 0, stage 8.0)
+data files in events/data after: 4846
+files written in the last 5 minutes:
+no spark-submit running
+(file list: 1428 files, all modified 2026-12-17 14:03; full list in work/logs/drill_rehearsal/)

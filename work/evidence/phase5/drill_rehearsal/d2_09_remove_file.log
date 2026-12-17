@@ -1,0 +1,5 @@
+TIME 2026-12-17T14:12:32Z
+removed '/home/jovyan/data/dev/clickstream/ingest_date=2026-10-04/part-rehearsal.parquet'
+rmdir: removing directory, '/home/jovyan/data/dev/clickstream/ingest_date=2026-10-04'
+files under data/dev: 9226
+source sha256: 500dab9ff67462539a68079fa3967faa1ee6603ae51a4fb4dde09665dcf2ec31

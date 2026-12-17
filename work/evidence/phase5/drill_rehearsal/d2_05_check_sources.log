@@ -1,0 +1,7 @@
+2026-12-17T14:11:41 INFO check_sources clickstream_old: 10 file(s)
+2026-12-17T14:11:41 INFO check_sources clickstream_old: schema contract OK for 10 file(s)
+2026-12-17T14:11:41 INFO check_sources clickstream_new: 9189 file(s)
+2026-12-17T14:11:42 ERROR check_sources clickstream_new: 2 schema problem(s) across 9189 file(s). Stopping before any write.
+  /home/jovyan/data/dev/clickstream/ingest_date=2026-10-04/part-rehearsal.parquet: column 'price_pesewas' is missing
+  /home/jovyan/data/dev/clickstream/ingest_date=2026-10-04/part-rehearsal.parquet: unexpected column 'price_pesewa' (int64)
+check_sources exit 1

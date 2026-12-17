@@ -1,0 +1,28 @@
+2026-12-17T14:04:19 INFO check_tables check status on dev
+2026-12-17T14:04:22 INFO check_tables runs, newest first (ending null = killed, or still running)
++--------------------------------+-----------------------+-------+-------+--------------------------+---------+--------------------------+------------+-------+
+|run_id                          |job                    |dataset|month  |started_at                |ending   |ended_at                  |rows_written|message|
++--------------------------------+-----------------------+-------+-------+--------------------------+---------+--------------------------+------------+-------+
+|ab97bb98976b4fbc93cdc2da407458b6|ingest_events          |dev    |all    |2026-12-17 14:02:46.094906|NULL     |NULL                      |NULL        |NULL   |
+|7abc0daaea3949c68ec57078cf9daa1c|ingest_events          |dev    |all    |2026-12-17 14:01:25.555938|NULL     |NULL                      |NULL        |NULL   |
+|dbf5d4e669854efdb7db213d937f50a6|build_promo_performance|dev    |all    |2026-12-17 13:30:32.110538|succeeded|2026-12-17 13:30:48.284743|74          |NULL   |
+|57fc94e563214d3f8ef76908f3582d2d|apply_corrections      |dev    |all    |2026-12-17 13:30:25.51896 |succeeded|2026-12-17 13:30:31.751482|28          |NULL   |
+|561883e1a75b4ed586cee2735ada42c6|ingest_orders          |dev    |all    |2026-12-17 13:30:10.790481|succeeded|2026-12-17 13:30:25.117081|101727      |NULL   |
+|06103272ee524ffb969412a584c9ff1d|ingest_events          |dev    |all    |2026-12-17 13:28:52.870188|succeeded|2026-12-17 13:30:10.362536|2156831     |NULL   |
+|544aab3a5fd341d8a6f110978c3e7e90|ingest_reference       |dev    |all    |2026-12-17 13:28:46.532562|succeeded|2026-12-17 13:28:52.282003|1274        |NULL   |
+|046cc74753f8439f9a09c3e9dc6bb7b3|evolve_tables          |dev    |all    |2026-12-17 13:28:26.598748|succeeded|2026-12-17 13:28:45.789961|0           |NULL   |
+|75c57a8dc3c5478e9244f56b8c2ab9a3|build_promo_performance|dev    |2026-03|2026-12-17 09:17:48.390311|succeeded|2026-12-17 09:17:59.156005|6           |NULL   |
+|6afba9f6128e4b31be64cf5bb547e5de|apply_corrections      |dev    |2026-03|2026-12-17 09:17:43.102886|succeeded|2026-12-17 09:17:48.092787|28          |NULL   |
+|31edd2f2ce0a4151ad59fc295c098bc0|ingest_orders          |dev    |2026-03|2026-12-17 09:17:34.835108|succeeded|2026-12-17 09:17:42.765101|4520        |NULL   |
+|0526022329d14e2d894caf667c9effe5|ingest_events          |dev    |2026-03|2026-12-17 09:17:19.947811|succeeded|2026-12-17 09:17:34.446248|99302       |NULL   |
+|007e2bca23d148c88353d0d9571c7db7|build_promo_performance|dev    |2026-02|2026-12-17 09:15:47.728676|succeeded|2026-12-17 09:16:00.993729|5           |NULL   |
+|3c2f7e14fb984414b17392a09c4572d2|apply_corrections      |dev    |2026-02|2026-12-17 09:15:44.178531|succeeded|2026-12-17 09:15:47.348268|0           |NULL   |
+|531657b632964796b6de3356fcdedf4f|ingest_orders          |dev    |2026-02|2026-12-17 09:15:35.990937|succeeded|2026-12-17 09:15:43.842862|4287        |NULL   |
+|3db210f7f2f645a49fd3ae920af21e7e|ingest_events          |dev    |2026-02|2026-12-17 09:15:20.529238|succeeded|2026-12-17 09:15:35.467024|88361       |NULL   |
+|5a0843067a754e91aa20ac3f212d9cc4|build_promo_performance|dev    |all    |2026-12-17 09:13:27.749871|succeeded|2026-12-17 09:13:43.235185|74          |NULL   |
+|84591760ccec46e79b999300840beec3|apply_corrections      |dev    |all    |2026-12-17 09:13:22.860669|succeeded|2026-12-17 09:13:27.413371|28          |NULL   |
+|0a28cd2cbcac41cd9f00f9a4dbc69dc5|ingest_orders          |dev    |all    |2026-12-17 09:13:09.534597|succeeded|2026-12-17 09:13:22.471696|101727      |NULL   |
+|b0220bd1e17743d58155b000187424b7|ingest_events          |dev    |all    |2026-12-17 09:12:05.56313 |succeeded|2026-12-17 09:13:09.166018|2156831     |NULL   |
++--------------------------------+-----------------------+-------+-------+--------------------------+---------+--------------------------+------------+-------+
+
+2026-12-17T14:04:29 INFO py4j.clientserver Closing down clientserver connection

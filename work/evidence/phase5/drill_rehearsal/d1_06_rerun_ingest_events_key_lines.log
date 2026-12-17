@@ -1,0 +1,9 @@
+2026-12-17T14:06:06 INFO ingest_events run 339f22e38f9d4ff0ad63157685de5682 started (month: all)
+2026-12-17T14:06:06 INFO ingest_events clickstream_old: schema contract OK for 10 file(s)
+2026-12-17T14:06:08 INFO ingest_events clickstream_new: schema contract OK for 9188 file(s)
+26/12/17 14:07:09 INFO OverwriteByExpressionExec: Start processing data source write support: IcebergBatchWrite(table=lake.kloudkart_dev.events, format=PARQUET). The input RDD has 5 partitions.
+26/12/17 14:07:30 INFO OverwriteByExpressionExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.events, format=PARQUET) is committing.
+26/12/17 14:07:31 INFO HadoopTableOperations: Committed a new metadata file /home/jovyan/lake/warehouse/kloudkart_dev/events/metadata/v22.metadata.json
+26/12/17 14:07:31 INFO OverwriteByExpressionExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.events, format=PARQUET) committed.
+2026-12-17T14:07:39 INFO ingest_events reconciliation totals: {'raw_rows': 2165073, 'rejected_rows': 0, 'duplicate_rows': 8242, 'curated_rows': 2156831}
+2026-12-17T14:07:39 INFO ingest_events run 339f22e38f9d4ff0ad63157685de5682 succeeded in 100 s

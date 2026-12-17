@@ -1,0 +1,16 @@
+26/12/17 14:01:26 INFO AppendDataExec: Start processing data source write support: IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET). The input RDD has 4 partitions.
+26/12/17 14:01:27 INFO DataWritingSparkTask: Writer for partition 2 is committing.
+26/12/17 14:01:27 INFO DataWritingSparkTask: Writer for partition 0 is committing.
+26/12/17 14:01:27 INFO DataWritingSparkTask: Writer for partition 3 is committing.
+26/12/17 14:01:27 INFO DataWritingSparkTask: Writer for partition 1 is committing.
+26/12/17 14:01:27 INFO DataWritingSparkTask: Committed partition 0 (task 0, attempt 0, stage 0.0)
+26/12/17 14:01:27 INFO DataWritingSparkTask: Committed partition 1 (task 1, attempt 0, stage 0.0)
+26/12/17 14:01:27 INFO DataWritingSparkTask: Committed partition 2 (task 2, attempt 0, stage 0.0)
+26/12/17 14:01:27 INFO DataWritingSparkTask: Committed partition 3 (task 3, attempt 0, stage 0.0)
+26/12/17 14:01:28 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET) is committing.
+26/12/17 14:01:28 INFO HadoopTableOperations: Committed a new metadata file /home/jovyan/lake/warehouse/kloudkart_dev/run_log/metadata/v132.metadata.json
+26/12/17 14:01:28 INFO AppendDataExec: Data source write support IcebergBatchWrite(table=lake.kloudkart_dev.run_log, format=PARQUET) committed.
+2026-12-17T14:01:28 INFO ingest_events run 7abc0daaea3949c68ec57078cf9daa1c started (month: all)
+2026-12-17T14:01:28 INFO ingest_events clickstream_old: schema contract OK for 10 file(s)
+2026-12-17T14:01:30 INFO ingest_events clickstream_new: schema contract OK for 9188 file(s)
+26/12/17 14:02:18 INFO OverwriteByExpressionExec: Start processing data source write support: IcebergBatchWrite(table=lake.kloudkart_dev.events, format=PARQUET). The input RDD has 5 partitions.

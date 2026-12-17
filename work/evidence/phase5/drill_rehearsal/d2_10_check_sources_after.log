@@ -1,0 +1,13 @@
+2026-12-17T14:12:34 INFO check_sources clickstream_old: 10 file(s)
+2026-12-17T14:12:34 INFO check_sources clickstream_old: schema contract OK for 10 file(s)
+2026-12-17T14:12:34 INFO check_sources clickstream_new: 9188 file(s)
+2026-12-17T14:12:35 INFO check_sources clickstream_new: schema contract OK for 9188 file(s)
+2026-12-17T14:12:35 INFO check_sources orders_old: 9 file(s)
+2026-12-17T14:12:36 INFO check_sources orders_old: schema contract OK for 9 file(s)
+2026-12-17T14:12:36 INFO check_sources orders_new: 16 file(s)
+2026-12-17T14:12:36 INFO check_sources orders_new: schema contract OK for 16 file(s)
+2026-12-17T14:12:36 INFO check_sources products: schema contract OK for 1 file(s)
+2026-12-17T14:12:36 INFO check_sources promotions: header OK
+2026-12-17T14:12:36 INFO check_sources corrections: header OK
+2026-12-17T14:12:36 INFO check_sources All sources match the contract
+check_sources exit 0

@@ -151,7 +151,8 @@ finished. Before treating it as killed, make sure nothing is still running:
 docker compose exec spark bash -c "ps aux | grep [s]park-submit"
 ```
 
-No output means no job is running, so a `NULL` ending means the run was killed.
+No output means no job is running, so a `NULL` ending means the run was killed. With no output the
+command also exits with code 1 (that is `grep` finding nothing, not an error).
 
 `--check run` shows the latest run log rows plus the latest reconciliation of every source:
 
@@ -186,9 +187,13 @@ commits of every table the job writes (see the table in "Before you start"). `--
 docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/check_tables.py --dataset dev --check history --table events 2>/dev/null"
 ```
 
-How to read the output:
+The table the job list calls `rejected_rows` is `--table rejects` here.
+
+How to read the output (take `started_at` of the killed or failed run from `--check status`):
 - If the newest snapshot's `committed_at` is before the failed run's `started_at`, the run
   committed nothing to this table. Readers still see the previous complete version.
+- `run_log` is the exception: it always has a commit just after `started_at`, the run's own
+  `started` row (one row, `added` 1). That is expected and is not a data write.
 - If there is a snapshot after `started_at`, the run committed this table completely, in one
   step, but did not reach `succeeded`. Its reconciliation may be missing. The re-run in step 3
   replaces it.
@@ -199,7 +204,11 @@ How to read the output:
 Re-run the same job with the same arguments (section "Before you start"). Every write is an
 overwrite of the same data, so re-running is safe and gives the same result. The new run gets
 a new `run_id`, and the old run's rows stay in `run_log` and `reconciliation` as history.
-Check that the new run shows `succeeded` in `--check status`.
+Check that the new run shows `succeeded` in `--check status` (the killed run keeps its `NULL`
+ending for good), then that the reconciliation balances with `--check run` (section 1): the
+latest rows of the job's source carry the new `run_id`, every one is `balanced` = `true`, and the
+log ends with `unbalanced rows in the latest reconciliations: 0`. Run `--check history` on the
+table once more: one new snapshot, with the expected `total_after`.
 
 **⚠ If the job you re-ran is `ingest_orders.py`:** next run `apply_corrections.py`, then
 `build_promo_performance.py`, on the same dataset (see "Required after every ingest_orders run"
@@ -214,19 +223,34 @@ files). They take disk space but readers never see them. Remove them with Iceber
 
 Safety rules:
 - No job may be running (`ps aux | grep [s]park-submit` shows nothing).
-- `--older-than` must be safely in the past: at least 24 hours ago (the script refuses anything
-  newer), and before the start of any run that might still be writing. Files newer than
-  `--older-than` are never touched, so a write in progress cannot lose its files. Orphans from
-  a run killed today are removed by a clean-up run tomorrow or later.
+- `--older-than` (UTC, `YYYY-MM-DD HH:MM:SS`) must be at least 24 hours ago: the script refuses
+  anything newer, and so does Iceberg's procedure itself, even for a dry run. Files newer than
+  `--older-than` are never touched, so a write in progress cannot lose its files.
+- **So orphans from a run killed today cannot be removed today.** A dry run on the same day
+  reports `0 orphan file(s)`: that does not mean there are none. Do the clean-up at least 24 hours
+  after the kill, with `--older-than` after the kill time and at least 24 hours ago. Example: a
+  run killed at 2026-12-17 14:03:53 is cleaned from 2026-12-18 14:05 with
+  `--older-than '2026-12-17 14:05:00'`. If nobody does, `maintain_tables.py` (section 7) removes
+  them once they are 72 hours old.
 - Always run a dry run first (without `--apply`): it lists the files it would delete and
   deletes nothing.
 
+To see today how many files the killed run left (read-only), count the table's data files written
+between the killed run's `started_at` and the re-run's `started_at` (from `--check status`; no
+other job may have written the table in between):
+
+```powershell
+docker compose exec spark bash -c "find /home/jovyan/lake/warehouse/kloudkart_dev/events/data -type f -name '*.parquet' -newermt '<killed started_at>' ! -newermt '<re-run started_at>' | wc -l"
+```
+
+Then, at least 24 hours after the kill (replace `<older-than>` as described above):
+
 ```powershell
 # 1. Dry run: lists orphan files, deletes nothing
-docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/table_admin.py --dataset dev --table events --action remove_orphans --older-than '2026-12-14 00:00:00' 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/table_admin.py --dataset dev --table events --action remove_orphans --older-than '<older-than>' 2>/dev/null"
 
 # 2. Read the list. If every file is under the table's own data folder, delete them:
-docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/table_admin.py --dataset dev --table events --action remove_orphans --older-than '2026-12-14 00:00:00' --apply 2>/dev/null"
+docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/jobs/common.py /home/jovyan/work/jobs/table_admin.py --dataset dev --table events --action remove_orphans --older-than '<older-than>' --apply 2>/dev/null"
 ```
 
 Repeat for each table the killed job writes. An empty list (`orphan_file_location` with no rows
@@ -235,6 +259,12 @@ under it, and `0 orphan file(s)` in the log) means there is nothing to clean.
 Tested on dev: on 2026-12-15 (with the earlier SQL version: `runbook_test_07`, `runbook_test_08`)
 and on 2026-12-16 with `table_admin.py` (`table_admin_orphans_dry_run_dev.log`). Both found no
 orphan files, as expected, because no write had been killed.
+
+Rehearsed on dev on 2026-12-17 (`work/evidence/phase5/drill_rehearsal/`): `ingest_events.py` was
+killed (`pkill -9 -f SparkSubmit`) 14 s into its write to `events`. No snapshot was committed,
+readers kept 2,156,831 rows, the re-run succeeded and balanced, and the kill left 714 data files
+(32.6 MiB with their checksums) that no snapshot refers to. The same-day clean-up found 0, as
+described above; they are due for removal from 2026-12-18.
 
 ## 3. How to re-run one month safely
 
@@ -368,8 +398,18 @@ What each message means:
 - `file(s) in no known export folder`: a file is in a folder whose name matches no known
   export pattern, so the job cannot tell which schema applies.
 
-In every case the job wrote nothing: it logged `failed` in `run_log`, and the tables still show
-the last good run.
+A renamed column shows as two messages: the old name `is missing` and the new name is an
+`unexpected column`.
+
+In every case the job wrote nothing: it logged `failed` in `run_log` (with the messages in
+`message`), and the tables still show the last good run. `check_sources.py` only prints; it writes
+no `run_log` row. While the file is there, every full run and `rebuild.sh` stops at the check;
+a `--month` run stops too if the file's folder is the month's or the next month's (a month run
+checks only those folders).
+
+Rehearsed on dev on 2026-12-17 (`work/evidence/phase5/drill_rehearsal/`): a copy of a new-era file
+with `price_pesewas` renamed to `price_pesewa` in a new folder made `check_sources.py` and
+`ingest_events.py` stop with exactly those two messages and no new `events` snapshot.
 
 What to do:
 1. Do not edit or move the raw file, and do not switch to schema inference or `mergeSchema`.

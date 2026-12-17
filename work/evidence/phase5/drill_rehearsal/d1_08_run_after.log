@@ -1,0 +1,82 @@
+2026-12-17T14:08:17 INFO check_tables check run on dev
+2026-12-17T14:08:18 INFO check_tables latest 10 run log rows
++--------------------------------+-----------------------+-----+---------+--------------------------+------------+-------+
+|run_id                          |job                    |month|status   |logged_at                 |rows_written|message|
++--------------------------------+-----------------------+-----+---------+--------------------------+------------+-------+
+|339f22e38f9d4ff0ad63157685de5682|ingest_events          |NULL |succeeded|2026-12-17 14:07:39.352371|2156831     |NULL   |
+|339f22e38f9d4ff0ad63157685de5682|ingest_events          |NULL |started  |2026-12-17 14:06:02.34575 |NULL        |NULL   |
+|ab97bb98976b4fbc93cdc2da407458b6|ingest_events          |NULL |started  |2026-12-17 14:02:46.094906|NULL        |NULL   |
+|7abc0daaea3949c68ec57078cf9daa1c|ingest_events          |NULL |started  |2026-12-17 14:01:25.555938|NULL        |NULL   |
+|dbf5d4e669854efdb7db213d937f50a6|build_promo_performance|NULL |succeeded|2026-12-17 13:30:48.284743|74          |NULL   |
+|dbf5d4e669854efdb7db213d937f50a6|build_promo_performance|NULL |started  |2026-12-17 13:30:32.110538|NULL        |NULL   |
+|57fc94e563214d3f8ef76908f3582d2d|apply_corrections      |NULL |succeeded|2026-12-17 13:30:31.751482|28          |NULL   |
+|57fc94e563214d3f8ef76908f3582d2d|apply_corrections      |NULL |started  |2026-12-17 13:30:25.51896 |NULL        |NULL   |
+|561883e1a75b4ed586cee2735ada42c6|ingest_orders          |NULL |succeeded|2026-12-17 13:30:25.117081|101727      |NULL   |
+|561883e1a75b4ed586cee2735ada42c6|ingest_orders          |NULL |started  |2026-12-17 13:30:10.790481|NULL        |NULL   |
++--------------------------------+-----------------------+-----+---------+--------------------------+------------+-------+
+
+2026-12-17T14:08:22 INFO check_tables latest reconciliation per source (every row must be balanced)
++-----------+-------+--------+-------------+--------------+------------+--------+--------------------------------+
+|source     |month  |raw_rows|rejected_rows|duplicate_rows|curated_rows|balanced|run_id                          |
++-----------+-------+--------+-------------+--------------+------------+--------+--------------------------------+
+|events     |2024-10|65105   |0            |0             |65105       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2024-11|69379   |0            |0             |69379       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2024-12|99500   |0            |0             |99500       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-01|66927   |0            |0             |66927       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-02|67682   |0            |0             |67682       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-03|75008   |0            |0             |75008       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-04|76400   |0            |0             |76400       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-05|80625   |0            |0             |80625       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-06|78220   |0            |0             |78220       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-07|80018   |0            |0             |80018       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-08|83750   |0            |0             |83750       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-09|83265   |0            |0             |83265       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-10|90342   |0            |0             |90342       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-11|93531   |0            |0             |93531       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2025-12|136291  |0            |0             |136291      |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-01|90302   |0            |0             |90302       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-02|96603   |0            |8242          |88361       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-03|99302   |0            |0             |99302       |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-04|100495  |0            |0             |100495      |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-05|104270  |0            |0             |104270      |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-06|102320  |0            |0             |102320      |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-07|107420  |0            |0             |107420      |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-08|111326  |0            |0             |111326      |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-09|106946  |0            |0             |106946      |true    |339f22e38f9d4ff0ad63157685de5682|
+|events     |2026-10|46      |0            |0             |46          |true    |339f22e38f9d4ff0ad63157685de5682|
+|order_lines|2024-10|2890    |0            |0             |2890        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2024-11|3228    |0            |0             |3228        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2024-12|4717    |0            |0             |4717        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-01|3114    |0            |0             |3114        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-02|3226    |0            |0             |3226        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-03|3534    |0            |0             |3534        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-04|3597    |0            |0             |3597        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-05|3920    |0            |0             |3920        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-06|3735    |0            |0             |3735        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-07|3668    |0            |0             |3668        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-08|3984    |0            |0             |3984        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-09|3937    |0            |0             |3937        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-10|4195    |0            |0             |4195        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-11|8592    |0            |4296          |4296        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2025-12|6523    |0            |0             |6523        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-01|4198    |0            |0             |4198        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-02|4287    |0            |0             |4287        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-03|4520    |0            |0             |4520        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-04|4809    |0            |0             |4809        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-05|4931    |0            |0             |4931        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-06|4829    |0            |0             |4829        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-07|5073    |0            |0             |5073        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-08|5283    |0            |0             |5283        |true    |561883e1a75b4ed586cee2735ada42c6|
+|order_lines|2026-09|5233    |0            |0             |5233        |true    |561883e1a75b4ed586cee2735ada42c6|
+|products   |all    |1200    |0            |0             |1200        |true    |544aab3a5fd341d8a6f110978c3e7e90|
+|promotions |all    |74      |0            |0             |74          |true    |544aab3a5fd341d8a6f110978c3e7e90|
++-----------+-------+--------+-------------+--------------+------------+--------+--------------------------------+
+
+2026-12-17T14:08:27 INFO check_tables unbalanced rows in the latest reconciliations: 0 (should be 0)
+2026-12-17T14:08:27 INFO check_tables rejected rows by source and reason
++------+------+-----+
+|source|reason|count|
++------+------+-----+
++------+------+-----+
+
+2026-12-17T14:08:27 INFO py4j.clientserver Closing down clientserver connection
