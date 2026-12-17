@@ -98,7 +98,9 @@ a loop that waits for a `Committed partition` line after the `events` write star
 | 14:12:32 | Deleted my file and the empty folder I had created (`rmdir`, which only removes an empty folder); dev files back to 9,226; source SHA-256 unchanged | `d2_09_remove_file.log` |
 | 14:12:36 | `check_sources.py`: `All sources match the contract`, exit 0 | `d2_10_check_sources_after.log` |
 
-No generated file was modified or moved.
+The rehearsal needed one added file beside the dev exports, as the real drill will add one; no
+generated file was modified, moved or deleted (checksum confirmed), and the added file and folder
+were removed afterwards.
 
 ### What the table history showed
 
