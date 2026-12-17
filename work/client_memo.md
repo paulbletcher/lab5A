@@ -23,12 +23,12 @@ referred to orders that do not exist.
 
 | What you asked for | Status | Evidence |
 |---|---|---|
-| A clean two-year history, rebuilt from the exports | Done; every record reconciled | `data_findings.md` |
-| Figures per promotion against ordinary days | Done, 74 promotions | `promo_performance` table, ADR-005 |
-| Finance's corrections, with before and after | Done; only the 17 March 2026 fashion flash sale changed: revenue down 307,126 GHS | `evidence/phase3/` |
-| A full rebuild in under 20 minutes | Met: about 18 minutes on every timed run | `runtime_report.md` |
-| One month redone in under 3 minutes | Met on repeat runs (138 s); 192 s on the first run after a restart | `runtime_report.md` |
-| Whether you need a cluster | No | ADR-001 |
+| A clean two-year history, rebuilt from the exports | Done; every record reconciled | Data findings report (data_findings.md) |
+| Figures per promotion against ordinary days | Done, 74 promotions | Promotion results table; Decision note 5 (ADR-005) |
+| Finance's corrections, with before and after | Done; only the 17 March 2026 fashion flash sale changed: revenue down 307,126 GHS | Before and after figures (evidence/phase3/) |
+| A full rebuild in under 20 minutes | Met: about 18 minutes on every timed run | Runtime report (runtime_report.md) |
+| One month redone in under 3 minutes | Met on repeat runs (138 s); 192 s on the first run after a restart | Runtime report (runtime_report.md) |
+| Whether you need a group of computers (a cluster) | No | Decision note 1 (ADR-001) |
 
 ## What I recommend
 
