@@ -1,0 +1,38 @@
+Windows System log, provider Microsoft-Windows-Kernel-Power, events 105/506/507, 2026-12-16 18:00 to 2026-12-17 11:40 (host clock UTC; read with Get-WinEvent).
+2026-12-16 18:38:28 506 entering Modern Standby
+2026-12-16 18:38:28 507 leaving Modern Standby
+2026-12-16 18:38:28 105 power source change AcOnline=true RemainingCapacity=19414 FullChargeCapacity=25319
+2026-12-16 19:16:53 506 entering Modern Standby
+2026-12-16 19:18:02 507 leaving Modern Standby
+2026-12-16 19:53:15 506 entering Modern Standby
+2026-12-16 19:54:35 507 leaving Modern Standby
+2026-12-16 20:12:17 506 entering Modern Standby
+2026-12-16 20:13:19 507 leaving Modern Standby
+2026-12-16 20:35:48 506 entering Modern Standby
+2026-12-16 20:35:52 507 leaving Modern Standby
+2026-12-16 21:10:29 506 entering Modern Standby
+2026-12-16 21:11:35 507 leaving Modern Standby
+2026-12-16 22:02:58 506 entering Modern Standby
+2026-12-16 22:11:09 507 leaving Modern Standby
+2026-12-16 22:38:31 105 power source change AcOnline=false RemainingCapacity=25319 FullChargeCapacity=25319
+2026-12-16 22:38:34 105 power source change AcOnline=true RemainingCapacity=25319 FullChargeCapacity=25319
+2026-12-16 23:14:39 506 entering Modern Standby
+2026-12-16 23:15:23 507 leaving Modern Standby
+2026-12-16 23:55:15 105 power source change AcOnline=false RemainingCapacity=25319 FullChargeCapacity=25319
+2026-12-16 23:56:12 105 power source change AcOnline=true RemainingCapacity=25137 FullChargeCapacity=25319
+2026-12-17 07:40:36 506 entering Modern Standby
+2026-12-17 07:40:36 507 leaving Modern Standby
+2026-12-17 07:40:36 105 power source change AcOnline=false RemainingCapacity=25319 FullChargeCapacity=25319
+2026-12-17 07:42:19 105 power source change AcOnline=true RemainingCapacity=24419 FullChargeCapacity=25319
+2026-12-17 07:43:57 105 power source change AcOnline=false RemainingCapacity=25319 FullChargeCapacity=25319
+2026-12-17 07:45:51 506 entering Modern Standby
+2026-12-17 08:14:44 507 leaving Modern Standby
+2026-12-17 08:15:19 506 entering Modern Standby
+2026-12-17 08:16:43 507 leaving Modern Standby
+2026-12-17 08:18:30 105 power source change AcOnline=true RemainingCapacity=22766 FullChargeCapacity=25319
+2026-12-17 08:18:46 105 power source change AcOnline=false RemainingCapacity=22766 FullChargeCapacity=25319
+2026-12-17 08:19:08 105 power source change AcOnline=true RemainingCapacity=22754 FullChargeCapacity=25319
+2026-12-17 09:23:27 506 entering Modern Standby
+2026-12-17 09:24:33 507 leaving Modern Standby
+2026-12-17 10:24:15 105 power source change AcOnline=false RemainingCapacity=22697 FullChargeCapacity=25319
+2026-12-17 10:59:11 105 power source change AcOnline=true RemainingCapacity=7490 FullChargeCapacity=25319

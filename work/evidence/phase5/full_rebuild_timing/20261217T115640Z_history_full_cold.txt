@@ -1,0 +1,22 @@
+Run 20261217T115640Z  dataset=history  month=all
+Command: bash /home/jovyan/work/scripts/rebuild.sh history
+#    step                       result    seconds  spark_app
+1    check_sources              OK              5  eventlog_v2_local-1797508606110
+2    evolve_tables              OK             10  eventlog_v2_local-1797508606110
+3    ingest_reference           OK              5  eventlog_v2_local-1797508606110
+4    ingest_events              OK            923  eventlog_v2_local-1797508606110
+5    ingest_orders              OK             76  eventlog_v2_local-1797508606110
+6    apply_corrections          OK             18  eventlog_v2_local-1797508606110
+7    build_promo_performance    OK             55  eventlog_v2_local-1797508606110
+8    check_tables               OK              1  eventlog_v2_local-1797508606110
+Outside the steps (Spark start-up and shutdown): 10 s
+Total: 1103 s   Logs: /home/jovyan/work/logs/20261217T115640Z_history
+
+Conditions (timing driver; raw samples and status in work/logs/phase5_full_rebuild_timing/)
+Run window: 2026-12-17 11:56:40 - 2026-12-17 12:15:03 UTC
+Power before: Online (AC), battery 75 %; power after: Online, battery 79 %
+Power plan: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+Sleep: standby-timeout-ac 0 (never; it was 0 before, set again and left at 0). The driver's keep-awake request (SetThreadExecutionState) failed to start (a quoting error in Add-Type), so none was held; the Kernel-Power check below shows no sleep or standby in the window
+Kernel-Power events 105/42/107/506/507 in the window: none
+Container peak memory (docker stats --no-stream, then 2 s pause; actual interval 3.6 s mean, 5 s max): 5.84 GiB of 6GiB (97.28%) at 12:00:58 UTC; 306 samples, 11:56:40-12:15:02; peak CPU 444 % (400 % = 4 CPUs)
+Verdict: valid
