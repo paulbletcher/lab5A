@@ -9,8 +9,14 @@ import sys
 import common
 
 
-def main():
-    args = common.base_parser("Check raw exports against the schema contract").parse_args()
+def parse_args(argv=None):
+    """The job's arguments (argv None: the command line)."""
+    return common.base_parser("Check raw exports against the schema contract").parse_args(argv)
+
+
+def run(spark, args):
+    """Check every source; 0 if all match the contract, 1 otherwise. Spark is not used (the
+    argument keeps the same signature as the other jobs, for run_pipeline.py)."""
     log = common.get_logger("check_sources")
     root = common.DATASETS[args.dataset]
     try:
@@ -31,6 +37,11 @@ def main():
         return 1
     log.info("All sources match the contract")
     return 0
+
+
+def main():
+    """Run the check on its own: no Spark session is started."""
+    return run(None, parse_args())
 
 
 if __name__ == "__main__":

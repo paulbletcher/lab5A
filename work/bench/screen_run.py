@@ -12,8 +12,13 @@ event log, the times of the stages that carry the work of ingest_events:
   write        the stage that writes the data files
 With --summarize it prints the screening table instead (one line per row and job); with
 --reclassify it recomputes the stage columns of every recorded row from its event log.
+--conf KEY=VALUE (repeatable) passes a setting to spark-submit for this run only (for a setting
+get_spark does not set itself); --csv chooses the screening file (default: the Phase 4 file of
+the dataset); --against baseline judges every row against row 0 instead of the row before.
 Usage: python screen_run.py --dataset D --row N --change TEXT --job JOB [--month M] --run R
-       python screen_run.py --dataset D --summarize | --reclassify
+                            [--conf KEY=VALUE ...] [--csv PATH]
+       python screen_run.py --dataset D --summarize [--csv PATH] [--against previous|baseline]
+       python screen_run.py --dataset D --reclassify [--csv PATH]
 """
 
 import argparse
@@ -48,6 +53,11 @@ CLAIMS = {
     "3": "AQE may coalesce cached plans: fewer tiny tasks, faster build_promo_performance",
     "4": "an uncompressed in-memory cache is cheaper to build and read",
 }
+
+
+def csv_path(args):
+    """The screening file: --csv, or the Phase 4 file of the dataset."""
+    return args.csv or WORK / "evidence" / "phase4" / "tuning" / f"screening_{args.dataset}.csv"
 
 
 def current_snapshot(dataset, table):
@@ -87,11 +97,17 @@ def stage_roles(event_log):
 
 def run(args):
     """Run the job once, measure it and append its row."""
+    # Run logs: work/logs/screening/, or with --csv a subfolder named after it (so a new screening
+    # never overwrites the run logs of an earlier one with the same row numbers)
     log_dir = WORK / "logs" / "screening"
+    if args.csv:
+        log_dir = log_dir / args.csv.stem
     log_dir.mkdir(parents=True, exist_ok=True)
     label = f"{args.dataset}_row{args.row}_{args.job}_{args.run}"
-    command = ["spark-submit", "--py-files", str(WORK / "jobs" / "common.py"),
-               str(WORK / "jobs" / f"{args.job}.py"), "--dataset", args.dataset]
+    command = ["spark-submit", "--py-files", str(WORK / "jobs" / "common.py")]
+    for setting in args.conf:
+        command += ["--conf", setting]
+    command += [str(WORK / "jobs" / f"{args.job}.py"), "--dataset", args.dataset]
     if args.month:
         command += ["--month", args.month]
 
@@ -133,7 +149,7 @@ def run(args):
            **{k: totals.get(k, "") for k in ("shuffle_write_mb", "spill_disk_mb", "gc_s")}}
 
     # Append (header if new) and show
-    path = WORK / "evidence" / "phase4" / "tuning" / f"screening_{args.dataset}.csv"
+    path = csv_path(args)
     new_file = not path.exists()
     with open(path, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
@@ -147,7 +163,7 @@ def run(args):
 
 def reclassify(args):
     """Recompute the stage columns of every ingest_events row from its event log."""
-    path = WORK / "evidence" / "phase4" / "tuning" / f"screening_{args.dataset}.csv"
+    path = csv_path(args)
     with open(path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     for r in rows:
@@ -166,7 +182,7 @@ def reclassify(args):
 
 def summarize(args):
     """The screening table: per row and job, timings, memory, stage medians and the verdict."""
-    path = WORK / "evidence" / "phase4" / "tuning" / f"screening_{args.dataset}.csv"
+    path = csv_path(args)
     with open(path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     groups = {}
@@ -190,15 +206,17 @@ def summarize(args):
         walls = [float(r["wall_s"]) for r in ok]
         excl = [float(r["wall_s"]) - float(r["listing_s"] or 0) for r in ok]
         verdict = "baseline" if row_no == "0" else "-"
+        other = "the row before" if args.against == "previous" else "the baseline (row 0)"
         if row_no != "0" and job in previous and excl:
             prev = previous[job]
             if max(excl) < min(prev):
-                verdict = "yes: every run faster than every run of the row before"
+                verdict = f"yes: every run faster than every run of {other}"
             elif min(excl) > max(prev):
-                verdict = "no: every run slower than every run of the row before"
+                verdict = f"no: every run slower than every run of {other}"
             else:
-                verdict = "inconclusive: run ranges overlap the row before"
-        if excl:
+                verdict = f"inconclusive: run ranges overlap {other}"
+        # The reference for the next row: the row before, or only ever row 0
+        if excl and (args.against == "previous" or row_no == "0"):
             previous[job] = excl
         print(f"{job:<24} {row_no:>3} {runs[0]['change'][:44]:<44} {len(runs):>4} "
               f"{fmt(med(walls)):>8} {fmt(max(walls) if walls else None):>7} {fmt(med(excl)):>11} "
@@ -207,8 +225,10 @@ def summarize(args):
               + f" {','.join(sorted({r['exit_code'] for r in runs})):<5} {verdict}")
     print("excl list s = wall seconds minus the listing stage, so row 2 is judged without row 1's change;"
           " verdicts compare these.")
-    for row_no, claim in CLAIMS.items():
-        print(f"claim row {row_no}: {claim}")
+    # The Phase 4 claims belong to the Phase 4 file only
+    if not args.csv:
+        for row_no, claim in CLAIMS.items():
+            print(f"claim row {row_no}: {claim}")
     print("event logs per row and job:")
     for (job, row_no), runs in sorted(groups.items(), key=lambda g: (g[0][0], int(g[0][1]))):
         print(f"  {job} row {row_no}: " + ", ".join(f"run {r['run']} {r['event_log']} ({r['stage_ids']})"
@@ -227,6 +247,10 @@ def main():
     parser.add_argument("--job", choices=["ingest_events", "build_promo_performance"])
     parser.add_argument("--month")
     parser.add_argument("--run")
+    parser.add_argument("--conf", action="append", default=[], help="KEY=VALUE for spark-submit")
+    parser.add_argument("--csv", type=Path, help="screening file (default: the Phase 4 file)")
+    parser.add_argument("--against", choices=["previous", "baseline"], default="previous",
+                        help="judge each row against the row before (default) or row 0")
     args = parser.parse_args()
     if args.summarize:
         return summarize(args)

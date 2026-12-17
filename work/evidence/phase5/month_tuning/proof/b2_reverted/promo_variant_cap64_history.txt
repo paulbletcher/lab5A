@@ -1,0 +1,3 @@
+CAP 64 diff rows 0 0
+CAP 64: 64 ranges covering 487 days for 311 window days
+CAP 64: computed 74 rows in 75 s

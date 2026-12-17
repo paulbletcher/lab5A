@@ -1,0 +1,49 @@
+Phase 5 screening on history, ingest_events --month 2026-02, run 2026-12-17 (UTC times in the CSV),
+each row 3 runs, one after another, nothing else running. Settings passed per run with
+screen_run.py --conf (spark-submit --conf); common.py was not changed.
+Commands (inside the spark container, in /home/jovyan/work/bench):
+  python screen_run.py --dataset history --job ingest_events --month 2026-02 --csv <this folder>/screening_shuffle.csv --row 0 --change 'baseline: current code (Phase 5)' --run 1..3
+  ... --row 1 --change 'spark.sql.shuffle.partitions 200 -> 64' --conf spark.sql.shuffle.partitions=64 --run 1..3
+  ... --row 2 --change 'spark.sql.adaptive.enabled false (never kept)' --conf spark.sql.adaptive.enabled=false --run 1..3
+  python screen_run.py --dataset history --summarize --csv <this folder>/screening_shuffle.csv --against baseline
+
+== Runs
+history_row0_ingest_events_1: exit 0, 64.6 s, peak anon 3650 MB, eventlog_v2_local-1797501030811, read_shuffle 9.4 s, window_cache 23.2 s, write_shuffle 4.8 s, write 8.2 s
+history_row0_ingest_events_2: exit 0, 62.1 s, peak anon 3626 MB, eventlog_v2_local-1797501095868, read_shuffle 9.9 s, window_cache 20.0 s, write_shuffle 4.5 s, write 7.5 s
+history_row0_ingest_events_3: exit 0, 60.3 s, peak anon 3557 MB, eventlog_v2_local-1797501157883, read_shuffle 9.3 s, window_cache 19.6 s, write_shuffle 4.4 s, write 7.4 s
+history_row1_ingest_events_1: exit 0, 58.8 s, peak anon 3530 MB, eventlog_v2_local-1797501218127, read_shuffle 9.0 s, window_cache 19.1 s, write_shuffle 4.0 s, write 7.2 s
+history_row1_ingest_events_2: exit 0, 60.4 s, peak anon 3604 MB, eventlog_v2_local-1797501277181, read_shuffle 9.3 s, window_cache 19.1 s, write_shuffle 4.0 s, write 7.5 s
+history_row1_ingest_events_3: exit 0, 61.5 s, peak anon 3558 MB, eventlog_v2_local-1797501337849, read_shuffle 10.0 s, window_cache 19.6 s, write_shuffle 4.0 s, write 7.6 s
+history_row2_ingest_events_1: exit 0, 70.7 s, peak anon 2924 MB, eventlog_v2_local-1797501399972, read_shuffle 11.2 s, write_shuffle 24.2 s
+history_row2_ingest_events_2: exit 0, 70.6 s, peak anon 3042 MB, eventlog_v2_local-1797501470390, read_shuffle 10.5 s, write_shuffle 24.4 s
+history_row2_ingest_events_3: exit 0, 69.1 s, peak anon 3121 MB, eventlog_v2_local-1797501541267, read_shuffle 11.0 s, write_shuffle 23.0 s
+
+== Summary (verdicts against the baseline, row 0: keep only if every run beats every baseline run)
+tuning screen, dataset history: 9 runs
+job                      row change                                       runs median s worst s excl list s peak MB       listing  read_shuffle  window_cache write_shuffle         write exit  hypothesis held?
+ingest_events              0 baseline: current code (Phase 5)                3     62.1    64.6        62.1    3650             -           9.4          20.0           4.5           7.5 0     baseline
+ingest_events              1 spark.sql.shuffle.partitions 200 -> 64          3     60.4    61.5        60.4    3604             -           9.3          19.1           4.0           7.5 0     inconclusive: run ranges overlap the baseline (row 0)
+ingest_events              2 spark.sql.adaptive.enabled false (never kept    3     70.6    70.7        70.6    3121             -          11.0             -          24.2             - 0     no: every run slower than every run of the baseline (row 0)
+excl list s = wall seconds minus the listing stage, so row 2 is judged without row 1's change; verdicts compare these.
+event logs per row and job:
+  ingest_events row 0: run 1 eventlog_v2_local-1797501030811 (read_shuffle=1 window_cache=3 write_shuffle=5 write=8), run 2 eventlog_v2_local-1797501095868 (read_shuffle=1 window_cache=3 write_shuffle=5 write=8), run 3 eventlog_v2_local-1797501157883 (read_shuffle=1 window_cache=3 write_shuffle=5 write=8)
+  ingest_events row 1: run 1 eventlog_v2_local-1797501218127 (read_shuffle=1 window_cache=3 write_shuffle=5 write=8), run 2 eventlog_v2_local-1797501277181 (read_shuffle=1 window_cache=3 write_shuffle=5 write=8), run 3 eventlog_v2_local-1797501337849 (read_shuffle=1 window_cache=3 write_shuffle=5 write=8)
+  ingest_events row 2: run 1 eventlog_v2_local-1797501399972 (read_shuffle=1 write_shuffle=2), run 2 eventlog_v2_local-1797501470390 (read_shuffle=1 write_shuffle=2), run 3 eventlog_v2_local-1797501541267 (read_shuffle=1 write_shuffle=2)
+
+== Settings recorded at application start (run 1 of each row; screening_shuffle_stages.md)
+| setting | baseline_run1 | partitions64_run1 | aqe_off_run1 |
+| spark.sql.shuffle.partitions | (default) | 64 | (default) |
+| spark.sql.adaptive.enabled | (default) | (default) | false |
+
+== Verdicts
+Row 1 (shuffle partitions 64): inconclusive, NOT kept. Runs 58.8-61.5 s against baseline 60.3-64.6 s;
+  61.5 s is slower than the fastest baseline run. With AQE on, both the baseline and row 1 run the
+  window stage in 6 tasks and the write in 5 (AQE coalesces the 200 or 64 shuffle partitions to the
+  same few), so the setting changes no stage's task count (screening_shuffle_stages.md).
+Row 2 (AQE off): every run slower (69.1-70.7 s), never kept. Without AQE every shuffle stage runs
+  200 tasks; the window stage takes 24.2 s against 19.6-23.2 s. Adaptive execution is worth about
+  8 s on this job. The stage-role columns of row 2 are not comparable: without AQE the plan has no
+  AQEShuffleRead, so screen_run.py files the window stage under write_shuffle.
+Correctness: every run reconciled 4,849,196 raw = 429,495 duplicates + 4,419,701 curated (logs in
+  work/logs/screening/screening_shuffle/history_row{0,1,2}_ingest_events_{1,2,3}.log). common.py is unchanged, so no
+  new compare was needed.

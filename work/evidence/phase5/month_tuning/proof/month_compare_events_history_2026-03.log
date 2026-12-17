@@ -1,0 +1,13 @@
+2026-12-17T09:46:04 INFO check_tables check compare on history
+2026-12-17T09:46:06 INFO check_tables lake.kloudkart.events: snapshot 1610905912142048438 (before) against the current table (after), month 2026-03
++-------+---------+-------------+-------+
+|window |rows     |fingerprint  |version|
++-------+---------+-------------+-------+
+|month  |4951418  |3029668177781|before |
+|month  |4951418  |3029668177781|after  |
+|outside|102542475|8386239931366|before |
+|outside|102542475|8386239931366|after  |
++-------+---------+-------------+-------+
+
+2026-12-17T09:47:10 INFO check_tables before and after are identical in the month and outside it
+2026-12-17T09:47:11 INFO py4j.clientserver Closing down clientserver connection

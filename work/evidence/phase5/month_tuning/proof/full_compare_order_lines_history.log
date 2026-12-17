@@ -1,0 +1,13 @@
+2026-12-17T09:38:23 INFO check_tables check compare on history
+2026-12-17T09:38:26 INFO check_tables lake.kloudkart.order_lines: snapshot 2786633600669543807 (before) against the current table (after), month 2026-02
++-------+-------+-------------+-------+
+|window |rows   |fingerprint  |version|
++-------+-------+-------------+-------+
+|month  |209168 |40945980513  |before |
+|month  |209168 |40945980513  |after  |
+|outside|4880311|1163618447142|before |
+|outside|4880311|1163618447142|after  |
++-------+-------+-------------+-------+
+
+2026-12-17T09:38:39 INFO check_tables before and after are identical in the month and outside it
+2026-12-17T09:38:40 INFO py4j.clientserver Closing down clientserver connection

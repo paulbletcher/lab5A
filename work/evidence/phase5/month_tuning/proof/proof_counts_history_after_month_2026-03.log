@@ -1,0 +1,7 @@
+COUNT events               snapshot 1376228199925883102 rows 107493893
+COUNT order_lines          snapshot 1986278014856820330 rows 5089479; with correction_reason 1884
+COUNT products             snapshot 7604283276117530987 rows 1200
+COUNT promotions           snapshot 1034318355022755912 rows 74
+COUNT promo_performance    snapshot 8107935992956049428 rows 74
+COUNT rejects              snapshot 3488422334570407709 rows 0 by source []
+COUNT correction_outcomes  snapshot 6058938702077034895 rows 26474

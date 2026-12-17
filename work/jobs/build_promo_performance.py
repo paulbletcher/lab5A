@@ -8,13 +8,27 @@ A clean day is inside the data, not a known gap day, and has no promotion.
 Revenue counts delivered and pending lines; cancelled and returned are left out.
 Retail revenue is the same, without bulk reseller lines (quantity 20 or more).
 
+Full build (no --month): every promotion is computed and the table is replaced in one commit.
+
+Month build (--month YYYY-MM, after a month run of the ingest jobs): windows depend only on the
+promotion calendar, so all windows are built as in a full build, and the affected promotions are
+those with any window day (own or baseline) inside the month. Only they are computed, reading
+events and order_lines with one range predicate (from the earliest to the day after the latest
+window day of the affected promotions), and only their rows are replaced, in one commit (a MERGE
+on promo_code: Iceberg cannot overwrite some rows of a data file by a row filter). Replaced rows
+get the current events and order_lines snapshot ids and computed_at; untouched rows keep theirs,
+because a month run changes no event or order line outside the month. The whole table is checked
+after the write. If promo_performance does not exist yet, a month build falls back to the full
+build. A full build remains the authority.
+
 Run inside the spark container:
-    spark-submit --py-files common.py build_promo_performance.py --dataset dev
+    spark-submit --py-files common.py build_promo_performance.py --dataset dev [--month YYYY-MM]
 """
 
 import sys
 import time
 import uuid
+from datetime import date, timedelta
 
 from pyspark.sql import Window
 from pyspark.sql import functions as F
@@ -180,7 +194,7 @@ def combine(promos, windows, event_counts, order_counts):
 
 
 def check(out, windows, n_promos, log):
-    """Stop before writing if any rule is broken."""
+    """Stop before writing if any rule is broken (n_promos: the rows expected in out)."""
     problems = []
     rows = out.count()
     if rows != n_promos:
@@ -201,13 +215,52 @@ def check(out, windows, n_promos, log):
     return not problems
 
 
-def compute_promo_performance(spark, dataset, orders_snapshot=None):
+def check_table(table, n_promos, log):
+    """After a month build's write, the whole table: one row per promotion, every promotion with
+    enough baseline days and with views inside its window."""
+    problems = []
+    rows = table.count()
+    if rows != n_promos:
+        problems.append(f"table has {rows} rows for {n_promos} promotions")
+    few = [r.promo_code for r in table.filter(
+        F.coalesce("baseline_days", F.lit(0)) < MIN_BEFORE_DAYS).collect()]
+    if few:
+        problems.append(f"table: fewer than {MIN_BEFORE_DAYS} baseline days: {few}")
+    no_views = [r.promo_code for r in table.filter(F.col("promo_views") == 0).collect()]
+    if no_views:
+        problems.append(f"table: zero views inside the window: {no_views}")
+    for p in problems:
+        log.error(p)
+    return not problems
+
+
+def affected_promotions(windows, month):
+    """Promotions with any window day (own or baseline) in the month, and the first and last
+    window day of those promotions (None if no promotion is affected)."""
+    start = date.fromisoformat(f"{month}-01")
+    end = (start + timedelta(days=31)).replace(day=1)
+    codes = sorted(r["promo_code"] for r in windows
+                   .filter((F.col("w_day") >= F.lit(start)) & (F.col("w_day") < F.lit(end)))
+                   .select("promo_code").distinct().collect())
+    if not codes:
+        return [], None
+    span = (windows.filter(F.col("promo_code").isin(codes))
+            .agg(F.min("w_day").alias("first"), F.max("w_day").alias("last")).first())
+    return codes, (span["first"], span["last"])
+
+
+def compute_promo_performance(spark, dataset, orders_snapshot=None, promo_codes=None,
+                              day_range=None):
     """Work out one row per promotion from the curated tables of a dataset.
 
     Reads promotions, products, events and order_lines, builds each promotion's
     window and baseline days, counts events and orders into them and combines the
     figures with their lift. order_lines is read as it is now, or, when
     orders_snapshot is given, as it was at that Iceberg snapshot (time travel).
+    With promo_codes, only those promotions are computed (windows are still built
+    from every promotion, so their baseline days are the same as in a full build);
+    day_range (first, last window day of those promotions) then limits the events
+    and order_lines read to [first 00:00, day after last 00:00), one range predicate.
     Returns the figures without checks, snapshot ids or computed_at.
     """
     # Read the curated inputs; order_lines optionally as of an earlier snapshot
@@ -220,20 +273,50 @@ def compute_promo_performance(spark, dataset, orders_snapshot=None):
     else:
         order_lines = spark.read.option("versionAsOf", str(orders_snapshot)).table(orders_table)
 
-    # Build the windows, then count events and orders into them
+    # Build the windows from every promotion
     windows = build_windows(promos).cache()
+
+    # Month build: keep the affected promotions, and read only the days their windows span
+    if promo_codes is not None:
+        promos = promos.filter(F.col("promo_code").isin(promo_codes))
+        windows = windows.filter(F.col("promo_code").isin(promo_codes))
+        start = F.lit(f"{day_range[0].isoformat()} 00:00:00").cast("timestamp")
+        end = F.lit(f"{(day_range[1] + timedelta(days=1)).isoformat()} 00:00:00").cast("timestamp")
+        events = events.filter((F.col("event_ts") >= start) & (F.col("event_ts") < end))
+        order_lines = order_lines.filter((F.col("order_ts") >= start) & (F.col("order_ts") < end))
+
+    # Count events and orders into the windows
     return combine(promos, windows,
                    count_events(events, products, windows),
                    count_orders(order_lines, products, windows))
 
 
-def main():
-    parser = common.base_parser("Build promo_performance from the curated tables")
-    args = parser.parse_args()
-    if args.month:
-        parser.error("promo_performance is always built whole; --month is not supported")
+def parse_args(argv=None):
+    """The job's arguments (argv None: the command line)."""
+    parser = common.base_parser("Build promo_performance from the curated tables (or one month)")
+    return parser.parse_args(argv)
+
+
+def merge_rows(spark, out, table):
+    """Replace the rows of the promotions in out (and add any that are missing), in one commit."""
+    # Freeze the few new rows (one per affected promotion) and make them visible to SQL under a
+    # temporary name; a view over the computing plan itself fails in MERGE planning on Spark 4.1
+    rows = spark.createDataFrame(out.collect(), out.schema)
+    rows.createOrReplaceTempView("promo_rows_to_replace")
+
+    # One MERGE on promo_code: every column of a matched row is replaced; other rows are untouched
+    spark.sql(f"""
+        MERGE INTO {table} t
+        USING promo_rows_to_replace s
+        ON t.promo_code = s.promo_code
+        WHEN MATCHED THEN UPDATE SET *
+        WHEN NOT MATCHED THEN INSERT *
+    """)
+
+
+def run(spark, args):
+    """Build the table on an existing Spark session; 0 on success, exits 1 on a failed check."""
     log = common.get_logger(JOB)
-    spark = common.get_spark(JOB)
     tables = {key: common.table_name(key, args.dataset)
               for key in ["promotions", "events", "order_lines", "promo_performance"]}
     t0 = time.time()
@@ -242,7 +325,13 @@ def main():
     run_id = uuid.uuid4().hex
     common.ensure_shared_tables(spark, args.dataset)
     common.log_run(spark, args.dataset, run_id, JOB, args.month, "started")
-    log.info(f"run {run_id} started")
+    log.info(f"run {run_id} started (month: {args.month or 'all'})")
+
+    def fail(message):
+        """Log the problem, record a failed run, and stop."""
+        log.error(message)
+        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed", message=message)
+        sys.exit(1)
 
     try:
         # Record which snapshots the figures come from
@@ -258,23 +347,54 @@ def main():
         log.info(f"{windows.count()} windows "
                  f"({windows.filter(F.col('kind') == 'baseline').count()} baseline)")
 
+        # A month build needs an existing table to replace rows in; otherwise build it whole
+        month = args.month
+        if month and not spark.catalog.tableExists(tables["promo_performance"]):
+            log.info(f"{tables['promo_performance']} does not exist; falling back to the full build")
+            month = None
+
+        # Month build: only the promotions with a window day in the month
+        codes, day_range = None, None
+        if month:
+            codes, day_range = affected_promotions(windows, month)
+            if not codes:
+                log.info(f"no promotion has a window day in {month}; nothing to replace")
+                common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", 0)
+                log.info(f"run {run_id} succeeded")
+                return 0
+            log.info(f"{len(codes)} promotion(s) with a window day in {month}: {', '.join(codes)}")
+            log.info(f"reading events and order_lines from {day_range[0]} 00:00 "
+                     f"to {day_range[1] + timedelta(days=1)} 00:00")
+
         # Work out the figures, then stamp them with their snapshots and time
-        out = (compute_promo_performance(spark, args.dataset)
+        out = (compute_promo_performance(spark, args.dataset, promo_codes=codes, day_range=day_range)
             .withColumn("events_snapshot_id", F.lit(events_snap))
             .withColumn("orders_snapshot_id", F.lit(orders_snap))
             .withColumn("computed_at", F.current_timestamp())
             .cache())
 
-        # Check, then replace the table in one commit; a failed check is a failed run
-        if not check(out, windows, n_promos, log):
-            log.error("checks failed; promo_performance not written")
-            common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                           message="checks failed; promo_performance not written")
-            sys.exit(1)
-        out.orderBy("starts_at").writeTo(tables["promo_performance"]).using("iceberg").createOrReplace()
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", n_promos)
-        log.info(f"wrote {n_promos} rows to {tables['promo_performance']} in {time.time() - t0:.0f} s")
+        # Check the new rows before writing; a failed check is a failed run
+        expected = len(codes) if month else n_promos
+        if not check(out, windows, expected, log):
+            fail("checks failed; promo_performance not written")
+
+        # Full build: replace the table in one commit
+        if not month:
+            out.orderBy("starts_at").writeTo(tables["promo_performance"]).using("iceberg").createOrReplace()
+            common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", n_promos)
+            log.info(f"wrote {n_promos} rows to {tables['promo_performance']} in {time.time() - t0:.0f} s")
+            log.info(f"run {run_id} succeeded")
+            return 0
+
+        # Month build: replace the affected rows in one commit, then check the whole table
+        merge_rows(spark, out, tables["promo_performance"])
+        log.info(f"replaced {len(codes)} row(s) in {tables['promo_performance']} "
+                 f"in {time.time() - t0:.0f} s")
+        if not check_table(spark.table(tables["promo_performance"]), n_promos, log):
+            fail(f"checks on the whole table failed after replacing {len(codes)} row(s)")
+        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", len(codes))
         log.info(f"run {run_id} succeeded")
+        return 0
     except SystemExit:
         raise
     except Exception as err:
@@ -282,9 +402,17 @@ def main():
         common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
                        message=repr(err)[:1000])
         raise
+
+
+def main():
+    """Run the job on its own: arguments, Spark session, run, stop Spark."""
+    args = parse_args()
+    spark = common.get_spark(JOB)
+    try:
+        return run(spark, args)
     finally:
         spark.stop()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

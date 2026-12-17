@@ -1,0 +1,96 @@
+== eventlog_v2_local-1797464902081: application span 28.2 s
+job    0     7.5 -     9.7     2.2 s  sql 4
+job    1    11.0 -    11.2     0.2 s  sql 5
+job    2    11.9 -    12.1     0.2 s  sql 6
+job    3    12.2 -    12.3     0.1 s  sql 6
+job    4    13.1 -    17.8     4.7 s  sql 7
+job    5    13.1 -    17.7     4.6 s  sql 7
+job    6    18.0 -    21.2     3.2 s  sql 7
+job    7    21.6 -    21.9     0.3 s  sql 8
+job    8    22.0 -    22.0     0.1 s  sql 8
+job    9    22.4 -    26.0     3.6 s  sql 9
+job   10    22.4 -    25.8     3.4 s  sql 9
+job   11    26.0 -    26.0     0.0 s  sql 9
+job   12    26.1 -    27.1     1.0 s  sql 9
+job   13    27.2 -    27.2     0.1 s  sql 9
+job   14    27.4 -    27.7     0.3 s  sql 10
+job   15    27.9 -    28.1     0.1 s  sql 11
+sql    0     5.7 -     6.1     0.4 s  sql at NativeMethodAccessorImpl.java:0
+sql    1     6.3 -     6.5     0.2 s  sql at NativeMethodAccessorImpl.java:0
+sql    2     6.5 -     6.6     0.0 s  sql at NativeMethodAccessorImpl.java:0
+sql    3     6.6 -     6.6     0.0 s  sql at NativeMethodAccessorImpl.java:0
+sql    4     6.9 -    10.1     3.2 s  append at NativeMethodAccessorImpl.java:0
+sql    5    10.8 -    11.2     0.4 s  first at /home/jovyan/work/jobs/common.py:291
+sql    6    11.6 -    12.3     0.7 s  count at NativeMethodAccessorImpl.java:0
+sql    7    12.6 -    21.2     8.6 s  collect at /home/jovyan/work/jobs/apply_corrections.py:138
+sql    8    21.4 -    22.1     0.6 s  collect at /home/jovyan/work/jobs/apply_corrections.py:139
+sql    9    22.2 -    27.2     5.0 s  count at NativeMethodAccessorImpl.java:0
+sql   10    27.3 -    27.8     0.5 s  append at NativeMethodAccessorImpl.java:0
+sql   11    27.9 -    28.2     0.3 s  append at NativeMethodAccessorImpl.java:0
+== eventlog_v2_local-1797464935804: application span 73.0 s
+job    0     8.2 -    10.6     2.5 s  sql 4
+job    1    11.6 -    11.7     0.1 s  sql 5
+job    2    11.9 -    11.9     0.0 s  sql 6
+job    3    12.3 -    12.4     0.2 s  sql 7
+job    4    12.5 -    12.6     0.1 s  sql 7
+job    5    14.8 -    15.5     0.7 s  sql 8
+job    6    15.9 -    16.1     0.2 s  sql 8
+job    7    16.4 -    16.9     0.5 s  sql 8
+job    8    16.4 -    16.8     0.4 s  sql 8
+job    9    17.0 -    17.2     0.2 s  sql 8
+job   10    17.4 -    17.5     0.1 s  sql 8
+job   11    17.6 -    17.8     0.2 s  sql 8
+job   12    17.9 -    18.0     0.1 s  sql 8
+job   13    18.1 -    18.2     0.1 s  sql 8
+job   14    18.3 -    18.4     0.1 s  sql 9
+job   15    18.5 -    18.5     0.0 s  sql 9
+job   16    22.0 -    22.1     0.2 s  sql 10
+job   17    22.0 -    22.1     0.1 s  sql 10
+job   18    22.3 -    22.6     0.3 s  sql 10
+job   19    22.3 -    22.6     0.3 s  sql 10
+job   20    22.4 -    22.7     0.3 s  sql 10
+job   21    22.4 -    22.7     0.3 s  sql 10
+job   22    22.7 -    22.8     0.1 s  sql 10
+job   23    22.8 -    22.9     0.1 s  sql 10
+job   24    23.4 -    44.6    21.2 s  sql 10
+job   25    23.5 -    62.1    38.7 s  sql 10
+job   26    23.5 -    65.1    41.6 s  sql 10
+job   27    23.5 -    68.6    45.1 s  sql 10
+job   28    44.8 -    68.2    23.4 s  sql 10
+job   29    62.3 -    68.3     6.0 s  sql 10
+job   30    65.2 -    69.3     4.1 s  sql 10
+job   31    68.9 -    69.8     0.9 s  sql 10
+job   32    69.5 -    69.6     0.1 s  sql 10
+job   33    69.7 -    69.8     0.1 s  sql 10
+job   34    69.8 -    69.9     0.1 s  sql 10
+job   35    69.9 -    70.0     0.1 s  sql 10
+job   36    70.1 -    70.3     0.2 s  sql 10
+job   37    70.4 -    70.5     0.1 s  sql 10
+job   38    70.6 -    70.7     0.2 s  sql 10
+job   39    70.8 -    70.8     0.0 s  sql 10
+job   40    70.9 -    70.9     0.0 s  sql 10
+job   41    71.3 -    71.3     0.1 s  sql 11
+job   42    71.6 -    71.7     0.1 s  sql 12
+job   43    71.8 -    71.8     0.1 s  sql 13
+job   44    71.9 -    71.9     0.0 s  sql 13
+job   45    72.2 -    72.3     0.0 s  sql 15
+job   46    72.3 -    72.4     0.1 s  sql 15
+job   47    72.5 -    72.6     0.2 s  sql 15
+job   48    72.8 -    72.9     0.1 s  sql 16
+sql    0     6.1 -     6.3     0.3 s  sql at NativeMethodAccessorImpl.java:0
+sql    1     6.6 -     6.9     0.3 s  sql at NativeMethodAccessorImpl.java:0
+sql    2     7.0 -     7.0     0.0 s  sql at NativeMethodAccessorImpl.java:0
+sql    3     7.0 -     7.1     0.0 s  sql at NativeMethodAccessorImpl.java:0
+sql    4     7.5 -    10.9     3.4 s  append at NativeMethodAccessorImpl.java:0
+sql    5    11.4 -    11.7     0.3 s  first at /home/jovyan/work/jobs/common.py:291
+sql    6    11.8 -    11.9     0.1 s  first at /home/jovyan/work/jobs/common.py:291
+sql    7    12.0 -    12.6     0.6 s  count at NativeMethodAccessorImpl.java:0
+sql    8    14.1 -    18.2     4.1 s  count at NativeMethodAccessorImpl.java:0
+sql    9    18.2 -    18.5     0.3 s  count at NativeMethodAccessorImpl.java:0
+sql   10    21.7 -    71.0    49.3 s  count at NativeMethodAccessorImpl.java:0
+sql   11    71.0 -    71.4     0.4 s  collect at /home/jovyan/work/jobs/build_promo_performance.py:189
+sql   12    71.4 -    71.7     0.3 s  collect at /home/jovyan/work/jobs/build_promo_performance.py:192
+sql   13    71.7 -    71.9     0.2 s  count at NativeMethodAccessorImpl.java:0
+sql   14    71.9 -    72.7     0.8 s  createOrReplace at NativeMethodAccessorImpl.java:0
+sql   15    72.0 -    72.7     0.7 s  createOrReplace at NativeMethodAccessorImpl.java:0
+sql   16    72.8 -    73.0     0.2 s  append at NativeMethodAccessorImpl.java:0

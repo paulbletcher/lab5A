@@ -13,6 +13,9 @@ Checks:
   history    a table's snapshots and history, and its row count now (needs --table)
   compare    a month re-run against an earlier snapshot, by time travel
              (needs --table events|order_lines, --before and --month); exits 1 if they differ
+  promo_compare  promo_performance now against an earlier snapshot of it, by time travel: every
+             column except computed_at and the two snapshot-id columns (needs --before);
+             exits 1 if any row differs
   files      data files per partition spec id, the month's files per spec id and partition,
              and rows in the month and the months either side (needs --table and --month)
 """
@@ -331,6 +334,36 @@ def check_compare(spark, args, log):
     return 0
 
 
+def check_promo_compare(spark, args, log):
+    """promo_performance now equals an earlier snapshot of it in every figure column."""
+    table = common.table_name("promo_performance", args.dataset)
+    after = spark.table(table)
+    before = spark.read.option("versionAsOf", str(args.before)).table(table)
+    ignored = ["computed_at", "events_snapshot_id", "orders_snapshot_id"]
+    columns = [c for c in after.columns if c not in ignored]
+
+    # The inputs each version was built from (must be the same for a like-for-like comparison)
+    for version, df in (("before", before), ("after", after)):
+        inputs = df.select("events_snapshot_id", "orders_snapshot_id").distinct().collect()
+        log.info("%s: %d rows, built from events/order_lines snapshots %s", version, df.count(),
+                 [(r["events_snapshot_id"], r["orders_snapshot_id"]) for r in inputs])
+
+    # Rows in one version and not the other (duplicates counted), on every compared column
+    only_before = before.select(*columns).exceptAll(after.select(*columns))
+    only_after = after.select(*columns).exceptAll(before.select(*columns))
+    n_before, n_after = only_before.count(), only_after.count()
+    log.info("%s: snapshot %d (before) against the current table (after); %d columns compared, "
+             "ignoring %s", table, args.before, len(columns), ", ".join(ignored))
+    log.info("rows only before: %d; rows only after: %d", n_before, n_after)
+    if n_before or n_after:
+        show(only_before.withColumn("version", F.lit("before"))
+             .unionByName(only_after.withColumn("version", F.lit("after"))).orderBy("promo_code"))
+        log.error("before and after differ")
+        return 1
+    log.info("before and after are identical in every compared column")
+    return 0
+
+
 def check_files(spark, args, log):
     """Data file layout around a month: files per spec id and partition, and rows per month."""
     table = common.table_name(args.table, args.dataset)
@@ -376,29 +409,45 @@ CHECKS = {
     "history": check_history,
     "compare": check_compare,
     "files": check_files,
+    "promo_compare": check_promo_compare,
 }
 
 
-def main():
+def parse_args(argv=None):
+    """The job's arguments (argv None: the command line)."""
     parser = common.base_parser("Checks on the curated tables")
     parser.add_argument("--check", choices=sorted(CHECKS), required=True)
     parser.add_argument("--table", choices=sorted(common.TABLES),
                         help="table key for history, compare and files")
-    parser.add_argument("--before", type=int, help="snapshot id to compare against (compare)")
-    args = parser.parse_args()
+    parser.add_argument("--before", type=int,
+                        help="snapshot id to compare against (compare, promo_compare)")
+    args = parser.parse_args(argv)
     if args.check == "history" and not args.table:
         parser.error("--check history needs --table")
     if args.check == "compare" and (args.table not in TIME_COLUMNS or not args.before or not args.month):
         parser.error("--check compare needs --table events|order_lines, --before and --month")
+    if args.check == "promo_compare" and not args.before:
+        parser.error("--check promo_compare needs --before")
     if args.check == "files" and (args.table not in TIME_COLUMNS or not args.month):
         parser.error("--check files needs --table events|order_lines and --month")
+    return args
+
+
+def run(spark, args):
+    """Run the one check asked for on an existing Spark session; its exit code."""
     log = common.get_logger(JOB)
 
-    # Run the one check asked for; Spark is always stopped, even after an error.
+    # Run the one check asked for
+    log.info("check %s on %s", args.check, args.dataset)
+    return CHECKS[args.check](spark, args, log) or 0
+
+
+def main():
+    """Run the job on its own: arguments, Spark session, run, stop Spark."""
+    args = parse_args()
     spark = common.get_spark(f"{JOB}_{args.check}")
     try:
-        log.info("check %s on %s", args.check, args.dataset)
-        return CHECKS[args.check](spark, args, log) or 0
+        return run(spark, args)
     finally:
         spark.stop()
 

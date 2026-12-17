@@ -140,13 +140,18 @@ def hash_distribute_events(spark, dataset, log):
         log=log)
 
 
-def main():
+def parse_args(argv=None):
+    """The job's arguments (argv None: the command line)."""
     parser = common.base_parser("Evolve the curated tables for the mid-lab change requests")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.month:
         parser.error("table changes apply to the whole table; --month is not supported")
+    return args
+
+
+def run(spark, args):
+    """Make the table changes on an existing Spark session; 0 if it succeeded."""
     log = common.get_logger(JOB)
-    spark = common.get_spark(JOB)
     run_id = uuid.uuid4().hex
     t0 = time.time()
 
@@ -168,9 +173,17 @@ def main():
         common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
                        message=repr(err)[:1000])
         return 1
+    return 0
+
+
+def main():
+    """Run the job on its own: arguments, Spark session, run, stop Spark."""
+    args = parse_args()
+    spark = common.get_spark(JOB)
+    try:
+        return run(spark, args)
     finally:
         spark.stop()
-    return 0
 
 
 if __name__ == "__main__":

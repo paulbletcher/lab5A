@@ -163,15 +163,20 @@ def reconcile(spark, flagged, events_table, dataset, run_id, month=None):
     return rows
 
 
-def main():
+def parse_args(argv=None):
+    """The job's arguments (argv None: the command line)."""
     parser = common.base_parser("Rebuild the curated events table, or one month of it")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    return args
+
+
+def run(spark, args):
+    """Rebuild events (or one month) on an existing Spark session; 0 if it succeeded."""
     log = common.get_logger(JOB)
     run_id = uuid.uuid4().hex
     started = time.time()
 
-    # 1. Start Spark, create the tables if missing and record the start of the run.
-    spark = common.get_spark(JOB)
+    # 1. Create the tables if missing and record the start of the run.
     common.ensure_shared_tables(spark, args.dataset)
     events_table = common.table_name("events", args.dataset)
     spark.sql(EVENTS_DDL.format(table=events_table))
@@ -242,6 +247,14 @@ def main():
         common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
                        message=repr(err)[:1000])
         raise
+
+
+def main():
+    """Run the job on its own: arguments, Spark session, run, stop Spark."""
+    args = parse_args()
+    spark = common.get_spark(JOB)
+    try:
+        return run(spark, args)
     finally:
         spark.stop()
 

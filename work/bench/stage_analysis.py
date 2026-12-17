@@ -6,6 +6,7 @@ skew (median, p95 and max task duration, max/median) plus record skew (max/media
 read per task). Also the effective SQL settings recorded at application start.
 Writes a Markdown table and a CSV.
 Usage: python stage_analysis.py --out NAME --app LABEL=EVENTLOG [--app LABEL=EVENTLOG ...]
+       [--out-dir FOLDER]   (default: work/evidence/phase4/tuning)
 """
 
 import argparse
@@ -112,7 +113,9 @@ def main():
     parser = argparse.ArgumentParser(description="Per-stage analysis from Spark event logs")
     parser.add_argument("--out", required=True, help="file name without extension")
     parser.add_argument("--app", action="append", required=True, help="LABEL=EVENTLOG")
+    parser.add_argument("--out-dir", type=Path, default=OUT_DIR, help="folder for the .md and .csv")
     args = parser.parse_args()
+    out_dir = args.out_dir
 
     # Analyse every application
     rows, settings = [], {}
@@ -122,8 +125,8 @@ def main():
         rows += app_rows
 
     # CSV with every column, Markdown with the readable ones
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    with open(OUT_DIR / f"{args.out}.csv", "w", newline="", encoding="utf-8") as f:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / f"{args.out}.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
@@ -141,7 +144,7 @@ def main():
               "| setting | " + " | ".join(settings) + " |", "|---|" + "---|" * len(settings)]
     lines += [f"| {k} | " + " | ".join(settings[a][k] for a in settings) + " |" for k in SETTINGS]
     lines += ["", "(default) = not set anywhere, so Spark's built-in default applies."]
-    (OUT_DIR / f"{args.out}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out_dir / f"{args.out}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return 0
 

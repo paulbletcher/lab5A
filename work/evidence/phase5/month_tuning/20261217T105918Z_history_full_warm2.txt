@@ -1,0 +1,13 @@
+Run 20261217T105918Z  dataset=history  month=all
+Command: bash /home/jovyan/work/scripts/rebuild.sh history
+#    step                       result    seconds  spark_app
+1    check_sources              OK              5  eventlog_v2_local-1797505164429
+2    evolve_tables              OK             12  eventlog_v2_local-1797505164429
+3    ingest_reference           OK              5  eventlog_v2_local-1797505164429
+4    ingest_events              OK            969  eventlog_v2_local-1797505164429
+5    ingest_orders              OK             83  eventlog_v2_local-1797505164429
+6    apply_corrections          OK             18  eventlog_v2_local-1797505164429
+7    build_promo_performance    OK             58  eventlog_v2_local-1797505164429
+8    check_tables               OK              1  eventlog_v2_local-1797505164429
+Outside the steps (Spark start-up and shutdown): 12 s
+Total: 1163 s   Logs: /home/jovyan/work/logs/20261217T105918Z_history

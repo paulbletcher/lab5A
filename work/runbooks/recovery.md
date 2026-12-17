@@ -33,13 +33,36 @@ a table back, and what to do when a source file changes shape.
 | `ingest_events.py` | `events`, `rejected_rows` (source `events`), `reconciliation`, `run_log` | yes |
 | `ingest_orders.py` | `order_lines`, `rejected_rows` (source `order_lines`), `reconciliation`, `run_log` | yes |
 | `ingest_reference.py` | `products`, `promotions`, `rejected_rows` (sources `products`, `promotions`), `reconciliation`, `run_log` | no (always the whole file) |
-| `apply_corrections.py` | `order_lines` (Finance's discounts and `correction_reason`, one MERGE), `correction_outcomes`, `run_log` | no (always the whole list) |
-| `build_promo_performance.py` | `promo_performance`, `run_log` | no (always all promotions) |
+| `apply_corrections.py` | `order_lines` (Finance's discounts and `correction_reason`, one MERGE), `correction_outcomes`, `run_log` | yes: only the month's order lines are read, merged and checked; every row of the list still gets one outcome (`outside_month` for a line in another month) |
+| `build_promo_performance.py` | `promo_performance`, `run_log` | yes: only the promotions with a window day (own or baseline) in the month are recomputed and their rows replaced (one MERGE); falls back to the full build if the table does not exist |
 | `evolve_tables.py` | Table definitions only, no data: `order_lines` gets `correction_reason`; `events` is partitioned by day and hash-distributed; `run_log` | no (whole tables; a second run makes 0 changes) |
 | `maintain_tables.py` | Tags, compaction, snapshot expiry, orphan clean-up on every table; `run_log` (section 7) | no (whole tables) |
 
 Existing namespaces need `evolve_tables.py` once before `apply_corrections.py` (it stops with
 `run evolve_tables.py first` otherwise). New namespaces are created with these changes already.
+A month run skips evolve_tables; on a new or rebuilt namespace, run a full rebuild first.
+(Month run: `scripts/rebuild.sh <dataset> YYYY-MM`; its summary lists `evolve_tables` and
+`ingest_reference` as `SKIPPED`. Full rebuild: `scripts/rebuild.sh <dataset>`.)
+
+### rebuild.sh: every step in one Spark session
+
+`rebuild.sh` runs the steps in the one correct order in a single `spark-submit` of
+`jobs/run_pipeline.py` (one Spark session; the cache is cleared between steps). It stops at the
+first failing step and exits with code 1. Each job still runs alone with `spark-submit` exactly as
+in the commands below. Run it from the repository root:
+
+```powershell
+docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh dev            # full rebuild
+docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh dev 2026-02    # one month
+```
+
+It writes `work/logs/<UTC time>_<dataset>[_<month>]/`: `pipeline.log` (all output, Spark's
+included), `NN_<step>.log` (each step's own log lines), `steps.tsv` and `summary.txt` (one row
+per step with its result and seconds, the time outside the steps and the total). A month run
+passes `--month` to `ingest_events`, `ingest_orders`, `apply_corrections` and
+`build_promo_performance`, so it already re-applies the month's corrections and rebuilds the
+affected promotions (next section). A full rebuild remains the authority: run one after any
+doubt about a month run, or after the promotions or the correction list change.
 
 `ingest_orders.py` reads the curated `events` table to correct app order times, so run
 `ingest_events.py` before it. The full order is `ingest_reference`, `ingest_events`,
@@ -59,13 +82,20 @@ docker compose exec spark bash -c 'mkdir -p /home/jovyan/work/logs; set -o pipef
 
 Both must end with `succeeded`. To check the corrections are in place, run `apply_corrections.py`
 once more: on history it must report `already_applied` 1,884 and `nothing to change; no merge,
-no new snapshot` (on dev: `already_applied` 28).
+no new snapshot` (on dev: `already_applied` 28). After a month run of `ingest_orders.py`, both
+jobs may instead be given the same `--month` (as `rebuild.sh <dataset> YYYY-MM` does): with
+`--month 2026-03`, the month of every corrected line, the result is the same as above; with any
+other month it reports `outside_month` for the 1,886 rows whose line is in March 2026 (on dev:
+30) and changes nothing.
 
 Outcomes `apply_corrections.py` reports: `applied` (discount and reason set), `reason_added`
 (the discount was already right, only Finance's reason was set; expected once, on the first run
 after `evolve_tables.py`: 1,884 on history, 28 on dev), `already_applied`, `duplicate`,
 `rejected_unknown`, `rejected_conflict` (the same line with different discounts, or the same
-discount with different reasons), `rejected_too_large`, `rejected_unreadable`.
+discount with different reasons), `rejected_too_large`, `rejected_unreadable`, and in a month
+run only `outside_month` (the line exists, but in another month: that run neither applies nor
+rejects it; a full run decides). A month run still reports `rejected_unknown` for a line that is
+in no month at all (it looks the list's keys up in the whole table).
 
 Run a job like this (example: events on dev). The output is also saved to a new log file in
 `work/logs/`, named `<job>_<dataset>_<timestamp>.log`, so a run never overwrites an earlier log
@@ -95,6 +125,7 @@ docker compose exec spark bash -c "spark-submit --py-files /home/jovyan/work/job
 | `edge` | Events outside October 2024 to September 2026 and the sessions they belong to. |
 | `history --table <table>` | A table's snapshots, which were current, and its row count now. |
 | `compare --table events\|order_lines --before <snapshot id> --month YYYY-MM` | A month re-run against an earlier snapshot (section 3). |
+| `promo_compare --before <snapshot id>` | `promo_performance` now against an earlier snapshot of it, by time travel: every column except `computed_at` and the two snapshot-id columns; exit code 1 if any row differs. |
 | `files --table events\|order_lines --month YYYY-MM` | Data files per partition spec id, the month's files per spec id and partition, rows in the month and the months either side. |
 
 ## 1. How to tell whether a run finished
@@ -383,8 +414,9 @@ changes the rows readers see.
   or month run), about the last 2 rebuilds for `order_lines` (`ingest_orders` and the
   `apply_corrections` MERGE each commit). Older snapshots cannot be rolled back to or read by
   time travel after the run, so take any rollback decision before maintenance.
-  `promo_performance` keeps only its current snapshot (each build replaces the table, so older
-  versions are not its ancestors): fix it by rebuilding, not by rolling back.
+  `promo_performance` keeps only its current snapshot and the month builds since the last full
+  build (a full build replaces the table, so older versions are not its ancestors; a month build's
+  MERGE is an ordinary commit): fix it by rebuilding, not by rolling back.
 - **Tags never expire.** `order_lines` keeps `phase3_before` and `phase3_after`, `events` keeps
   `phase4_before_dayspec`, with their data files, until someone drops the tag. Read a tag with
   `spark.read.option("tag", "phase3_before").table(...)`. The job stops before expiring anything

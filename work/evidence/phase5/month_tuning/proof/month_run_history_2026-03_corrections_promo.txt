@@ -1,0 +1,14 @@
+2026-12-17T09:44:59 INFO apply_corrections run 0859602ef7314a2a946a7a6fcadea612 started (month: 2026-03)
+2026-12-17T09:44:59 INFO apply_corrections corrections: header OK
+2026-12-17T09:44:59 INFO apply_corrections month run: order lines with order_ts in [2026-03-01 00:00:00, 2026-04-01 00:00:00)
+2026-12-17T09:45:03 INFO apply_corrections 1891 correction rows; order_lines snapshot before 6828575467303256325; outcomes {'applied': 1884, 'duplicate': 2, 'rejected_unknown': 5}
+2026-12-17T09:45:03 INFO apply_corrections applying 1884 corrections (1884 had a zero discount before); adding the reason to 0 lines already corrected
+2026-12-17T09:45:09 INFO apply_corrections order_lines snapshot after 1986278014856820330; done in 10 s
+2026-12-17T09:45:09 INFO apply_corrections run 0859602ef7314a2a946a7a6fcadea612 succeeded
+2026-12-17T09:45:09 INFO build_promo_performance run 0990b044345b47cfb6cceaf0ee897907 started (month: 2026-03)
+2026-12-17T09:45:10 INFO build_promo_performance 74 promotions; events snapshot 1376228199925883102; order_lines snapshot 1986278014856820330
+2026-12-17T09:45:12 INFO build_promo_performance 367 windows (293 baseline)
+2026-12-17T09:45:12 INFO build_promo_performance 6 promotion(s) with a window day in 2026-03: FS2603A, FS2603B, FS2603C, FS2604A, FS2604B, FS2604C
+2026-12-17T09:45:12 INFO build_promo_performance reading events and order_lines from 2026-02-17 00:00 to 2026-04-12 00:00
+2026-12-17T09:45:27 INFO build_promo_performance replaced 6 row(s) in lake.kloudkart.promo_performance in 18 s
+2026-12-17T09:45:27 INFO build_promo_performance run 0990b044345b47cfb6cceaf0ee897907 succeeded

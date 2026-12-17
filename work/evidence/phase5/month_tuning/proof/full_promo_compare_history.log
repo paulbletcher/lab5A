@@ -1,0 +1,7 @@
+2026-12-17T09:38:46 INFO check_tables check promo_compare on history
+2026-12-17T09:38:52 INFO check_tables before: 74 rows, built from events/order_lines snapshots [(956352815384176190, 2786633600669543807)]
+2026-12-17T09:38:52 INFO check_tables after: 74 rows, built from events/order_lines snapshots [(1610905912142048438, 7295850343463462847)]
+2026-12-17T09:38:54 INFO check_tables lake.kloudkart.promo_performance: snapshot 2535023207920206781 (before) against the current table (after); 35 columns compared, ignoring computed_at, events_snapshot_id, orders_snapshot_id
+2026-12-17T09:38:54 INFO check_tables rows only before: 0; rows only after: 0
+2026-12-17T09:38:54 INFO check_tables before and after are identical in every compared column
+2026-12-17T09:38:54 INFO py4j.clientserver Closing down clientserver connection
