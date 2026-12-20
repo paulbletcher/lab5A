@@ -15,8 +15,16 @@ import pyarrow.parquet as pq
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import (
-    DateType, DecimalType, DoubleType, IntegerType, LongType, StringType,
-    StructField, StructType, TimestampNTZType, TimestampType,
+    DateType,
+    DecimalType,
+    DoubleType,
+    IntegerType,
+    LongType,
+    StringType,
+    StructField,
+    StructType,
+    TimestampNTZType,
+    TimestampType,
 )
 
 # Raw exports (read-only evidence) and curated table names.

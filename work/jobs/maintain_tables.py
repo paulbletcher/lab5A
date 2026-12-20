@@ -28,7 +28,7 @@ import subprocess
 import sys
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from pyspark.sql import functions as F
 
@@ -122,7 +122,7 @@ def compact(spark, key, table, ident, log):
 def expire(spark, table, ident, retain_last, log):
     """Expire snapshots, keeping the newest retain_last and every tagged one."""
     # older_than = now, so retain_last alone decides (the procedure's default would keep 5 days)
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
     r = spark.sql(f"CALL lake.system.expire_snapshots(table => '{ident}', "
                   f"older_than => TIMESTAMP '{now}', retain_last => {retain_last})").first().asDict()
     log.info("%s: expiry (retain_last %d) %s", table, retain_last, r)
@@ -130,7 +130,7 @@ def expire(spark, table, ident, retain_last, log):
 
 def clean_orphans(spark, table, ident, log):
     """Dry run, log the list, then delete orphan files older than the safety margin."""
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=ORPHAN_MARGIN_HOURS)).strftime("%Y-%m-%d %H:%M:%S")
+    cutoff = (datetime.now(UTC) - timedelta(hours=ORPHAN_MARGIN_HOURS)).strftime("%Y-%m-%d %H:%M:%S")
     cutoff = table_admin.older_than(cutoff)   # the same at-least-24-hours rule as table_admin
     found = table_admin.orphan_files(spark, ident, cutoff, apply=False)
     for path in found:

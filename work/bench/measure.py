@@ -100,7 +100,7 @@ def main():
     label = f"{args.dataset}_{args.setting}_x{args.copies}_{args.run}"
 
     # Start the command and sample memory every 0.2 s until it exits
-    started_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    started_utc = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     peak = {"rss": 0, "anon": 0}
     t0 = time.perf_counter()
     with open(err_dir / f"{label}.err", "w", encoding="utf-8") as err:

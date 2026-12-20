@@ -13,7 +13,7 @@ remove_orphans is a dry run (lists files, deletes nothing) unless --apply is giv
 import argparse
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from pyspark.sql import functions as F
 
@@ -26,7 +26,7 @@ def older_than(value):
     """A 'YYYY-MM-DD HH:MM:SS' time at least 24 hours in the past (container clock, UTC)."""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", value):
         raise argparse.ArgumentTypeError(f"--older-than must be 'YYYY-MM-DD HH:MM:SS', got {value!r}")
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
     if datetime.strptime(value, "%Y-%m-%d %H:%M:%S") > now - timedelta(hours=24):
         raise argparse.ArgumentTypeError("--older-than must be at least 24 hours in the past")
     return value

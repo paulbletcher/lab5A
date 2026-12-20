@@ -12,7 +12,7 @@ Usage: spark-submit --py-files common.py ingest_orders.py --dataset dev|history 
 import sys
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from pyspark.sql import Window
 from pyspark.sql import functions as F
@@ -26,8 +26,8 @@ CHANNELS = ["web", "app", "whatsapp"]
 
 # H2 window by purchase time: app orders were recorded one hour late from 2025-03-01 to the end
 # of April 2026 (Phase 1, work/evidence/phase1/history/h2_window.csv).
-H2_FROM = datetime(2025, 3, 1, tzinfo=timezone.utc)
-H2_TO = datetime(2026, 5, 1, tzinfo=timezone.utc)
+H2_FROM = datetime(2025, 3, 1, tzinfo=UTC)
+H2_TO = datetime(2026, 5, 1, tzinfo=UTC)
 
 RAW_COLUMNS = ["order_id", "line_no", "customer_id", "product_id", "quantity", "unit_price_ghs",
                "discount_ghs", "promo_code", "order_ts_original", "channel", "city", "status",
@@ -68,7 +68,7 @@ PARTITIONED BY (months(order_ts))
 
 def month_bounds(month):
     """First instant of the month and of the next month, in UTC."""
-    start = datetime.strptime(month, "%Y-%m").replace(tzinfo=timezone.utc)
+    start = datetime.strptime(month, "%Y-%m").replace(tzinfo=UTC)
     end = (start + timedelta(days=32)).replace(day=1)
     return start, end
 

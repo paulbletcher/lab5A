@@ -1,0 +1,4 @@
+# work/evidence holds scripts exactly as they ran; ruff leaves them unchanged.
+extend-exclude = ["work/evidence"]
+# Local modules (common, measure, stage_analysis) sort as first-party imports.
+src = ["work/jobs", "work/bench"]

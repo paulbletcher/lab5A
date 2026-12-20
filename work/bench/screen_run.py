@@ -36,8 +36,8 @@ from pathlib import Path
 import psutil
 
 sys.path.insert(0, str(Path(__file__).parent))
-import measure          # noqa: E402  (container_anon, tree_rss)
-import stage_analysis   # noqa: E402  (analyse)
+import measure
+import stage_analysis
 
 WORK = Path("/home/jovyan/work")
 WAREHOUSE = Path("/home/jovyan/lake/warehouse")
@@ -77,7 +77,7 @@ def stage_roles(event_log):
             best = max(matches, key=lambda r: r[key])
             found[role] = (best["duration_s"], best["stage"])
 
-    ops = lambda r: r["operators"]   # noqa: E731
+    ops = lambda r: r["operators"]
     pick("listing", [r for r in rows if r["name"].startswith("parquet at") and "Scan" not in ops(r)])
     pick("read_shuffle", [r for r in rows if "Scan parquet" in ops(r)])
     pick("window_cache", [r for r in rows if "Window" in ops(r) and "InMemoryTableScan" not in ops(r)
@@ -112,7 +112,7 @@ def run(args):
         command += ["--month", args.month]
 
     # Run, sampling memory every 0.2 s until the job exits
-    started = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    started = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     peak = {"rss": 0, "anon": 0}
     t0 = time.perf_counter()
     with open(log_dir / f"{label}.log", "w", encoding="utf-8") as out:
