@@ -277,7 +277,7 @@ def main():
         log.info(
             f"{len(tables)} tables maintained in {time.time() - t0:.0f} s; run {run_id} succeeded"
         )
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001 - any failure is logged as a failed run, exit 1
         # Any failure, including a missing tagged snapshot, is recorded as a failed run
         log.error("%r", err)
         common.log_run(

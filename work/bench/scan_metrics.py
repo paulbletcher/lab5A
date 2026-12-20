@@ -64,9 +64,7 @@ def analyse(label, event_log, tables):
     plans, values = {}, defaultdict(int)
     for e in events(event_log):
         kind = e["Event"]
-        if kind.endswith("SQLExecutionStart") or kind.endswith(
-            "SQLAdaptiveExecutionUpdate"
-        ):
+        if kind.endswith(("SQLExecutionStart", "SQLAdaptiveExecutionUpdate")):
             plans[e["executionId"]] = e["sparkPlanInfo"]
         elif kind.endswith("DriverAccumUpdates"):
             for acc_id, value in e["accumUpdates"]:

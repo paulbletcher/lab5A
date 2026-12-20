@@ -407,7 +407,7 @@ def main():
         # Per query window and source: warm-ups, then interleaved timed runs
         results = []
         for window in QUERIES:
-            for source in TIME_COLUMN:
+            for source, time_col in TIME_COLUMN.items():
                 group = [v for v in VARIANTS if v["source"] == source]
                 timed = time_group(spark, group, window, tables, products, log)
                 for v in group:
@@ -421,7 +421,7 @@ def main():
                             "query": window,
                             "table": tables[v["name"]],
                             "change": v["change"],
-                            "partition": f"{v['partition']}({TIME_COLUMN[source]})",
+                            "partition": f"{v['partition']}({time_col})",
                             "properties": json.dumps(
                                 {"write.distribution-mode": "hash", **v["props"]}
                             ),
@@ -468,7 +468,7 @@ def main():
         log.info(
             f"{len(results)} variants measured in {time.time() - t0:.0f} s; run {run_id} succeeded"
         )
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001 - any failure is logged as a failed run, exit 1
         # The test tables stay for inspection; the next run drops them first
         log.error("%r", err)
         common.log_run(

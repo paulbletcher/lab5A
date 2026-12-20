@@ -28,8 +28,8 @@ def older_than(value):
         raise argparse.ArgumentTypeError(
             f"--older-than must be 'YYYY-MM-DD HH:MM:SS', got {value!r}"
         )
-    now = datetime.now(UTC).replace(tzinfo=None)
-    if datetime.strptime(value, "%Y-%m-%d %H:%M:%S") > now - timedelta(hours=24):
+    then = datetime.strptime(value, "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
+    if then > datetime.now(UTC) - timedelta(hours=24):
         raise argparse.ArgumentTypeError(
             "--older-than must be at least 24 hours in the past"
         )

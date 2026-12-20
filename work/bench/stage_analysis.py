@@ -54,9 +54,7 @@ def events(event_log):
 def pct(values, q):
     """The q-quantile (0..1) of a list, nearest rank."""
     ordered = sorted(values)
-    return ordered[
-        min(len(ordered) - 1, max(0, int(round(q * len(ordered) + 0.5)) - 1))
-    ]
+    return ordered[min(len(ordered) - 1, max(0, round(q * len(ordered) + 0.5) - 1))]
 
 
 def analyse(label, event_log):
