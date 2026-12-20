@@ -51,26 +51,64 @@ JOB = "layout_experiments"
 
 # Input period, and the query windows: the last 90 and the last 7 days of data
 INPUT_START, INPUT_END = "2026-06-01 00:00:00", "2026-10-01 00:00:00"
-QUERIES = {"90d": ("2026-07-03 00:00:00", "2026-10-01 00:00:00"),
-           "7d": ("2026-09-24 00:00:00", "2026-10-01 00:00:00")}
+QUERIES = {
+    "90d": ("2026-07-03 00:00:00", "2026-10-01 00:00:00"),
+    "7d": ("2026-09-24 00:00:00", "2026-10-01 00:00:00"),
+}
 REVENUE_STATUSES = ["delivered", "pending"]
 TIMED_RUNS = 3
 MB = 1024 * 1024
 
 # The variants: source table, time column, partition transform and table properties
 VARIANTS = [
-    {"name": "A", "source": "events", "baseline": "A", "partition": "months",
-     "props": {}, "change": "baseline: months, Iceberg defaults"},
-    {"name": "B", "source": "events", "baseline": "A", "partition": "days",
-     "props": {}, "change": "days(event_ts)"},
-    {"name": "C", "source": "events", "baseline": "A", "partition": "months",
-     "props": {"write.parquet.compression-codec": "snappy"}, "change": "codec snappy"},
-    {"name": "D", "source": "events", "baseline": "A", "partition": "months",
-     "props": {"write.target-file-size-bytes": str(16 * MB)}, "change": "target file size 16 MB"},
-    {"name": "E1", "source": "order_lines", "baseline": "E1", "partition": "months",
-     "props": {}, "change": "baseline: months, Iceberg defaults"},
-    {"name": "E2", "source": "order_lines", "baseline": "E1", "partition": "days",
-     "props": {}, "change": "days(order_ts)"},
+    {
+        "name": "A",
+        "source": "events",
+        "baseline": "A",
+        "partition": "months",
+        "props": {},
+        "change": "baseline: months, Iceberg defaults",
+    },
+    {
+        "name": "B",
+        "source": "events",
+        "baseline": "A",
+        "partition": "days",
+        "props": {},
+        "change": "days(event_ts)",
+    },
+    {
+        "name": "C",
+        "source": "events",
+        "baseline": "A",
+        "partition": "months",
+        "props": {"write.parquet.compression-codec": "snappy"},
+        "change": "codec snappy",
+    },
+    {
+        "name": "D",
+        "source": "events",
+        "baseline": "A",
+        "partition": "months",
+        "props": {"write.target-file-size-bytes": str(16 * MB)},
+        "change": "target file size 16 MB",
+    },
+    {
+        "name": "E1",
+        "source": "order_lines",
+        "baseline": "E1",
+        "partition": "months",
+        "props": {},
+        "change": "baseline: months, Iceberg defaults",
+    },
+    {
+        "name": "E2",
+        "source": "order_lines",
+        "baseline": "E1",
+        "partition": "days",
+        "props": {},
+        "change": "days(order_ts)",
+    },
 ]
 TIME_COLUMN = {"events": "event_ts", "order_lines": "order_ts"}
 TRANSFORMS = {"months": P.months, "days": P.days}
@@ -90,8 +128,12 @@ def build_table(spark, variant, source_df, table, log):
     """Create the test table empty with its layout, then append the input in one write."""
     # Empty table with the partition transform and properties (hash distribution for all)
     props = {"write.distribution-mode": "hash", **variant["props"]}
-    writer = (source_df.limit(0).writeTo(table).using("iceberg")
-              .partitionedBy(TRANSFORMS[variant["partition"]](TIME_COLUMN[variant["source"]])))
+    writer = (
+        source_df.limit(0)
+        .writeTo(table)
+        .using("iceberg")
+        .partitionedBy(TRANSFORMS[variant["partition"]](TIME_COLUMN[variant["source"]]))
+    )
     for key, value in props.items():
         writer = writer.tableProperty(key, value)
     writer.create()
@@ -105,26 +147,48 @@ def build_table(spark, variant, source_df, table, log):
 def layout_stats(spark, table):
     """Data files, bytes, average file size and the codec of the first data file."""
     files = spark.table(f"{table}.files").filter(F.col("content") == 0)
-    agg = files.agg(F.count(F.lit(1)).alias("n"), F.sum("file_size_in_bytes").alias("b"),
-                    F.sum("record_count").alias("rows")).first()
+    agg = files.agg(
+        F.count(F.lit(1)).alias("n"),
+        F.sum("file_size_in_bytes").alias("b"),
+        F.sum("record_count").alias("rows"),
+    ).first()
     first = files.select("file_path").first()["file_path"]
-    codec = pq.ParquetFile(first.replace("file:", "", 1)).metadata.row_group(0).column(0).compression
-    return {"data_files": agg["n"], "total_bytes": agg["b"], "rows": agg["rows"],
-            "avg_file_mb": round(agg["b"] / agg["n"] / MB, 2), "codec_found": codec}
+    codec = (
+        pq.ParquetFile(first.replace("file:", "", 1))
+        .metadata.row_group(0)
+        .column(0)
+        .compression
+    )
+    return {
+        "data_files": agg["n"],
+        "total_bytes": agg["b"],
+        "rows": agg["rows"],
+        "avg_file_mb": round(agg["b"] / agg["n"] / MB, 2),
+        "codec_found": codec,
+    }
 
 
 def adwoa_query(spark, source, table, products, window):
     """Adwoa's query on one table for one window: by day and category (and event type)."""
     time_col = TIME_COLUMN[source]
     start, end = QUERIES[window]
-    rows = spark.table(table).filter((F.col(time_col) >= ts(start)) & (F.col(time_col) < ts(end)))
-    rows = rows.join(F.broadcast(products), "product_id", "left").withColumn("day", F.to_date(time_col))
+    rows = spark.table(table).filter(
+        (F.col(time_col) >= ts(start)) & (F.col(time_col) < ts(end))
+    )
+    rows = rows.join(F.broadcast(products), "product_id", "left").withColumn(
+        "day", F.to_date(time_col)
+    )
     if source == "events":
         # Searches have no product, so their category is null; they are still counted
-        return rows.groupBy("day", "category", "event_type").agg(F.count(F.lit(1)).alias("events"))
+        return rows.groupBy("day", "category", "event_type").agg(
+            F.count(F.lit(1)).alias("events")
+        )
     net = F.col("quantity") * F.col("unit_price_ghs") - F.col("discount_ghs")
-    return (rows.filter(F.col("status").isin(REVENUE_STATUSES))
-            .groupBy("day", "category").agg(F.sum(net).alias("revenue_net_ghs")))
+    return (
+        rows.filter(F.col("status").isin(REVENUE_STATUSES))
+        .groupBy("day", "category")
+        .agg(F.sum(net).alias("revenue_net_ghs"))
+    )
 
 
 def fingerprint(rows):
@@ -144,14 +208,22 @@ def scan_metrics(spark, description, table, log):
     url = f"{sc.uiWebUrl}/api/v1/applications/{sc.applicationId}/sql?details=true&planDescription=false&length=10000"
     for _ in range(20):
         executions = json.loads(urllib.request.urlopen(url, timeout=10).read())
-        mine = [e for e in executions if e.get("description") == description and e.get("status") == "COMPLETED"]
+        mine = [
+            e
+            for e in executions
+            if e.get("description") == description and e.get("status") == "COMPLETED"
+        ]
         if mine:
             break
         time.sleep(0.5)
     else:
         log.warning("no completed SQL execution described %r in the UI", description)
         return {}
-    nodes = [n for n in mine[-1]["nodes"] if n["nodeName"].startswith("BatchScan") and table in n["nodeName"]]
+    nodes = [
+        n
+        for n in mine[-1]["nodes"]
+        if n["nodeName"].startswith("BatchScan") and table in n["nodeName"]
+    ]
     if not nodes:
         log.warning("no BatchScan node for %s in %r", table, description)
         return {}
@@ -159,11 +231,16 @@ def scan_metrics(spark, description, table, log):
 
     def number(name):
         value = metrics.get(name)
-        return int(str(value).split()[0].replace(",", "")) if value is not None else None
+        return (
+            int(str(value).split()[0].replace(",", "")) if value is not None else None
+        )
 
-    return {"raw": metrics, "files_scanned": number("number of result data files"),
-            "files_skipped": number("number of skipped data files"),
-            "bytes_scanned": number("total data file size (bytes)")}
+    return {
+        "raw": metrics,
+        "files_scanned": number("number of result data files"),
+        "files_skipped": number("number of skipped data files"),
+        "bytes_scanned": number("total data file size (bytes)"),
+    }
 
 
 def run_once(spark, query, label):
@@ -199,8 +276,12 @@ def time_group(spark, group, window, tables, products, log):
             out[v["name"]]["seconds"].append(elapsed)
             log.info("%s: %.2f s", label, elapsed)
             if run == TIMED_RUNS:
-                out[v["name"]]["scan"] = scan_metrics(spark, label, tables[v["name"]], log)
-                log.info("%s scan metrics: %s", label, out[v["name"]]["scan"].get("raw"))
+                out[v["name"]]["scan"] = scan_metrics(
+                    spark, label, tables[v["name"]], log
+                )
+                log.info(
+                    "%s scan metrics: %s", label, out[v["name"]]["scan"].get("raw")
+                )
     return out
 
 
@@ -224,16 +305,41 @@ def write_results(rows, dataset, log):
         writer.writeheader()
         writer.writerows(rows)
     log.info("results written to %s", path)
-    log.info("%-3s %-5s %-34s %6s %9s %8s %-7s %8s %8s %6s %10s %7s %-7s",
-             "var", "query", "change", "files", "MB", "avg MB", "codec", "median s", "worst s",
-             "scan f", "scan MB", "result", "matches")
+    log.info(
+        "%-3s %-5s %-34s %6s %9s %8s %-7s %8s %8s %6s %10s %7s %-7s",
+        "var",
+        "query",
+        "change",
+        "files",
+        "MB",
+        "avg MB",
+        "codec",
+        "median s",
+        "worst s",
+        "scan f",
+        "scan MB",
+        "result",
+        "matches",
+    )
     for r in rows:
-        log.info("%-3s %-5s %-34s %6d %9.1f %8.2f %-7s %8.2f %8.2f %6s %10s %7d %-7s",
-                 r["variant"], r["query"], r["change"], r["data_files"], r["total_bytes"] / MB,
-                 r["avg_file_mb"],
-                 r["codec_found"], r["median_s"], r["worst_s"], r["files_scanned"],
-                 "" if r["bytes_scanned"] in (None, "") else f"{r['bytes_scanned'] / MB:.1f}",
-                 r["result_rows"], r["matches_baseline"])
+        log.info(
+            "%-3s %-5s %-34s %6d %9.1f %8.2f %-7s %8.2f %8.2f %6s %10s %7d %-7s",
+            r["variant"],
+            r["query"],
+            r["change"],
+            r["data_files"],
+            r["total_bytes"] / MB,
+            r["avg_file_mb"],
+            r["codec_found"],
+            r["median_s"],
+            r["worst_s"],
+            r["files_scanned"],
+            ""
+            if r["bytes_scanned"] in (None, "")
+            else f"{r['bytes_scanned'] / MB:.1f}",
+            r["result_rows"],
+            r["matches_baseline"],
+        )
 
 
 def drop_lab(spark, namespace, log):
@@ -260,7 +366,9 @@ def main():
     # Record the start of the run in the shared run log
     common.ensure_shared_tables(spark, args.dataset)
     common.log_run(spark, args.dataset, run_id, JOB, args.month, "started")
-    log.info(f"run {run_id} started; test namespace {lab}; Spark UI {spark.sparkContext.uiWebUrl}")
+    log.info(
+        f"run {run_id} started; test namespace {lab}; Spark UI {spark.sparkContext.uiWebUrl}"
+    )
 
     try:
         # The UI REST API is needed for the scan metrics
@@ -272,14 +380,21 @@ def main():
         spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {lab}")
 
         # Input: the curated tables for June to September 2026, at their current snapshots
-        products = spark.table(common.table_name("products", args.dataset)).select("product_id", "category")
+        products = spark.table(common.table_name("products", args.dataset)).select(
+            "product_id", "category"
+        )
         sources = {}
         for source, time_col in TIME_COLUMN.items():
             table = common.table_name(source, args.dataset)
             sources[source] = spark.table(table).filter(
-                (F.col(time_col) >= ts(INPUT_START)) & (F.col(time_col) < ts(INPUT_END)))
-            log.info("input %s at snapshot %s: %d rows", table, common.current_snapshot(spark, table),
-                     sources[source].count())
+                (F.col(time_col) >= ts(INPUT_START)) & (F.col(time_col) < ts(INPUT_END))
+            )
+            log.info(
+                "input %s at snapshot %s: %d rows",
+                table,
+                common.current_snapshot(spark, table),
+                sources[source].count(),
+            )
 
         # Build and measure every test table first
         tables, stats = {}, {}
@@ -299,38 +414,72 @@ def main():
                     t, s = timed[v["name"]], stats[v["name"]]
                     n_rows, fp = t["result"]
                     scan = t.get("scan", {})
-                    results.append({
-                        "dataset": args.dataset, "variant": v["name"], "query": window,
-                        "table": tables[v["name"]], "change": v["change"],
-                        "partition": f"{v['partition']}({TIME_COLUMN[source]})",
-                        "properties": json.dumps({"write.distribution-mode": "hash", **v["props"]}),
-                        **s,
-                        "median_s": round(statistics.median(t["seconds"]), 2),
-                        "worst_s": round(max(t["seconds"]), 2),
-                        "run_seconds": " ".join(f"{x:.2f}" for x in t["seconds"]),
-                        "files_scanned": scan.get("files_scanned"), "files_skipped": scan.get("files_skipped"),
-                        "bytes_scanned": scan.get("bytes_scanned"), "scan_plausible": plausible(s, scan),
-                        "result_rows": n_rows, "result_fingerprint": fp,
-                        "matches_baseline": (n_rows, fp) == timed[v["baseline"]]["result"],
-                    })
+                    results.append(
+                        {
+                            "dataset": args.dataset,
+                            "variant": v["name"],
+                            "query": window,
+                            "table": tables[v["name"]],
+                            "change": v["change"],
+                            "partition": f"{v['partition']}({TIME_COLUMN[source]})",
+                            "properties": json.dumps(
+                                {"write.distribution-mode": "hash", **v["props"]}
+                            ),
+                            **s,
+                            "median_s": round(statistics.median(t["seconds"]), 2),
+                            "worst_s": round(max(t["seconds"]), 2),
+                            "run_seconds": " ".join(f"{x:.2f}" for x in t["seconds"]),
+                            "files_scanned": scan.get("files_scanned"),
+                            "files_skipped": scan.get("files_skipped"),
+                            "bytes_scanned": scan.get("bytes_scanned"),
+                            "scan_plausible": plausible(s, scan),
+                            "result_rows": n_rows,
+                            "result_fingerprint": fp,
+                            "matches_baseline": (n_rows, fp)
+                            == timed[v["baseline"]]["result"],
+                        }
+                    )
 
         # Record, then fail the run if any variant's result differs from its baseline
         write_results(results, args.dataset, log)
-        differ = [f"{r['variant']} {r['query']}" for r in results if not r["matches_baseline"]]
+        differ = [
+            f"{r['variant']} {r['query']}" for r in results if not r["matches_baseline"]
+        ]
         if differ:
-            raise RuntimeError(f"query result differs from the baseline for {differ}; timings not comparable")
-        implausible = [f"{r['variant']} {r['query']}" for r in results if r["scan_plausible"] != "yes"]
+            raise RuntimeError(
+                f"query result differs from the baseline for {differ}; timings not comparable"
+            )
+        implausible = [
+            f"{r['variant']} {r['query']}"
+            for r in results
+            if r["scan_plausible"] != "yes"
+        ]
         if implausible:
-            log.warning("scan metrics missing or implausible for %s; see the raw metrics above", implausible)
+            log.warning(
+                "scan metrics missing or implausible for %s; see the raw metrics above",
+                implausible,
+            )
 
         # Remove the test tables and their files
         drop_lab(spark, lab, log)
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", len(results))
-        log.info(f"{len(results)} variants measured in {time.time() - t0:.0f} s; run {run_id} succeeded")
+        common.log_run(
+            spark, args.dataset, run_id, JOB, args.month, "succeeded", len(results)
+        )
+        log.info(
+            f"{len(results)} variants measured in {time.time() - t0:.0f} s; run {run_id} succeeded"
+        )
     except Exception as err:
         # The test tables stay for inspection; the next run drops them first
         log.error("%r", err)
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed", message=repr(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=repr(err)[:1000],
+        )
         return 1
     finally:
         spark.stop()

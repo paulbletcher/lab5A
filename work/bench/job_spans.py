@@ -21,7 +21,9 @@ def events(event_log):
     """Every event of a rolling, zstd-compressed event log, in order."""
     for part in sorted((EVENTS / event_log).glob("events_*")):
         with open(part, "rb") as raw:
-            stream = zstandard.ZstdDecompressor().stream_reader(raw, read_across_frames=True)
+            stream = zstandard.ZstdDecompressor().stream_reader(
+                raw, read_across_frames=True
+            )
             for line in io.TextIOWrapper(stream, encoding="utf-8"):
                 yield json.loads(line)
 
@@ -51,9 +53,13 @@ def spans(event_log):
 
     print(f"== {event_log}: application span {s(end):.1f} s")
     for job_id, (begin, finish, sql_id) in sorted(jobs.items()):
-        print(f"job {job_id:4} {s(begin):7.1f} - {s(finish):7.1f}  {s(finish) - s(begin):6.1f} s  sql {sql_id}")
+        print(
+            f"job {job_id:4} {s(begin):7.1f} - {s(finish):7.1f}  {s(finish) - s(begin):6.1f} s  sql {sql_id}"
+        )
     for sql_id, (text, begin, finish) in sorted(sql.items()):
-        print(f"sql {sql_id:4} {s(begin):7.1f} - {s(finish):7.1f}  {s(finish) - s(begin):6.1f} s  {text}")
+        print(
+            f"sql {sql_id:4} {s(begin):7.1f} - {s(finish):7.1f}  {s(finish) - s(begin):6.1f} s  {text}"
+        )
 
 
 def main():

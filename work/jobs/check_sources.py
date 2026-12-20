@@ -11,7 +11,9 @@ import common
 
 def parse_args(argv=None):
     """The job's arguments (argv None: the command line)."""
-    return common.base_parser("Check raw exports against the schema contract").parse_args(argv)
+    return common.base_parser(
+        "Check raw exports against the schema contract"
+    ).parse_args(argv)
 
 
 def run(spark, args):
@@ -25,13 +27,19 @@ def run(spark, args):
         for era, files in eras.items():
             log.info("%s: %d file(s)", era, len(files))
             common.check_contract(files, common.SOURCE_SCHEMAS[era], era, log)
-        common.check_contract([root / "reference" / "products.parquet"],
-                              common.PRODUCTS, "products", log)
+        common.check_contract(
+            [root / "reference" / "products.parquet"], common.PRODUCTS, "products", log
+        )
         # CSV sources: check the header row.
-        common.check_csv_header(root / "reference" / "promotions.csv",
-                                common.PROMOTIONS, "promotions", log)
-        common.check_csv_header(root / "corrections" / "finance_corrections.csv",
-                                common.CORRECTIONS, "corrections", log)
+        common.check_csv_header(
+            root / "reference" / "promotions.csv", common.PROMOTIONS, "promotions", log
+        )
+        common.check_csv_header(
+            root / "corrections" / "finance_corrections.csv",
+            common.CORRECTIONS,
+            "corrections",
+            log,
+        )
     except common.SchemaContractError as err:
         log.error("%s", err)
         return 1

@@ -43,9 +43,25 @@ WORK = Path("/home/jovyan/work")
 WAREHOUSE = Path("/home/jovyan/lake/warehouse")
 NAMESPACE = {"dev": "kloudkart_dev", "history": "kloudkart"}
 ROLES = ["listing", "read_shuffle", "window_cache", "write_shuffle", "write"]
-FIELDS = (["dataset", "row", "change", "job", "month", "run", "started_utc", "wall_s", "exit_code",
-           "peak_container_anon_mb", "peak_tree_rss_mb", "event_log", "events_snapshot"]
-          + [f"{r}_s" for r in ROLES] + ["stage_ids", "shuffle_write_mb", "spill_disk_mb", "gc_s"])
+FIELDS = (
+    [
+        "dataset",
+        "row",
+        "change",
+        "job",
+        "month",
+        "run",
+        "started_utc",
+        "wall_s",
+        "exit_code",
+        "peak_container_anon_mb",
+        "peak_tree_rss_mb",
+        "event_log",
+        "events_snapshot",
+    ]
+    + [f"{r}_s" for r in ROLES]
+    + ["stage_ids", "shuffle_write_mb", "spill_disk_mb", "gc_s"]
+)
 # What each row claims; the summary judges it against the row before
 CLAIMS = {
     "1": "listing on the driver removes the ~57-72 s listing job (not screened on the month run)",
@@ -57,14 +73,19 @@ CLAIMS = {
 
 def csv_path(args):
     """The screening file: --csv, or the Phase 4 file of the dataset."""
-    return args.csv or WORK / "evidence" / "phase4" / "tuning" / f"screening_{args.dataset}.csv"
+    return (
+        args.csv
+        or WORK / "evidence" / "phase4" / "tuning" / f"screening_{args.dataset}.csv"
+    )
 
 
 def current_snapshot(dataset, table):
     """The table's current snapshot id, from its newest Iceberg metadata file (no Spark)."""
     meta = WAREHOUSE / NAMESPACE[dataset] / table / "metadata"
     version = (meta / "version-hint.text").read_text().strip()
-    return json.loads((meta / f"v{version}.metadata.json").read_text()).get("current-snapshot-id")
+    return json.loads((meta / f"v{version}.metadata.json").read_text()).get(
+        "current-snapshot-id"
+    )
 
 
 def stage_roles(event_log):
@@ -78,20 +99,53 @@ def stage_roles(event_log):
             found[role] = (best["duration_s"], best["stage"])
 
     ops = lambda r: r["operators"]
-    pick("listing", [r for r in rows if r["name"].startswith("parquet at") and "Scan" not in ops(r)])
+    pick(
+        "listing",
+        [
+            r
+            for r in rows
+            if r["name"].startswith("parquet at") and "Scan" not in ops(r)
+        ],
+    )
     pick("read_shuffle", [r for r in rows if "Scan parquet" in ops(r)])
-    pick("window_cache", [r for r in rows if "Window" in ops(r) and "InMemoryTableScan" not in ops(r)
-                          and "Scan parquet" not in ops(r)])
-    pick("write_shuffle", [r for r in rows if "InMemoryTableScan" in ops(r) and r["shuffle_write_mb"] > 0],
-         key="shuffle_write_mb")
+    pick(
+        "window_cache",
+        [
+            r
+            for r in rows
+            if "Window" in ops(r)
+            and "InMemoryTableScan" not in ops(r)
+            and "Scan parquet" not in ops(r)
+        ],
+    )
+    pick(
+        "write_shuffle",
+        [
+            r
+            for r in rows
+            if "InMemoryTableScan" in ops(r) and r["shuffle_write_mb"] > 0
+        ],
+        key="shuffle_write_mb",
+    )
     # The write reads the distribution shuffle and nothing else (with cached-plan coalescing on,
     # the window stage starts with AQEShuffleRead too, so it is excluded by its Window)
-    pick("write", [r for r in rows if ops(r).startswith("AQEShuffleRead") and r["shuffle_read_mb"] > 0
-                   and "Window" not in ops(r) and "InMemoryTableScan" not in ops(r)],
-         key="shuffle_read_mb")
-    totals = {"shuffle_write_mb": round(sum(r["shuffle_write_mb"] for r in rows), 1),
-              "spill_disk_mb": round(sum(r["spill_disk_mb"] for r in rows), 1),
-              "gc_s": round(sum(r["gc_s"] for r in rows), 1)}
+    pick(
+        "write",
+        [
+            r
+            for r in rows
+            if ops(r).startswith("AQEShuffleRead")
+            and r["shuffle_read_mb"] > 0
+            and "Window" not in ops(r)
+            and "InMemoryTableScan" not in ops(r)
+        ],
+        key="shuffle_read_mb",
+    )
+    totals = {
+        "shuffle_write_mb": round(sum(r["shuffle_write_mb"] for r in rows), 1),
+        "spill_disk_mb": round(sum(r["spill_disk_mb"] for r in rows), 1),
+        "gc_s": round(sum(r["gc_s"] for r in rows), 1),
+    }
     return found, totals
 
 
@@ -137,16 +191,29 @@ def run(args):
     text = (log_dir / f"{label}.log").read_text(encoding="utf-8", errors="replace")
     logged = re.search(r"Logging events to file:\S*/spark-events/([^/\s]+)", text)
     event_log = logged.group(1) if logged else ""
-    roles, totals = stage_roles(event_log) if event_log and args.job == "ingest_events" else ({}, {})
-    row = {"dataset": args.dataset, "row": args.row, "change": args.change, "job": args.job,
-           "month": args.month or "", "run": args.run, "started_utc": started,
-           "wall_s": f"{wall:.1f}", "exit_code": exit_code,
-           "peak_container_anon_mb": round(peak["anon"] / measure.MB),
-           "peak_tree_rss_mb": round(peak["rss"] / measure.MB), "event_log": event_log,
-           "events_snapshot": current_snapshot(args.dataset, "events"),
-           **{f"{r}_s": roles[r][0] if r in roles else "" for r in ROLES},
-           "stage_ids": " ".join(f"{r}={roles[r][1]}" for r in ROLES if r in roles),
-           **{k: totals.get(k, "") for k in ("shuffle_write_mb", "spill_disk_mb", "gc_s")}}
+    roles, totals = (
+        stage_roles(event_log)
+        if event_log and args.job == "ingest_events"
+        else ({}, {})
+    )
+    row = {
+        "dataset": args.dataset,
+        "row": args.row,
+        "change": args.change,
+        "job": args.job,
+        "month": args.month or "",
+        "run": args.run,
+        "started_utc": started,
+        "wall_s": f"{wall:.1f}",
+        "exit_code": exit_code,
+        "peak_container_anon_mb": round(peak["anon"] / measure.MB),
+        "peak_tree_rss_mb": round(peak["rss"] / measure.MB),
+        "event_log": event_log,
+        "events_snapshot": current_snapshot(args.dataset, "events"),
+        **{f"{r}_s": roles[r][0] if r in roles else "" for r in ROLES},
+        "stage_ids": " ".join(f"{r}={roles[r][1]}" for r in ROLES if r in roles),
+        **{k: totals.get(k, "") for k in ("shuffle_write_mb", "spill_disk_mb", "gc_s")},
+    }
 
     # Append (header if new) and show
     path = csv_path(args)
@@ -156,8 +223,12 @@ def run(args):
         if new_file:
             writer.writeheader()
         writer.writerow(row)
-    print(f"{label}: exit {exit_code}, {wall:.1f} s, peak anon {row['peak_container_anon_mb']} MB, "
-          f"{event_log}, " + ", ".join(f"{r} {roles[r][0]} s" for r in ROLES if r in roles), flush=True)
+    print(
+        f"{label}: exit {exit_code}, {wall:.1f} s, peak anon {row['peak_container_anon_mb']} MB, "
+        f"{event_log}, "
+        + ", ".join(f"{r} {roles[r][0]} s" for r in ROLES if r in roles),
+        flush=True,
+    )
     return exit_code
 
 
@@ -171,7 +242,9 @@ def reclassify(args):
             roles, totals = stage_roles(r["event_log"])
             r.update({f"{x}_s": roles[x][0] if x in roles else "" for x in ROLES})
             r["stage_ids"] = " ".join(f"{x}={roles[x][1]}" for x in ROLES if x in roles)
-            r.update({k: totals[k] for k in ("shuffle_write_mb", "spill_disk_mb", "gc_s")})
+            r.update(
+                {k: totals[k] for k in ("shuffle_write_mb", "spill_disk_mb", "gc_s")}
+            )
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         writer.writeheader()
@@ -197,16 +270,23 @@ def summarize(args):
         return "-" if x is None else f"{x:.1f}"
 
     print(f"tuning screen, dataset {args.dataset}: {len(rows)} runs")
-    print(f"{'job':<24} {'row':>3} {'change':<44} {'runs':>4} {'median s':>8} {'worst s':>7} "
-          f"{'excl list s':>11} {'peak MB':>7} " + " ".join(f"{r:>13}" for r in ROLES)
-          + f" {'exit':<5} hypothesis held?")
+    print(
+        f"{'job':<24} {'row':>3} {'change':<44} {'runs':>4} {'median s':>8} {'worst s':>7} "
+        f"{'excl list s':>11} {'peak MB':>7} "
+        + " ".join(f"{r:>13}" for r in ROLES)
+        + f" {'exit':<5} hypothesis held?"
+    )
     previous = {}
-    for (job, row_no), runs in sorted(groups.items(), key=lambda g: (g[0][0], int(g[0][1]))):
+    for (job, row_no), runs in sorted(
+        groups.items(), key=lambda g: (g[0][0], int(g[0][1]))
+    ):
         ok = [r for r in runs if r["exit_code"] == "0"]
         walls = [float(r["wall_s"]) for r in ok]
         excl = [float(r["wall_s"]) - float(r["listing_s"] or 0) for r in ok]
         verdict = "baseline" if row_no == "0" else "-"
-        other = "the row before" if args.against == "previous" else "the baseline (row 0)"
+        other = (
+            "the row before" if args.against == "previous" else "the baseline (row 0)"
+        )
         if row_no != "0" and job in previous and excl:
             prev = previous[job]
             if max(excl) < min(prev):
@@ -218,27 +298,41 @@ def summarize(args):
         # The reference for the next row: the row before, or only ever row 0
         if excl and (args.against == "previous" or row_no == "0"):
             previous[job] = excl
-        print(f"{job:<24} {row_no:>3} {runs[0]['change'][:44]:<44} {len(runs):>4} "
-              f"{fmt(med(walls)):>8} {fmt(max(walls) if walls else None):>7} {fmt(med(excl)):>11} "
-              f"{max(int(r['peak_container_anon_mb']) for r in runs):>7} "
-              + " ".join(f"{fmt(med(r[f'{x}_s'] for r in ok)):>13}" for x in ROLES)
-              + f" {','.join(sorted({r['exit_code'] for r in runs})):<5} {verdict}")
-    print("excl list s = wall seconds minus the listing stage, so row 2 is judged without row 1's change;"
-          " verdicts compare these.")
+        print(
+            f"{job:<24} {row_no:>3} {runs[0]['change'][:44]:<44} {len(runs):>4} "
+            f"{fmt(med(walls)):>8} {fmt(max(walls) if walls else None):>7} {fmt(med(excl)):>11} "
+            f"{max(int(r['peak_container_anon_mb']) for r in runs):>7} "
+            + " ".join(f"{fmt(med(r[f'{x}_s'] for r in ok)):>13}" for x in ROLES)
+            + f" {','.join(sorted({r['exit_code'] for r in runs})):<5} {verdict}"
+        )
+    print(
+        "excl list s = wall seconds minus the listing stage, so row 2 is judged without row 1's change;"
+        " verdicts compare these."
+    )
     # The Phase 4 claims belong to the Phase 4 file only
     if not args.csv:
         for row_no, claim in CLAIMS.items():
             print(f"claim row {row_no}: {claim}")
     print("event logs per row and job:")
-    for (job, row_no), runs in sorted(groups.items(), key=lambda g: (g[0][0], int(g[0][1]))):
-        print(f"  {job} row {row_no}: " + ", ".join(f"run {r['run']} {r['event_log']} ({r['stage_ids']})"
-                                               if r["stage_ids"] else f"run {r['run']} {r['event_log']}"
-                                               for r in runs))
+    for (job, row_no), runs in sorted(
+        groups.items(), key=lambda g: (g[0][0], int(g[0][1]))
+    ):
+        print(
+            f"  {job} row {row_no}: "
+            + ", ".join(
+                f"run {r['run']} {r['event_log']} ({r['stage_ids']})"
+                if r["stage_ids"]
+                else f"run {r['run']} {r['event_log']}"
+                for r in runs
+            )
+        )
     return 0
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Tuning screen: one measured run, or the summary")
+    parser = argparse.ArgumentParser(
+        description="Tuning screen: one measured run, or the summary"
+    )
     parser.add_argument("--dataset", choices=["dev", "history"], required=True)
     parser.add_argument("--summarize", action="store_true")
     parser.add_argument("--reclassify", action="store_true")
@@ -247,10 +341,18 @@ def main():
     parser.add_argument("--job", choices=["ingest_events", "build_promo_performance"])
     parser.add_argument("--month")
     parser.add_argument("--run")
-    parser.add_argument("--conf", action="append", default=[], help="KEY=VALUE for spark-submit")
-    parser.add_argument("--csv", type=Path, help="screening file (default: the Phase 4 file)")
-    parser.add_argument("--against", choices=["previous", "baseline"], default="previous",
-                        help="judge each row against the row before (default) or row 0")
+    parser.add_argument(
+        "--conf", action="append", default=[], help="KEY=VALUE for spark-submit"
+    )
+    parser.add_argument(
+        "--csv", type=Path, help="screening file (default: the Phase 4 file)"
+    )
+    parser.add_argument(
+        "--against",
+        choices=["previous", "baseline"],
+        default="previous",
+        help="judge each row against the row before (default) or row 0",
+    )
     args = parser.parse_args()
     if args.summarize:
         return summarize(args)

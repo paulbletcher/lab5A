@@ -53,17 +53,22 @@ CREATE TABLE IF NOT EXISTS {table} (
 
 def flag_products(df):
     """Products: the only rule is that product_id is present."""
-    return df.withColumn("reject_reason", F.when(F.col("product_id").isNull(),
-                                                 F.lit("missing product_id")))
+    return df.withColumn(
+        "reject_reason",
+        F.when(F.col("product_id").isNull(), F.lit("missing product_id")),
+    )
 
 
 def flag_promotions(df):
     """Promotions: parse local times (Ghana = UTC); reject unparsable times or end not after start."""
-    parsed = (df.withColumn("starts_at", F.try_to_timestamp("starts_at_local", F.lit(TIME_FORMAT)))
-                .withColumn("ends_at", F.try_to_timestamp("ends_at_local", F.lit(TIME_FORMAT))))
-    reason = (F.when(F.col("starts_at").isNull(), F.lit("starts_at_local does not parse"))
-               .when(F.col("ends_at").isNull(), F.lit("ends_at_local does not parse"))
-               .when(F.col("ends_at") <= F.col("starts_at"), F.lit("end not after start")))
+    parsed = df.withColumn(
+        "starts_at", F.try_to_timestamp("starts_at_local", F.lit(TIME_FORMAT))
+    ).withColumn("ends_at", F.try_to_timestamp("ends_at_local", F.lit(TIME_FORMAT)))
+    reason = (
+        F.when(F.col("starts_at").isNull(), F.lit("starts_at_local does not parse"))
+        .when(F.col("ends_at").isNull(), F.lit("ends_at_local does not parse"))
+        .when(F.col("ends_at") <= F.col("starts_at"), F.lit("end not after start"))
+    )
     return parsed.withColumn("reject_reason", reason)
 
 
@@ -72,32 +77,63 @@ def write_source(spark, flagged, source, columns, raw_columns, dataset, run_id, 
     reconcile against the table read back and return the reconciliation row."""
     table = common.table_name(source, dataset)
     flagged = flagged.persist()
-    (flagged.filter(F.col("reject_reason").isNull())
+    (
+        flagged.filter(F.col("reject_reason").isNull())
         .select(*columns, F.current_timestamp().alias("ingested_at"))
-        .writeTo(table).overwrite(F.lit(True)))
-    (flagged.filter(F.col("reject_reason").isNotNull())
-        .select(F.lit(source).alias("source"), F.lit(MONTH).alias("month"),
-                F.col("reject_reason").alias("reason"), "source_file",
-                F.to_json(F.struct(*raw_columns)).alias("record"),
-                F.lit(run_id).alias("run_id"), F.current_timestamp().alias("rejected_at"))
+        .writeTo(table)
+        .overwrite(F.lit(True))
+    )
+    (
+        flagged.filter(F.col("reject_reason").isNotNull())
+        .select(
+            F.lit(source).alias("source"),
+            F.lit(MONTH).alias("month"),
+            F.col("reject_reason").alias("reason"),
+            "source_file",
+            F.to_json(F.struct(*raw_columns)).alias("record"),
+            F.lit(run_id).alias("run_id"),
+            F.current_timestamp().alias("rejected_at"),
+        )
         .writeTo(common.table_name("rejects", dataset))
-        .overwrite(F.col("source") == source))
+        .overwrite(F.col("source") == source)
+    )
 
     # Reconcile: raw rows = rejected + rows read back from the table (reference has no duplicates).
-    counts = flagged.agg(F.count(F.lit(1)).alias("raw"),
-                         F.count(F.when(F.col("reject_reason").isNotNull(), True)).alias("rejected")
-                         ).first()
+    counts = flagged.agg(
+        F.count(F.lit(1)).alias("raw"),
+        F.count(F.when(F.col("reject_reason").isNotNull(), True)).alias("rejected"),
+    ).first()
     flagged.unpersist()
     curated = spark.table(table).count()
-    row = (run_id, source, MONTH, counts["raw"], counts["rejected"], 0, curated,
-           counts["raw"] == counts["rejected"] + curated)
-    (spark.createDataFrame([row], "run_id STRING, source STRING, month STRING, raw_rows BIGINT, "
-                                  "rejected_rows BIGINT, duplicate_rows BIGINT, curated_rows BIGINT, "
-                                  "balanced BOOLEAN")
+    row = (
+        run_id,
+        source,
+        MONTH,
+        counts["raw"],
+        counts["rejected"],
+        0,
+        curated,
+        counts["raw"] == counts["rejected"] + curated,
+    )
+    (
+        spark.createDataFrame(
+            [row],
+            "run_id STRING, source STRING, month STRING, raw_rows BIGINT, "
+            "rejected_rows BIGINT, duplicate_rows BIGINT, curated_rows BIGINT, "
+            "balanced BOOLEAN",
+        )
         .withColumn("checked_at", F.current_timestamp())
-        .writeTo(common.table_name("reconciliation", dataset)).append())
-    log.info("%s: raw %d, rejected %d, curated %d, balanced %s",
-             source, counts["raw"], counts["rejected"], curated, row[-1])
+        .writeTo(common.table_name("reconciliation", dataset))
+        .append()
+    )
+    log.info(
+        "%s: raw %d, rejected %d, curated %d, balanced %s",
+        source,
+        counts["raw"],
+        counts["rejected"],
+        curated,
+        row[-1],
+    )
     return row
 
 
@@ -122,7 +158,9 @@ def run(spark, args):
     # 1. Create the tables if missing and record the start of the run.
     common.ensure_shared_tables(spark, args.dataset)
     spark.sql(PRODUCTS_DDL.format(table=common.table_name("products", args.dataset)))
-    spark.sql(PROMOTIONS_DDL.format(table=common.table_name("promotions", args.dataset)))
+    spark.sql(
+        PROMOTIONS_DDL.format(table=common.table_name("promotions", args.dataset))
+    )
     common.log_run(spark, args.dataset, run_id, JOB, args.month, "started")
     log.info("run %s started", run_id)
 
@@ -133,21 +171,56 @@ def run(spark, args):
 
         # 3. Products: explicit schema, flag, replace the table.
         product_cols = [f.name for f in common.PRODUCTS.fields]
-        products = (spark.read.schema(common.PRODUCTS).parquet(str(products_file))
-                    .withColumn("source_file", F.col("_metadata.file_path")))
-        rows = [write_source(spark, flag_products(products), "products", product_cols,
-                             product_cols + ["source_file"], args.dataset, run_id, log)]
+        products = (
+            spark.read.schema(common.PRODUCTS)
+            .parquet(str(products_file))
+            .withColumn("source_file", F.col("_metadata.file_path"))
+        )
+        rows = [
+            write_source(
+                spark,
+                flag_products(products),
+                "products",
+                product_cols,
+                product_cols + ["source_file"],
+                args.dataset,
+                run_id,
+                log,
+            )
+        ]
 
         # 4. Promotions: explicit schema (no inference), parse times, flag, replace the table.
         promo_raw = [f.name for f in common.PROMOTIONS.fields]
-        promotions = (spark.read.schema(common.PROMOTIONS)
-                      .option("header", True).option("mode", "PERMISSIVE")
-                      .csv(str(promotions_file))
-                      .withColumn("source_file", F.col("_metadata.file_path")))
-        promo_cols = ["promo_code", "promo_name", "category", "hero_product_id", "discount_pct",
-                      "starts_at", "ends_at", "starts_at_local", "ends_at_local"]
-        rows.append(write_source(spark, flag_promotions(promotions), "promotions", promo_cols,
-                                 promo_raw + ["source_file"], args.dataset, run_id, log))
+        promotions = (
+            spark.read.schema(common.PROMOTIONS)
+            .option("header", True)
+            .option("mode", "PERMISSIVE")
+            .csv(str(promotions_file))
+            .withColumn("source_file", F.col("_metadata.file_path"))
+        )
+        promo_cols = [
+            "promo_code",
+            "promo_name",
+            "category",
+            "hero_product_id",
+            "discount_pct",
+            "starts_at",
+            "ends_at",
+            "starts_at_local",
+            "ends_at_local",
+        ]
+        rows.append(
+            write_source(
+                spark,
+                flag_promotions(promotions),
+                "promotions",
+                promo_cols,
+                promo_raw + ["source_file"],
+                args.dataset,
+                run_id,
+                log,
+            )
+        )
 
         # 5. The run fails if either table does not balance.
         unbalanced = [r[1] for r in rows if not r[-1]]
@@ -155,21 +228,39 @@ def run(spark, args):
         if unbalanced:
             message = f"reconciliation failed for {unbalanced}"
             log.error(message)
-            common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed", curated, message)
+            common.log_run(
+                spark, args.dataset, run_id, JOB, args.month, "failed", curated, message
+            )
             return 1
 
         # 6. Record success only after every step has committed and balanced.
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", curated)
+        common.log_run(
+            spark, args.dataset, run_id, JOB, args.month, "succeeded", curated
+        )
         log.info("run %s succeeded in %.0f s", run_id, time.time() - started)
         return 0
     except common.SchemaContractError as err:
         log.error("%s", err)
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=str(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=str(err)[:1000],
+        )
         return 1
     except Exception as err:
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=repr(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=repr(err)[:1000],
+        )
         raise
 
 

@@ -45,7 +45,7 @@ def partition_spec(spark, table):
     if "# Partitioning" not in names:
         return []
     fields = []
-    for r in rows[names.index("# Partitioning") + 1:]:
+    for r in rows[names.index("# Partitioning") + 1 :]:
         if not r["col_name"].startswith("Part "):
             break
         fields.append(r["data_type"])
@@ -54,7 +54,9 @@ def partition_spec(spark, table):
 
 def table_property(spark, table, key):
     """One table property's value, or None when it is not set."""
-    props = spark.sql(f"SHOW TBLPROPERTIES {table}").filter(F.col("key") == key).collect()
+    props = (
+        spark.sql(f"SHOW TBLPROPERTIES {table}").filter(F.col("key") == key).collect()
+    )
     return props[0]["value"] if props else None
 
 
@@ -62,29 +64,48 @@ def file_state(spark, table):
     """Snapshot id, data files, bytes, files per spec id, partition spec and distribution mode now."""
     # Data files of the current snapshot only (content 0; delete files are excluded)
     files = spark.table(f"{table}.files").filter(F.col("content") == 0)
-    totals = files.agg(F.count("*").alias("n"), F.sum("file_size_in_bytes").alias("bytes")).first()
-    per_spec = {r["spec_id"]: r["count"] for r in files.groupBy("spec_id").count().collect()}
+    totals = files.agg(
+        F.count("*").alias("n"), F.sum("file_size_in_bytes").alias("bytes")
+    ).first()
+    per_spec = {
+        r["spec_id"]: r["count"] for r in files.groupBy("spec_id").count().collect()
+    }
     paths = {r["file_path"] for r in files.select("file_path").collect()}
-    return {"snapshot": common.current_snapshot(spark, table), "files": totals["n"],
-            "bytes": totals["bytes"] or 0, "per_spec": per_spec, "paths": paths,
-            "spec": partition_spec(spark, table),
-            "distribution": table_property(spark, table, DISTRIBUTION_KEY)}
+    return {
+        "snapshot": common.current_snapshot(spark, table),
+        "files": totals["n"],
+        "bytes": totals["bytes"] or 0,
+        "per_spec": per_spec,
+        "paths": paths,
+        "spec": partition_spec(spark, table),
+        "distribution": table_property(spark, table, DISTRIBUTION_KEY),
+    }
 
 
 def log_state(log, table, when, state):
     """One log line with the numbers that show whether any data file changed."""
-    log.info("%s %s: snapshot %s, %d data files, %d bytes, files per spec_id %s, "
-             "partition spec %s, %s %s",
-             table, when, state["snapshot"], state["files"], state["bytes"],
-             dict(sorted(state["per_spec"].items())), state["spec"],
-             DISTRIBUTION_KEY, state["distribution"])
+    log.info(
+        "%s %s: snapshot %s, %d data files, %d bytes, files per spec_id %s, "
+        "partition spec %s, %s %s",
+        table,
+        when,
+        state["snapshot"],
+        state["files"],
+        state["bytes"],
+        dict(sorted(state["per_spec"].items())),
+        state["spec"],
+        DISTRIBUTION_KEY,
+        state["distribution"],
+    )
 
 
 def evolve(spark, table, name, already_done, change, log):
     """Apply one change unless it is already in place; fail if any data file was touched."""
     # Skip a change the table already has, so a re-run changes nothing (state logged as evidence)
     if already_done():
-        log_state(log, table, f"{name} already in place, skipped;", file_state(spark, table))
+        log_state(
+            log, table, f"{name} already in place, skipped;", file_state(spark, table)
+        )
         return False
 
     # Record the files before, make the metadata-only change, record the files after
@@ -97,7 +118,12 @@ def evolve(spark, table, name, already_done, change, log):
     # The proof: the same snapshot and exactly the same data files
     if after["paths"] != before["paths"] or after["snapshot"] != before["snapshot"]:
         raise RuntimeError(f"{table}: {name} changed the data files or the snapshot")
-    log.info("%s: %s done; snapshot and all %d data files unchanged", table, name, after["files"])
+    log.info(
+        "%s: %s done; snapshot and all %d data files unchanged",
+        table,
+        name,
+        after["files"],
+    )
     return True
 
 
@@ -105,12 +131,16 @@ def add_reason_column(spark, dataset, log):
     """1. Add correction_reason to order_lines (a schema change, no data rewritten)."""
     table = common.table_name("order_lines", dataset)
     return evolve(
-        spark, table, f"ADD COLUMN {REASON_COLUMN}",
+        spark,
+        table,
+        f"ADD COLUMN {REASON_COLUMN}",
         already_done=lambda: REASON_COLUMN in spark.table(table).columns,
         change=lambda: spark.sql(
             f"ALTER TABLE {table} ADD COLUMNS "
-            f"({REASON_COLUMN} STRING COMMENT '{common.CORRECTION_REASON_COMMENT}')"),
-        log=log)
+            f"({REASON_COLUMN} STRING COMMENT '{common.CORRECTION_REASON_COMMENT}')"
+        ),
+        log=log,
+    )
 
 
 def partition_events_by_day(spark, dataset, log):
@@ -121,28 +151,43 @@ def partition_events_by_day(spark, dataset, log):
     def change():
         spec = partition_spec(spark, table)
         if spec != MONTH_SPEC:
-            raise RuntimeError(f"{table}: partition spec is {spec}, expected {MONTH_SPEC}")
-        spark.sql(f"ALTER TABLE {table} REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts)")
+            raise RuntimeError(
+                f"{table}: partition spec is {spec}, expected {MONTH_SPEC}"
+            )
+        spark.sql(
+            f"ALTER TABLE {table} REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts)"
+        )
 
-    return evolve(spark, table, "REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts)",
-                  already_done=lambda: partition_spec(spark, table) == DAY_SPEC,
-                  change=change, log=log)
+    return evolve(
+        spark,
+        table,
+        "REPLACE PARTITION FIELD months(event_ts) WITH days(event_ts)",
+        already_done=lambda: partition_spec(spark, table) == DAY_SPEC,
+        change=change,
+        log=log,
+    )
 
 
 def hash_distribute_events(spark, dataset, log):
     """3. Send each partition's rows to one writer task, so a day gets about one file."""
     table = common.table_name("events", dataset)
     return evolve(
-        spark, table, f"SET {DISTRIBUTION_KEY} = hash",
+        spark,
+        table,
+        f"SET {DISTRIBUTION_KEY} = hash",
         already_done=lambda: table_property(spark, table, DISTRIBUTION_KEY) == "hash",
         change=lambda: spark.sql(
-            f"ALTER TABLE {table} SET TBLPROPERTIES ('{DISTRIBUTION_KEY}' = 'hash')"),
-        log=log)
+            f"ALTER TABLE {table} SET TBLPROPERTIES ('{DISTRIBUTION_KEY}' = 'hash')"
+        ),
+        log=log,
+    )
 
 
 def parse_args(argv=None):
     """The job's arguments (argv None: the command line)."""
-    parser = common.base_parser("Evolve the curated tables for the mid-lab change requests")
+    parser = common.base_parser(
+        "Evolve the curated tables for the mid-lab change requests"
+    )
     args = parser.parse_args(argv)
     if args.month:
         parser.error("table changes apply to the whole table; --month is not supported")
@@ -163,15 +208,28 @@ def run(spark, args):
     try:
         # Make each change in order; rows_written counts the changes actually made in this run
         made = 0
-        for step in (add_reason_column, partition_events_by_day, hash_distribute_events):
+        for step in (
+            add_reason_column,
+            partition_events_by_day,
+            hash_distribute_events,
+        ):
             made += step(spark, args.dataset, log)
         common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", made)
-        log.info(f"{made} change(s) made in {time.time() - t0:.0f} s; run {run_id} succeeded")
+        log.info(
+            f"{made} change(s) made in {time.time() - t0:.0f} s; run {run_id} succeeded"
+        )
     except Exception as err:
         # Any failure, including a change that touched data files, is recorded as a failed run
         log.error("%r", err)
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=repr(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=repr(err)[:1000],
+        )
         return 1
     return 0
 

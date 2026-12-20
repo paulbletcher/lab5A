@@ -44,11 +44,17 @@ JOB = "maintain_tables"
 #     Phase 4 tests: work/evidence/phase4/evolve_files_events_before_*.log)
 TAGS = {
     "history": {
-        "order_lines": {"phase3_before": 8510660398215303404, "phase3_after": 3754077154070938134},
+        "order_lines": {
+            "phase3_before": 8510660398215303404,
+            "phase3_after": 3754077154070938134,
+        },
         "events": {"phase4_before_dayspec": 4523039679428673197},
     },
     "dev": {
-        "order_lines": {"phase3_before": 6126397629027096413, "phase3_after": 6683712226052713265},
+        "order_lines": {
+            "phase3_before": 6126397629027096413,
+            "phase3_after": 6683712226052713265,
+        },
         "events": {"phase4_before_dayspec": 5336365721194434122},
     },
 }
@@ -59,7 +65,7 @@ COMPACT = ["run_log", "reconciliation", "correction_outcomes", "rejects"]
 COMPACT_OPTIONS = "map('min-input-files', '2')"
 SKIP_COMPACTION = {
     "events": "partition spec changed (months -> days); compaction would rewrite the spec-0 "
-              "month files into the day spec, i.e. rewrite history. Day files are already one per day.",
+    "month files into the day spec, i.e. rewrite history. Day files are already one per day.",
     "order_lines": "one file per month already; rewritten by every orders run",
     "products": "rewritten whole by every reference run (one file)",
     "promotions": "rewritten whole by every reference run (one file)",
@@ -74,8 +80,11 @@ def du_bytes(path):
     """Bytes on disk under a folder (du -sb), 0 if the folder does not exist."""
     if not path.exists():
         return 0
-    return int(subprocess.run(["du", "-sb", str(path)], check=True, capture_output=True,
-                              text=True).stdout.split()[0])
+    return int(
+        subprocess.run(
+            ["du", "-sb", str(path)], check=True, capture_output=True, text=True
+        ).stdout.split()[0]
+    )
 
 
 def folder_of(table):
@@ -87,35 +96,60 @@ def folder_of(table):
 def measure(spark, table):
     """Snapshot count, current data files and bytes, and folder size of one table."""
     files = spark.table(f"{table}.files").filter(F.col("content") == 0)
-    current = files.agg(F.count(F.lit(1)).alias("n"), F.sum("file_size_in_bytes").alias("b")).first()
-    return {"snapshots": spark.table(f"{table}.snapshots").count(), "files": current["n"],
-            "data_bytes": current["b"] or 0, "folder_bytes": du_bytes(folder_of(table))}
+    current = files.agg(
+        F.count(F.lit(1)).alias("n"), F.sum("file_size_in_bytes").alias("b")
+    ).first()
+    return {
+        "snapshots": spark.table(f"{table}.snapshots").count(),
+        "files": current["n"],
+        "data_bytes": current["b"] or 0,
+        "folder_bytes": du_bytes(folder_of(table)),
+    }
 
 
 def ensure_tags(spark, table, tags, log):
     """Create each tag once; stop if its snapshot is gone or the tag points elsewhere."""
     # Every tagged snapshot must still exist before anything is expired
-    existing = {r["snapshot_id"] for r in spark.table(f"{table}.snapshots").select("snapshot_id").collect()}
+    existing = {
+        r["snapshot_id"]
+        for r in spark.table(f"{table}.snapshots").select("snapshot_id").collect()
+    }
     refs = {r["name"]: r["snapshot_id"] for r in spark.table(f"{table}.refs").collect()}
     for tag, snapshot in tags.items():
         if tag in refs:
             if refs[tag] != snapshot:
-                raise RuntimeError(f"{table}: tag {tag} points at {refs[tag]}, expected {snapshot}")
+                raise RuntimeError(
+                    f"{table}: tag {tag} points at {refs[tag]}, expected {snapshot}"
+                )
             log.info("%s: tag %s already on snapshot %d", table, tag, snapshot)
             continue
         if snapshot not in existing:
-            raise RuntimeError(f"{table}: snapshot {snapshot} for tag {tag} no longer exists")
-        spark.sql(f"ALTER TABLE {table} CREATE TAG IF NOT EXISTS {tag} AS OF VERSION {snapshot}")
+            raise RuntimeError(
+                f"{table}: snapshot {snapshot} for tag {tag} no longer exists"
+            )
+        spark.sql(
+            f"ALTER TABLE {table} CREATE TAG IF NOT EXISTS {tag} AS OF VERSION {snapshot}"
+        )
         log.info("%s: tag %s created on snapshot %d", table, tag, snapshot)
 
 
 def compact(spark, key, table, ident, log):
     """Rewrite small files of a bookkeeping table into fewer files; skip every other table."""
     if key not in COMPACT:
-        log.info("%s: compaction skipped: %s", table, SKIP_COMPACTION.get(key, "not a compaction target"))
+        log.info(
+            "%s: compaction skipped: %s",
+            table,
+            SKIP_COMPACTION.get(key, "not a compaction target"),
+        )
         return
-    r = spark.sql(f"CALL lake.system.rewrite_data_files(table => '{ident}', "
-                  f"options => {COMPACT_OPTIONS})").first().asDict()
+    r = (
+        spark.sql(
+            f"CALL lake.system.rewrite_data_files(table => '{ident}', "
+            f"options => {COMPACT_OPTIONS})"
+        )
+        .first()
+        .asDict()
+    )
     log.info("%s: compaction %s", table, r)
 
 
@@ -123,21 +157,33 @@ def expire(spark, table, ident, retain_last, log):
     """Expire snapshots, keeping the newest retain_last and every tagged one."""
     # older_than = now, so retain_last alone decides (the procedure's default would keep 5 days)
     now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
-    r = spark.sql(f"CALL lake.system.expire_snapshots(table => '{ident}', "
-                  f"older_than => TIMESTAMP '{now}', retain_last => {retain_last})").first().asDict()
+    r = (
+        spark.sql(
+            f"CALL lake.system.expire_snapshots(table => '{ident}', "
+            f"older_than => TIMESTAMP '{now}', retain_last => {retain_last})"
+        )
+        .first()
+        .asDict()
+    )
     log.info("%s: expiry (retain_last %d) %s", table, retain_last, r)
 
 
 def clean_orphans(spark, table, ident, log):
     """Dry run, log the list, then delete orphan files older than the safety margin."""
-    cutoff = (datetime.now(UTC) - timedelta(hours=ORPHAN_MARGIN_HOURS)).strftime("%Y-%m-%d %H:%M:%S")
-    cutoff = table_admin.older_than(cutoff)   # the same at-least-24-hours rule as table_admin
+    cutoff = (datetime.now(UTC) - timedelta(hours=ORPHAN_MARGIN_HOURS)).strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+    cutoff = table_admin.older_than(
+        cutoff
+    )  # the same at-least-24-hours rule as table_admin
     found = table_admin.orphan_files(spark, ident, cutoff, apply=False)
     for path in found:
         log.info("%s: orphan file (dry run): %s", table, path)
     if found:
         deleted = table_admin.orphan_files(spark, ident, cutoff, apply=True)
-        log.info("%s: deleted %d orphan file(s) older than %s", table, len(deleted), cutoff)
+        log.info(
+            "%s: deleted %d orphan file(s) older than %s", table, len(deleted), cutoff
+        )
     else:
         log.info("%s: no orphan files older than %s", table, cutoff)
 
@@ -145,19 +191,45 @@ def clean_orphans(spark, table, ident, log):
 def summary(log, before, after, wh_before, wh_after):
     """The before/after table at the end of the log."""
     log.info("summary (before -> after)")
-    log.info("%-22s %15s %15s %27s %27s", "table", "snapshots", "data files", "data bytes", "folder bytes")
+    log.info(
+        "%-22s %15s %15s %27s %27s",
+        "table",
+        "snapshots",
+        "data files",
+        "data bytes",
+        "folder bytes",
+    )
     for table in before:
         b, a = before[table], after.get(table, before[table])
-        log.info("%-22s %6d -> %-6d %6d -> %-6d %12d -> %-12d %12d -> %-12d", table.split(".")[-1],
-                 b["snapshots"], a["snapshots"], b["files"], a["files"],
-                 b["data_bytes"], a["data_bytes"], b["folder_bytes"], a["folder_bytes"])
-    log.info("warehouse %s: %d -> %d bytes (%+d)", common.WAREHOUSE, wh_before, wh_after, wh_after - wh_before)
+        log.info(
+            "%-22s %6d -> %-6d %6d -> %-6d %12d -> %-12d %12d -> %-12d",
+            table.split(".")[-1],
+            b["snapshots"],
+            a["snapshots"],
+            b["files"],
+            a["files"],
+            b["data_bytes"],
+            a["data_bytes"],
+            b["folder_bytes"],
+            a["folder_bytes"],
+        )
+    log.info(
+        "warehouse %s: %d -> %d bytes (%+d)",
+        common.WAREHOUSE,
+        wh_before,
+        wh_after,
+        wh_after - wh_before,
+    )
 
 
 def main():
     parser = common.base_parser("Routine maintenance of the curated Iceberg tables")
-    parser.add_argument("--retain-last", type=int, default=5,
-                        help="snapshots to keep per table besides tagged ones (default 5)")
+    parser.add_argument(
+        "--retain-last",
+        type=int,
+        default=5,
+        help="snapshots to keep per table besides tagged ones (default 5)",
+    )
     args = parser.parse_args()
     if args.month:
         parser.error("maintenance covers whole tables; --month is not supported")
@@ -175,8 +247,11 @@ def main():
 
     try:
         # The tables that exist in this namespace, and their state before any change
-        tables = {k: common.table_name(k, args.dataset) for k in common.TABLES
-                  if spark.catalog.tableExists(common.table_name(k, args.dataset))}
+        tables = {
+            k: common.table_name(k, args.dataset)
+            for k in common.TABLES
+            if spark.catalog.tableExists(common.table_name(k, args.dataset))
+        }
         wh_before = du_bytes(common.WAREHOUSE)
         before = {t: measure(spark, t) for t in tables.values()}
 
@@ -186,7 +261,9 @@ def main():
 
         # 2-4. Per table: compaction, then expiry, then orphan clean-up
         for key, table in tables.items():
-            ident = table.split(".", 1)[1]   # the procedures take the table without the catalog
+            ident = table.split(".", 1)[
+                1
+            ]  # the procedures take the table without the catalog
             compact(spark, key, table, ident, log)
             expire(spark, table, ident, args.retain_last, log)
             clean_orphans(spark, table, ident, log)
@@ -194,13 +271,24 @@ def main():
         # State after, and the summary
         after = {t: measure(spark, t) for t in tables.values()}
         summary(log, before, after, wh_before, du_bytes(common.WAREHOUSE))
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", len(tables))
-        log.info(f"{len(tables)} tables maintained in {time.time() - t0:.0f} s; run {run_id} succeeded")
+        common.log_run(
+            spark, args.dataset, run_id, JOB, args.month, "succeeded", len(tables)
+        )
+        log.info(
+            f"{len(tables)} tables maintained in {time.time() - t0:.0f} s; run {run_id} succeeded"
+        )
     except Exception as err:
         # Any failure, including a missing tagged snapshot, is recorded as a failed run
         log.error("%r", err)
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=repr(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=repr(err)[:1000],
+        )
         return 1
     finally:
         spark.stop()

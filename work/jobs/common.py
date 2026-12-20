@@ -54,101 +54,120 @@ ORDERS_NEW_ERA_FROM = "2025-08-02"
 # corrects exactly this many distinct orders. Evidence (Phase 1):
 #   dev:     work/evidence/phase1/dev/h2_gap_by_channel_month.csv (app orders 2025-03 to 2026-04)
 #   history: work/evidence/phase1/history/h2_window.csv (shifted_orders)
-H2_EXPECTED_CORRECTED_ORDERS = {"dev": 14524, "history": 724621} #the number of app orders that Phase 1 proved have a timestamp one hour too late (finding H2), on each dataset.
+H2_EXPECTED_CORRECTED_ORDERS = {
+    "dev": 14524,
+    "history": 724621,
+}  # the number of app orders that Phase 1 proved have a timestamp one hour too late (finding H2), on each dataset.
 
 # Explicit schemas, one per source era. Never inferred, never merged.
-CLICKSTREAM_OLD = StructType([
-    StructField("event_id", StringType()),
-    StructField("session_id", StringType()),
-    StructField("customer_id", LongType()),
-    StructField("product_id", IntegerType()),
-    StructField("event_type", StringType()),
-    StructField("event_ts", TimestampNTZType()),
-    StructField("price_ghs", DoubleType()),
-    StructField("device", StringType()),
-    StructField("city", StringType()),
-    StructField("referrer", StringType()),
-    StructField("order_id", StringType()),
-])
+CLICKSTREAM_OLD = StructType(
+    [
+        StructField("event_id", StringType()),
+        StructField("session_id", StringType()),
+        StructField("customer_id", LongType()),
+        StructField("product_id", IntegerType()),
+        StructField("event_type", StringType()),
+        StructField("event_ts", TimestampNTZType()),
+        StructField("price_ghs", DoubleType()),
+        StructField("device", StringType()),
+        StructField("city", StringType()),
+        StructField("referrer", StringType()),
+        StructField("order_id", StringType()),
+    ]
+)
 
-CLICKSTREAM_NEW = StructType([
-    StructField("event_id", StringType()),
-    StructField("session_id", StringType()),
-    StructField("customer_id", LongType()),
-    StructField("product_id", IntegerType()),
-    StructField("event_type", StringType()),
-    StructField("event_ts", TimestampType()),
-    StructField("price_pesewas", LongType()),
-    StructField("device", StringType()),
-    StructField("city", StringType()),
-    StructField("referrer", StringType()),
-    StructField("order_id", StringType()),
-    StructField("app_version", StringType()),
-])
+CLICKSTREAM_NEW = StructType(
+    [
+        StructField("event_id", StringType()),
+        StructField("session_id", StringType()),
+        StructField("customer_id", LongType()),
+        StructField("product_id", IntegerType()),
+        StructField("event_type", StringType()),
+        StructField("event_ts", TimestampType()),
+        StructField("price_pesewas", LongType()),
+        StructField("device", StringType()),
+        StructField("city", StringType()),
+        StructField("referrer", StringType()),
+        StructField("order_id", StringType()),
+        StructField("app_version", StringType()),
+    ]
+)
 
-ORDERS_OLD = StructType([
-    StructField("order_id", StringType()),
-    StructField("line_no", IntegerType()),
-    StructField("customer_id", LongType()),
-    StructField("product_id", IntegerType()),
-    StructField("quantity", IntegerType()),
-    StructField("unit_price_ghs", DecimalType(12, 2)),
-    StructField("discount_ghs", DecimalType(12, 2)),
-    StructField("promo_code", StringType()),
-    StructField("order_ts", TimestampNTZType()),
-    StructField("channel", StringType()),
-    StructField("city", StringType()),
-    StructField("status", StringType()),
-    StructField("exported_at", TimestampNTZType()),
-])
+ORDERS_OLD = StructType(
+    [
+        StructField("order_id", StringType()),
+        StructField("line_no", IntegerType()),
+        StructField("customer_id", LongType()),
+        StructField("product_id", IntegerType()),
+        StructField("quantity", IntegerType()),
+        StructField("unit_price_ghs", DecimalType(12, 2)),
+        StructField("discount_ghs", DecimalType(12, 2)),
+        StructField("promo_code", StringType()),
+        StructField("order_ts", TimestampNTZType()),
+        StructField("channel", StringType()),
+        StructField("city", StringType()),
+        StructField("status", StringType()),
+        StructField("exported_at", TimestampNTZType()),
+    ]
+)
 
-ORDERS_NEW = StructType([
-    StructField("order_id", StringType()),
-    StructField("line_no", IntegerType()),
-    StructField("customer_id", StringType()),
-    StructField("product_id", IntegerType()),
-    StructField("quantity", IntegerType()),
-    StructField("unit_price_ghs", DecimalType(12, 2)),
-    StructField("discount_ghs", DecimalType(12, 2)),
-    StructField("promo_code", StringType()),
-    StructField("order_ts", TimestampNTZType()),
-    StructField("channel", StringType()),
-    StructField("city", StringType()),
-    StructField("status", StringType()),
-    StructField("exported_at", TimestampNTZType()),
-])
+ORDERS_NEW = StructType(
+    [
+        StructField("order_id", StringType()),
+        StructField("line_no", IntegerType()),
+        StructField("customer_id", StringType()),
+        StructField("product_id", IntegerType()),
+        StructField("quantity", IntegerType()),
+        StructField("unit_price_ghs", DecimalType(12, 2)),
+        StructField("discount_ghs", DecimalType(12, 2)),
+        StructField("promo_code", StringType()),
+        StructField("order_ts", TimestampNTZType()),
+        StructField("channel", StringType()),
+        StructField("city", StringType()),
+        StructField("status", StringType()),
+        StructField("exported_at", TimestampNTZType()),
+    ]
+)
 
-PRODUCTS = StructType([
-    StructField("product_id", IntegerType()),
-    StructField("product_name", StringType()),
-    StructField("category", StringType()),
-    StructField("subcategory", StringType()),
-    StructField("brand", StringType()),
-    StructField("list_price_ghs", DecimalType(12, 2)),
-    StructField("launched_on", DateType()),
-])
+PRODUCTS = StructType(
+    [
+        StructField("product_id", IntegerType()),
+        StructField("product_name", StringType()),
+        StructField("category", StringType()),
+        StructField("subcategory", StringType()),
+        StructField("brand", StringType()),
+        StructField("list_price_ghs", DecimalType(12, 2)),
+        StructField("launched_on", DateType()),
+    ]
+)
 
-PROMOTIONS = StructType([
-    StructField("promo_code", StringType()),
-    StructField("promo_name", StringType()),
-    StructField("category", StringType()),
-    StructField("hero_product_id", IntegerType()),
-    StructField("discount_pct", IntegerType()),
-    StructField("starts_at_local", StringType()),
-    StructField("ends_at_local", StringType()),
-])
+PROMOTIONS = StructType(
+    [
+        StructField("promo_code", StringType()),
+        StructField("promo_name", StringType()),
+        StructField("category", StringType()),
+        StructField("hero_product_id", IntegerType()),
+        StructField("discount_pct", IntegerType()),
+        StructField("starts_at_local", StringType()),
+        StructField("ends_at_local", StringType()),
+    ]
+)
 
-CORRECTIONS = StructType([
-    StructField("order_id", StringType()),
-    StructField("line_no", IntegerType()),
-    StructField("correct_discount_ghs", DecimalType(12, 2)),
-    StructField("reason", StringType()),
-    StructField("raised_on", DateType()),
-])
+CORRECTIONS = StructType(
+    [
+        StructField("order_id", StringType()),
+        StructField("line_no", IntegerType()),
+        StructField("correct_discount_ghs", DecimalType(12, 2)),
+        StructField("reason", StringType()),
+        StructField("raised_on", DateType()),
+    ]
+)
 
 # order_lines.correction_reason: its comment, shared by the table DDL and evolve_tables.
-CORRECTION_REASON_COMMENT = ("Reason Finance gave for the corrected discount (finance_corrections.csv); "
-                             "set by apply_corrections, null if the line was never corrected")
+CORRECTION_REASON_COMMENT = (
+    "Reason Finance gave for the corrected discount (finance_corrections.csv); "
+    "set by apply_corrections, null if the line was never corrected"
+)
 
 SOURCE_SCHEMAS = {
     "clickstream_old": CLICKSTREAM_OLD,
@@ -182,7 +201,9 @@ def _arrow_type(spark_type):
 
 def table_name(key, dataset):
     """Full Iceberg name; dev gets its own namespace so it never touches history."""
-    namespace = "lake.kloudkart" if dataset == "history" else f"lake.kloudkart_{dataset}"
+    namespace = (
+        "lake.kloudkart" if dataset == "history" else f"lake.kloudkart_{dataset}"
+    )
     return f"{namespace}.{TABLES[key]}"
 
 
@@ -210,7 +231,8 @@ def list_source_files(dataset):
     if unknown:
         listed = "\n  ".join(str(p) for p in unknown[:20])
         raise SchemaContractError(
-            f"{len(unknown)} file(s) in no known export folder. Stopping before any write.\n  {listed}")
+            f"{len(unknown)} file(s) in no known export folder. Stopping before any write.\n  {listed}"
+        )
     return eras
 
 
@@ -224,14 +246,17 @@ def check_contract(files, schema, source, log):
             if col not in found:
                 problems.append(f"{path}: column '{col}' is missing")
             elif found[col] != typ:
-                problems.append(f"{path}: column '{col}' is {found[col]}, expected {typ}")
+                problems.append(
+                    f"{path}: column '{col}' is {found[col]}, expected {typ}"
+                )
         for col in sorted(found.keys() - expected.keys()):
             problems.append(f"{path}: unexpected column '{col}' ({found[col]})")
     if problems:
         shown = "\n  ".join(problems[:20])
         raise SchemaContractError(
             f"{source}: {len(problems)} schema problem(s) across {len(files)} file(s). "
-            f"Stopping before any write.\n  {shown}")
+            f"Stopping before any write.\n  {shown}"
+        )
     log.info("%s: schema contract OK for %d file(s)", source, len(files))
 
 
@@ -242,16 +267,19 @@ def check_csv_header(path, schema, source, log):
     expected = [f.name for f in schema.fields]
     if header != expected:
         raise SchemaContractError(
-            f"{source}: header is {header}, expected {expected}. Stopping before any write.")
+            f"{source}: header is {header}, expected {expected}. Stopping before any write."
+        )
     log.info("%s: header OK", source)
 
 
 def get_logger(job):
     """Log to stdout with a timestamp and the job name on every line."""
     logging.basicConfig(
-        level=logging.INFO, stream=sys.stdout,
+        level=logging.INFO,
+        stream=sys.stdout,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
-        datefmt="%Y-%m-%dT%H:%M:%S")
+        datefmt="%Y-%m-%dT%H:%M:%S",
+    )
     return logging.getLogger(job)
 
 
@@ -265,7 +293,9 @@ def base_parser(description):
     """Arguments every job accepts: which dataset, and optionally one month."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--dataset", choices=sorted(DATASETS), required=True)
-    parser.add_argument("--month", type=_month, help="YYYY-MM: reprocess only this month")
+    parser.add_argument(
+        "--month", type=_month, help="YYYY-MM: reprocess only this month"
+    )
     return parser
 
 
@@ -284,10 +314,11 @@ TUNING = {
 def get_spark(app_name):
     """Spark session in UTC with dynamic partition overwrite and the TUNING settings;
     catalog comes from spark-defaults.conf."""
-    builder = (SparkSession.builder
-               .appName(app_name)
-               .config("spark.sql.session.timeZone", "UTC")
-               .config("spark.sql.sources.partitionOverwriteMode", "dynamic"))
+    builder = (
+        SparkSession.builder.appName(app_name)
+        .config("spark.sql.session.timeZone", "UTC")
+        .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
+    )
     for key, value in TUNING.items():
         builder = builder.config(key, value)
     return builder.getOrCreate()
@@ -295,9 +326,11 @@ def get_spark(app_name):
 
 def current_snapshot(spark, table):
     """Snapshot id the table's main branch points at now."""
-    return (spark.table(f"{table}.refs")
-            .filter(F.col("name") == "main")
-            .first()["snapshot_id"])
+    return (
+        spark.table(f"{table}.refs")
+        .filter(F.col("name") == "main")
+        .first()["snapshot_id"]
+    )
 
 
 def ensure_namespace(spark, dataset):
@@ -356,11 +389,29 @@ def ensure_shared_tables(spark, dataset):
     spark.sql(RUN_LOG_DDL.format(table=table_name("run_log", dataset)))
 
 
-def log_run(spark, dataset, run_id, job, month, status, rows_written=None, message=None):
+def log_run(
+    spark, dataset, run_id, job, month, status, rows_written=None, message=None
+):
     """Append one status row (started, succeeded or failed) to the run log, in its own commit."""
-    schema = ("run_id STRING, job STRING, dataset STRING, month STRING, status STRING, "
-              "rows_written BIGINT, message STRING")
-    row = spark.createDataFrame([(run_id, job, dataset, month, status, rows_written, message)], schema)
-    (row.withColumn("logged_at", F.current_timestamp())
-        .select("run_id", "job", "dataset", "month", "status", "logged_at", "rows_written", "message")
-        .writeTo(table_name("run_log", dataset)).append())
+    schema = (
+        "run_id STRING, job STRING, dataset STRING, month STRING, status STRING, "
+        "rows_written BIGINT, message STRING"
+    )
+    row = spark.createDataFrame(
+        [(run_id, job, dataset, month, status, rows_written, message)], schema
+    )
+    (
+        row.withColumn("logged_at", F.current_timestamp())
+        .select(
+            "run_id",
+            "job",
+            "dataset",
+            "month",
+            "status",
+            "logged_at",
+            "rows_written",
+            "message",
+        )
+        .writeTo(table_name("run_log", dataset))
+        .append()
+    )

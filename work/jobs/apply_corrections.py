@@ -49,10 +49,12 @@ def read_corrections(spark, path, log):
     common.check_csv_header(path, common.CORRECTIONS, "corrections", log)
 
     # Read with fixed types, and number each row in file order
-    return (spark.read.option("header", True)
-            .schema(common.CORRECTIONS)
-            .csv(str(path))
-            .withColumn("list_row", F.monotonically_increasing_id()))
+    return (
+        spark.read.option("header", True)
+        .schema(common.CORRECTIONS)
+        .csv(str(path))
+        .withColumn("list_row", F.monotonically_increasing_id())
+    )
 
 
 def month_filter(month):
@@ -60,17 +62,25 @@ def month_filter(month):
     start = datetime.strptime(month, "%Y-%m")
     end = start.replace(year=start.year + start.month // 12, month=start.month % 12 + 1)
     ts = F.col("order_ts")
-    return ((ts >= F.lit(start.isoformat(sep=" ")).cast("timestamp"))
-            & (ts < F.lit(end.isoformat(sep=" ")).cast("timestamp"))), start, end
+    return (
+        (
+            (ts >= F.lit(start.isoformat(sep=" ")).cast("timestamp"))
+            & (ts < F.lit(end.isoformat(sep=" ")).cast("timestamp"))
+        ),
+        start,
+        end,
+    )
 
 
 def lines_found_anywhere(corr, all_lines):
     """The list's (order_id, line_no) keys that exist anywhere in order_lines (two columns read)."""
     keys = corr.select(*KEY).dropna().distinct()
-    return (all_lines.select(*KEY)
-            .join(F.broadcast(keys), KEY, "left_semi")
-            .distinct()
-            .withColumn("line_anywhere", F.lit(True)))
+    return (
+        all_lines.select(*KEY)
+        .join(F.broadcast(keys), KEY, "left_semi")
+        .distinct()
+        .withColumn("line_anywhere", F.lit(True))
+    )
 
 
 def classify(corr, lines, found_anywhere=None):
@@ -83,12 +93,16 @@ def classify(corr, lines, found_anywhere=None):
     # How many different (discount, reason) pairs Finance gave for each line (unreadable rows,
     # with no discount, are not counted), and copy numbers for exact repeats
     per_line = Window.partitionBy(*KEY)
-    same_row = Window.partitionBy(*KEY, "correct_discount_ghs", "reason").orderBy("list_row")
-    pair = F.when(F.col("correct_discount_ghs").isNotNull(),
-                  F.struct("correct_discount_ghs", "reason"))
-    c = (corr
-         .withColumn("n_values", F.size(F.collect_set(pair).over(per_line)))
-         .withColumn("copy_no", F.row_number().over(same_row)))
+    same_row = Window.partitionBy(*KEY, "correct_discount_ghs", "reason").orderBy(
+        "list_row"
+    )
+    pair = F.when(
+        F.col("correct_discount_ghs").isNotNull(),
+        F.struct("correct_discount_ghs", "reason"),
+    )
+    c = corr.withColumn(
+        "n_values", F.size(F.collect_set(pair).over(per_line))
+    ).withColumn("copy_no", F.row_number().over(same_row))
 
     # Look up each line's current discount, reason and total value in order_lines
     current = lines.select(
@@ -96,7 +110,10 @@ def classify(corr, lines, found_anywhere=None):
         F.lit(True).alias("line_found"),
         F.col("discount_ghs").alias("old_discount_ghs"),
         F.col("correction_reason").alias("old_reason"),
-        (F.col("quantity") * F.col("unit_price_ghs")).cast("decimal(12,2)").alias("line_value_ghs"))
+        (F.col("quantity") * F.col("unit_price_ghs"))
+        .cast("decimal(12,2)")
+        .alias("line_value_ghs"),
+    )
     c = c.join(current, KEY, "left")
 
     # Month run: is a line missing from the month present in another month of the table?
@@ -104,37 +121,54 @@ def classify(corr, lines, found_anywhere=None):
         outside_month = F.lit(False)
     else:
         c = c.join(found_anywhere, KEY, "left")
-        outside_month = F.col("line_found").isNull() & F.col("line_anywhere").isNotNull()
+        outside_month = (
+            F.col("line_found").isNull() & F.col("line_anywhere").isNotNull()
+        )
 
     # Decide the outcome; the first rule that matches wins (outside_month only in a month run:
     # this run makes no decision about a line it does not hold, so it comes before every rule
     # that looks at the line or at other rows for the line)
     same_discount = F.col("correct_discount_ghs") == F.col("old_discount_ghs")
     outcome = (
-        F.when(F.col("line_no").isNull() | F.col("correct_discount_ghs").isNull(), "rejected_unreadable")
-         .when(outside_month, "outside_month")
-         .when(F.col("n_values") > 1, "rejected_conflict")
-         .when(F.col("copy_no") > 1, "duplicate")
-         .when(F.col("line_found").isNull(), "rejected_unknown")
-         .when(F.col("correct_discount_ghs") > F.col("line_value_ghs"), "rejected_too_large")
-         .when(same_discount & ~F.col("reason").eqNullSafe(F.col("old_reason")), "reason_added")
-         .when(same_discount, "already_applied")
-         .otherwise("applied"))
+        F.when(
+            F.col("line_no").isNull() | F.col("correct_discount_ghs").isNull(),
+            "rejected_unreadable",
+        )
+        .when(outside_month, "outside_month")
+        .when(F.col("n_values") > 1, "rejected_conflict")
+        .when(F.col("copy_no") > 1, "duplicate")
+        .when(F.col("line_found").isNull(), "rejected_unknown")
+        .when(
+            F.col("correct_discount_ghs") > F.col("line_value_ghs"),
+            "rejected_too_large",
+        )
+        .when(
+            same_discount & ~F.col("reason").eqNullSafe(F.col("old_reason")),
+            "reason_added",
+        )
+        .when(same_discount, "already_applied")
+        .otherwise("applied")
+    )
     # old_reason is only needed to decide; correction_outcomes keeps its existing columns
-    return (c.withColumn("outcome", outcome)
-            .drop("line_found", "line_anywhere", "n_values", "copy_no", "old_reason"))
+    return c.withColumn("outcome", outcome).drop(
+        "line_found", "line_anywhere", "n_values", "copy_no", "old_reason"
+    )
 
 
 def merge_corrections(spark, to_apply, table, bounds=None):
     """Update every line to apply in one commit; in a month run only the month's partition."""
     # Make the rows to apply visible to SQL under a temporary name
-    to_apply.select(*KEY, "correct_discount_ghs", "reason").createOrReplaceTempView("corrections_to_apply")
+    to_apply.select(*KEY, "correct_discount_ghs", "reason").createOrReplaceTempView(
+        "corrections_to_apply"
+    )
 
     # Month run: the lines to apply are all in the month, so the target is limited to it
     in_month = ""
     if bounds:
         start, end = (b.isoformat(sep=" ") for b in bounds)
-        in_month = f"AND t.order_ts >= TIMESTAMP '{start}' AND t.order_ts < TIMESTAMP '{end}'"
+        in_month = (
+            f"AND t.order_ts >= TIMESTAMP '{start}' AND t.order_ts < TIMESTAMP '{end}'"
+        )
 
     # One MERGE: match on order and line; only change lines whose discount or reason still differ
     spark.sql(f"""
@@ -150,7 +184,9 @@ def merge_corrections(spark, to_apply, table, bounds=None):
 
 def parse_args(argv=None):
     """The job's arguments (argv None: the command line)."""
-    parser = common.base_parser("Apply Finance's correction list to order_lines (or one month)")
+    parser = common.base_parser(
+        "Apply Finance's correction list to order_lines (or one month)"
+    )
     return parser.parse_args(argv)
 
 
@@ -161,7 +197,9 @@ def run(spark, args):
     t0 = time.time()
     orders_table = common.table_name("order_lines", args.dataset)
     outcomes_table = common.table_name("correction_outcomes", args.dataset)
-    corrections_path = common.DATASETS[args.dataset] / "corrections" / "finance_corrections.csv"
+    corrections_path = (
+        common.DATASETS[args.dataset] / "corrections" / "finance_corrections.csv"
+    )
 
     # Record the start of the run in the shared run log
     common.ensure_shared_tables(spark, args.dataset)
@@ -171,13 +209,23 @@ def run(spark, args):
     def fail(message):
         """Log the problem, record a failed run, and stop."""
         log.error(message)
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed", message=message[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=message[:1000],
+        )
         sys.exit(1)
 
     try:
         # The table must have the reason column (evolve_tables adds it to older tables)
         if "correction_reason" not in spark.table(orders_table).columns:
-            fail(f"{orders_table} has no correction_reason column; run evolve_tables.py first")
+            fail(
+                f"{orders_table} has no correction_reason column; run evolve_tables.py first"
+            )
 
         # Note the snapshot before anything changes (the auditor's "before")
         before = common.current_snapshot(spark, orders_table)
@@ -199,8 +247,12 @@ def run(spark, args):
         # Classify every row, then freeze the result so the merge cannot change it
         classified = classify(corr, lines, found_anywhere)
         rows = spark.createDataFrame(classified.collect(), classified.schema)
-        counts = {r["outcome"]: r["count"] for r in rows.groupBy("outcome").count().collect()}
-        log.info(f"{total} correction rows; order_lines snapshot before {before}; outcomes {counts}")
+        counts = {
+            r["outcome"]: r["count"] for r in rows.groupBy("outcome").count().collect()
+        }
+        log.info(
+            f"{total} correction rows; order_lines snapshot before {before}; outcomes {counts}"
+        )
 
         # Reconcile: every row in Finance's list has exactly one outcome
         if sum(counts.values()) != total:
@@ -211,10 +263,13 @@ def run(spark, args):
         n_apply = counts.get("applied", 0)
         n_reason = counts.get("reason_added", 0)
         if n_apply or n_reason:
-            zero_before = to_apply.filter((F.col("outcome") == "applied")
-                                          & (F.col("old_discount_ghs") == 0)).count()
-            log.info(f"applying {n_apply} corrections ({zero_before} had a zero discount before); "
-                     f"adding the reason to {n_reason} lines already corrected")
+            zero_before = to_apply.filter(
+                (F.col("outcome") == "applied") & (F.col("old_discount_ghs") == 0)
+            ).count()
+            log.info(
+                f"applying {n_apply} corrections ({zero_before} had a zero discount before); "
+                f"adding the reason to {n_reason} lines already corrected"
+            )
             merge_corrections(spark, to_apply, orders_table, bounds)
             after = common.current_snapshot(spark, orders_table)
         else:
@@ -223,33 +278,51 @@ def run(spark, args):
 
         # Check the table now holds Finance's discount and reason (null-safe) on every valid line
         # (in a month run: the month's lines, which hold every valid line of this run)
-        valid = rows.filter(F.col("outcome").isin("applied", "reason_added", "already_applied"))
+        valid = rows.filter(
+            F.col("outcome").isin("applied", "reason_added", "already_applied")
+        )
         lines_now = spark.table(orders_table)
         if args.month:
             lines_now = lines_now.filter(in_month)
-        wrong = (lines_now
-                 .join(valid.select(*KEY, "correct_discount_ghs", "reason"), KEY)
-                 .filter((F.col("discount_ghs") != F.col("correct_discount_ghs"))
-                         | ~F.col("correction_reason").eqNullSafe(F.col("reason")))
-                 .count())
+        wrong = (
+            lines_now.join(valid.select(*KEY, "correct_discount_ghs", "reason"), KEY)
+            .filter(
+                (F.col("discount_ghs") != F.col("correct_discount_ghs"))
+                | ~F.col("correction_reason").eqNullSafe(F.col("reason"))
+            )
+            .count()
+        )
         if wrong:
-            fail(f"{wrong} lines do not hold Finance's discount and reason after the merge")
+            fail(
+                f"{wrong} lines do not hold Finance's discount and reason after the merge"
+            )
 
         # Record every row's outcome with this run and both snapshot ids
-        record = (rows
-                  .withColumn("run_id", F.lit(run_id))
-                  .withColumn("snapshot_before", F.lit(before))
-                  .withColumn("snapshot_after", F.lit(after))
-                  .withColumn("recorded_at", F.current_timestamp())
-                  .drop("list_row"))
+        record = (
+            rows.withColumn("run_id", F.lit(run_id))
+            .withColumn("snapshot_before", F.lit(before))
+            .withColumn("snapshot_after", F.lit(after))
+            .withColumn("recorded_at", F.current_timestamp())
+            .drop("list_row")
+        )
         if spark.catalog.tableExists(outcomes_table):
             record.writeTo(outcomes_table).append()
         else:
             record.writeTo(outcomes_table).using("iceberg").create()
-        log.info(f"order_lines snapshot after {after}; done in {time.time() - t0:.0f} s")
+        log.info(
+            f"order_lines snapshot after {after}; done in {time.time() - t0:.0f} s"
+        )
 
         # Record success only after the merge, the check and the outcomes have all committed
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", n_apply + n_reason)
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "succeeded",
+            n_apply + n_reason,
+        )
         log.info(f"run {run_id} succeeded")
         return 0
     except SystemExit:
@@ -258,8 +331,15 @@ def run(spark, args):
         fail(str(err))
     except Exception as err:
         # Anything unexpected is also recorded as a failed run before it stops the job
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=repr(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=repr(err)[:1000],
+        )
         raise
 
 

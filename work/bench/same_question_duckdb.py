@@ -33,14 +33,19 @@ def era_select(files, era, copy):
     """One era, one copy: explicit columns, unified names, types and units (as ingest_events)."""
     days = question.shift_days(copy)
     if era == "old":
-        mapping = " ".join(f"WHEN '{old}' THEN '{new}'" for old, new in question.OLD_EVENT_TYPES.items())
+        mapping = " ".join(
+            f"WHEN '{old}' THEN '{new}'"
+            for old, new in question.OLD_EVENT_TYPES.items()
+        )
         customer = "CAST(customer_id AS BIGINT)"
         event_type = f"CASE CAST(event_type AS VARCHAR) {mapping} ELSE CAST(event_type AS VARCHAR) END"
-        event_ts = "CAST(event_ts AS TIMESTAMP)"                      # stored without zone: UTC wall time
+        event_ts = "CAST(event_ts AS TIMESTAMP)"  # stored without zone: UTC wall time
         price = "CAST(round(CAST(price_ghs AS DOUBLE), 2) AS DECIMAL(12,2))"
         app_version = "CAST(NULL AS VARCHAR)"
     else:
-        customer = "CASE WHEN customer_id = 0 THEN NULL ELSE CAST(customer_id AS BIGINT) END"
+        customer = (
+            "CASE WHEN customer_id = 0 THEN NULL ELSE CAST(customer_id AS BIGINT) END"
+        )
         event_type = "CAST(event_type AS VARCHAR)"
         event_ts = "CAST(event_ts AS TIMESTAMPTZ) AT TIME ZONE 'UTC'"  # instant -> UTC wall time
         price = "CAST(CAST(price_pesewas AS DECIMAL(14,0)) / 100 AS DECIMAL(12,2))"
@@ -63,9 +68,12 @@ def era_select(files, era, copy):
 def unified_sql(dataset, copies):
     """All copies of both eras, unified; every copy re-reads the files."""
     old_files, new_files = question.source_files(dataset)
-    scans = [era_select(files, era, copy)
-             for copy in range(1, copies + 1)
-             for era, files in (("old", old_files), ("new", new_files)) if files]
+    scans = [
+        era_select(files, era, copy)
+        for copy in range(1, copies + 1)
+        for era, files in (("old", old_files), ("new", new_files))
+        if files
+    ]
     return " UNION ALL ".join(scans)
 
 
@@ -89,9 +97,12 @@ def answer(con, dataset, copies):
     its first file, which this formulation does not break.
     """
     all_files = sorted(f for era in question.source_files(dataset) for f in era)
-    con.execute("CREATE TEMP TABLE files AS SELECT source_file, "
-                "CAST(row_number() OVER (ORDER BY source_file) AS INTEGER) AS file_no "
-                "FROM (SELECT unnest(?::VARCHAR[]) AS source_file)", [all_files])
+    con.execute(
+        "CREATE TEMP TABLE files AS SELECT source_file, "
+        "CAST(row_number() OVER (ORDER BY source_file) AS INTEGER) AS file_no "
+        "FROM (SELECT unnest(?::VARCHAR[]) AS source_file)",
+        [all_files],
+    )
     con.execute(f"""
         CREATE TEMP TABLE firsts AS
         SELECT event_id, min(file_no) AS file_no
@@ -105,13 +116,17 @@ def answer(con, dataset, copies):
     ids = con.execute("SELECT count(*) FROM firsts").fetchone()[0]
     kept = sum(n for _, _, n in rows)
     if kept != ids:
-        raise SystemExit(f"ASSERT FAILED: {kept} rows kept for {ids} event_ids "
-                         "(expected exactly one row per event_id)")
+        raise SystemExit(
+            f"ASSERT FAILED: {kept} rows kept for {ids} event_ids "
+            "(expected exactly one row per event_id)"
+        )
     return rows
 
 
 def main():
-    parser = argparse.ArgumentParser(description="The same question, answered by DuckDB")
+    parser = argparse.ArgumentParser(
+        description="The same question, answered by DuckDB"
+    )
     parser.add_argument("--dataset", choices=["dev", "history"], required=True)
     parser.add_argument("--copies", type=int, default=1)
     parser.add_argument("--threads", type=int, required=True)

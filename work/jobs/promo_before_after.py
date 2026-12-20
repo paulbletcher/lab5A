@@ -22,9 +22,14 @@ import common
 JOB = "promo_before_after"
 
 # The figures Finance's corrections can move (discounts only touch revenue)
-COMPARE = ["promo_revenue_net", "promo_revenue_retail",
-           "lift_revenue_net", "lift_ratio_revenue_net",
-           "lift_revenue_retail", "lift_ratio_revenue_retail"]
+COMPARE = [
+    "promo_revenue_net",
+    "promo_revenue_retail",
+    "lift_revenue_net",
+    "lift_ratio_revenue_net",
+    "lift_revenue_retail",
+    "lift_ratio_revenue_retail",
+]
 
 
 def save_csv(df, path):
@@ -39,13 +44,20 @@ def save_csv(df, path):
 def main():
     # Command line: which dataset, and which two snapshots to compare
     parser = common.base_parser("Before/after promotion figures by time travel")
-    parser.add_argument("--before", type=int, required=True,
-                        help="order_lines snapshot id before the corrections")
-    parser.add_argument("--after", type=int,
-                        help="order_lines snapshot id after (default: current)")
+    parser.add_argument(
+        "--before",
+        type=int,
+        required=True,
+        help="order_lines snapshot id before the corrections",
+    )
+    parser.add_argument(
+        "--after", type=int, help="order_lines snapshot id after (default: current)"
+    )
     args = parser.parse_args()
     if args.month:
-        parser.error("the before/after comparison covers every promotion; --month is not supported")
+        parser.error(
+            "the before/after comparison covers every promotion; --month is not supported"
+        )
     log = common.get_logger(JOB)
     spark = common.get_spark(JOB)
     run_id = uuid.uuid4().hex
@@ -58,24 +70,39 @@ def main():
 
     try:
         after = args.after or common.current_snapshot(spark, orders_table)
-        log.info(f"comparing order_lines snapshot {args.before} (before) with {after} (after)")
+        log.info(
+            f"comparing order_lines snapshot {args.before} (before) with {after} (after)"
+        )
 
         # Work out the promotion figures with order_lines as it was at each snapshot
-        before_df = bpp.compute_promo_performance(spark, args.dataset, orders_snapshot=args.before)
-        after_df = bpp.compute_promo_performance(spark, args.dataset, orders_snapshot=after)
+        before_df = bpp.compute_promo_performance(
+            spark, args.dataset, orders_snapshot=args.before
+        )
+        after_df = bpp.compute_promo_performance(
+            spark, args.dataset, orders_snapshot=after
+        )
 
         # Put the two side by side and mark every promotion whose figures differ
-        b = before_df.select("promo_code", "starts_at",
-                             *[F.col(c).alias(f"{c}_before") for c in COMPARE])
-        a = after_df.select("promo_code", *[F.col(c).alias(f"{c}_after") for c in COMPARE])
-        differs = reduce(lambda x, y: x | y,
-                         [~F.col(f"{c}_before").eqNullSafe(F.col(f"{c}_after")) for c in COMPARE])
-        side = b.join(a, "promo_code").withColumn("changed", differs).orderBy("starts_at")
+        b = before_df.select(
+            "promo_code", "starts_at", *[F.col(c).alias(f"{c}_before") for c in COMPARE]
+        )
+        a = after_df.select(
+            "promo_code", *[F.col(c).alias(f"{c}_after") for c in COMPARE]
+        )
+        differs = reduce(
+            lambda x, y: x | y,
+            [~F.col(f"{c}_before").eqNullSafe(F.col(f"{c}_after")) for c in COMPARE],
+        )
+        side = (
+            b.join(a, "promo_code").withColumn("changed", differs).orderBy("starts_at")
+        )
 
         # Save the before figures, the after figures and the comparison as evidence
         out = common.WORK_ROOT / "evidence" / "phase3"
         out.mkdir(parents=True, exist_ok=True)
-        save_csv(before_df.orderBy("starts_at"), out / f"promo_before_{args.dataset}.csv")
+        save_csv(
+            before_df.orderBy("starts_at"), out / f"promo_before_{args.dataset}.csv"
+        )
         save_csv(after_df.orderBy("starts_at"), out / f"promo_after_{args.dataset}.csv")
         save_csv(side, out / f"promo_before_after_{args.dataset}.csv")
 
@@ -84,12 +111,21 @@ def main():
         log.info(f"{len(changed)} promotions changed: {changed}")
 
         # Record success; rows written = promotions in the comparison file
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded", side.count())
+        common.log_run(
+            spark, args.dataset, run_id, JOB, args.month, "succeeded", side.count()
+        )
         log.info(f"run {run_id} succeeded")
     except Exception as err:
         # Anything unexpected is recorded as a failed run before it stops the job
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=repr(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=repr(err)[:1000],
+        )
         raise
     finally:
         spark.stop()

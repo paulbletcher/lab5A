@@ -25,26 +25,46 @@ def read_era(spark, files, era, copy):
         df = spark.read.schema(common.CLICKSTREAM_OLD).parquet(*files)
         event_type = F.col("event_type")
         for old_name, name in question.OLD_EVENT_TYPES.items():
-            event_type = F.when(F.col("event_type") == old_name, F.lit(name)).otherwise(event_type)
-        columns = [F.col("customer_id"), event_type.alias("event_type"),
-                   F.col("event_ts").cast("timestamp").alias("event_ts"),
-                   F.round("price_ghs", 2).cast("decimal(12,2)").alias("price_ghs"),
-                   F.lit(None).cast("string").alias("app_version")]
+            event_type = F.when(F.col("event_type") == old_name, F.lit(name)).otherwise(
+                event_type
+            )
+        columns = [
+            F.col("customer_id"),
+            event_type.alias("event_type"),
+            F.col("event_ts").cast("timestamp").alias("event_ts"),
+            F.round("price_ghs", 2).cast("decimal(12,2)").alias("price_ghs"),
+            F.lit(None).cast("string").alias("app_version"),
+        ]
     else:
         df = spark.read.schema(common.CLICKSTREAM_NEW).parquet(*files)
-        columns = [F.when(F.col("customer_id") == 0, F.lit(None).cast("bigint"))
-                    .otherwise(F.col("customer_id")).alias("customer_id"),
-                   F.col("event_type"), F.col("event_ts"),
-                   (F.col("price_pesewas").cast("decimal(14,0)") / 100)
-                   .cast("decimal(12,2)").alias("price_ghs"),
-                   F.col("app_version")]
+        columns = [
+            F.when(F.col("customer_id") == 0, F.lit(None).cast("bigint"))
+            .otherwise(F.col("customer_id"))
+            .alias("customer_id"),
+            F.col("event_type"),
+            F.col("event_ts"),
+            (F.col("price_pesewas").cast("decimal(14,0)") / 100)
+            .cast("decimal(12,2)")
+            .alias("price_ghs"),
+            F.col("app_version"),
+        ]
     unified = df.select(
         F.concat(F.col("event_id"), F.lit(question.suffix(copy))).alias("event_id"),
-        "session_id", "product_id", "device", "city", "referrer", "order_id", *columns,
-        F.lit(era).alias("source_era"), F.col("_metadata.file_path").alias("source_file"))
+        "session_id",
+        "product_id",
+        "device",
+        "city",
+        "referrer",
+        "order_id",
+        *columns,
+        F.lit(era).alias("source_era"),
+        F.col("_metadata.file_path").alias("source_file"),
+    )
     days = question.shift_days(copy)
     if days:
-        unified = unified.withColumn("event_ts", F.col("event_ts") + F.expr(f"INTERVAL {days} DAYS"))
+        unified = unified.withColumn(
+            "event_ts", F.col("event_ts") + F.expr(f"INTERVAL {days} DAYS")
+        )
     return unified
 
 
@@ -53,31 +73,43 @@ def raw_answer(spark, dataset, copies):
     old_files, new_files = question.source_files(dataset)
 
     # Every copy re-reads the files of both eras
-    parts = [read_era(spark, files, era, copy)
-             for copy in range(1, copies + 1)
-             for era, files in (("old", old_files), ("new", new_files)) if files]
+    parts = [
+        read_era(spark, files, era, copy)
+        for copy in range(1, copies + 1)
+        for era, files in (("old", old_files), ("new", new_files))
+        if files
+    ]
     unified = parts[0]
     for part in parts[1:]:
         unified = unified.unionByName(part)
 
     # Valid rows only; per event_id the first by source file (ties broken by content)
-    valid = unified.filter(F.col("event_id").isNotNull() & F.col("event_ts").isNotNull()
-                           & F.col("event_type").isin(*question.EVENT_TYPES))
-    first = (valid.groupBy("event_id")
-                  .agg(F.min(F.struct("source_file", "event_ts", "event_type")).alias("f")))
+    valid = unified.filter(
+        F.col("event_id").isNotNull()
+        & F.col("event_ts").isNotNull()
+        & F.col("event_type").isin(*question.EVENT_TYPES)
+    )
+    first = valid.groupBy("event_id").agg(
+        F.min(F.struct("source_file", "event_ts", "event_type")).alias("f")
+    )
 
     # Count by UTC event date and event_type (the session runs in UTC)
-    return (first.groupBy(F.date_format(F.to_date("f.event_ts"), "yyyy-MM-dd").alias("event_date"),
-                          F.col("f.event_type").alias("event_type"))
-                 .count())
+    return first.groupBy(
+        F.date_format(F.to_date("f.event_ts"), "yyyy-MM-dd").alias("event_date"),
+        F.col("f.event_type").alias("event_type"),
+    ).count()
 
 
 def curated_answer(spark, dataset):
     """The same counts from the curated events table, the reference at --copies 1."""
-    return (spark.table(common.table_name("events", dataset))
-                 .groupBy(F.date_format(F.to_date("event_ts"), "yyyy-MM-dd").alias("event_date"),
-                          "event_type")
-                 .count())
+    return (
+        spark.table(common.table_name("events", dataset))
+        .groupBy(
+            F.date_format(F.to_date("event_ts"), "yyyy-MM-dd").alias("event_date"),
+            "event_type",
+        )
+        .count()
+    )
 
 
 def main():
@@ -93,9 +125,14 @@ def main():
     try:
         # Plan and run the question; collect the small aggregate and discard it after hashing
         started = time.perf_counter()
-        answer = (raw_answer(spark, args.dataset, args.copies) if args.source == "raw"
-                  else curated_answer(spark, args.dataset))
-        rows = [(r["event_date"], r["event_type"], r["count"]) for r in answer.collect()]
+        answer = (
+            raw_answer(spark, args.dataset, args.copies)
+            if args.source == "raw"
+            else curated_answer(spark, args.dataset)
+        )
+        rows = [
+            (r["event_date"], r["event_type"], r["count"]) for r in answer.collect()
+        ]
         seconds = time.perf_counter() - started
         print(question.result_line(question.fingerprint(rows), seconds), flush=True)
         return 0

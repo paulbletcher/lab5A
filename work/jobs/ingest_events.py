@@ -19,9 +19,22 @@ import common
 
 JOB = "ingest_events"
 EVENT_TYPES = ["view", "search", "add_to_cart", "wishlist", "purchase"]
-EVENT_COLUMNS = ["event_id", "session_id", "customer_id", "product_id", "event_type",
-                 "event_ts", "price_ghs", "device", "city", "referrer", "order_id",
-                 "app_version", "source_era", "source_file"]
+EVENT_COLUMNS = [
+    "event_id",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "event_type",
+    "event_ts",
+    "price_ghs",
+    "device",
+    "city",
+    "referrer",
+    "order_id",
+    "app_version",
+    "source_era",
+    "source_file",
+]
 
 # Curated table definition: created once and never dropped, so later ALTERs survive rebuilds.
 EVENTS_DDL = """
@@ -51,13 +64,20 @@ def read_old_era(spark, files):
     """Old storefront: rename event types, make timestamps UTC, convert price to exact cedis."""
     df = spark.read.schema(common.CLICKSTREAM_OLD).parquet(*[str(f) for f in files])
     return df.select(
-        "event_id", "session_id", "customer_id", "product_id",
+        "event_id",
+        "session_id",
+        "customer_id",
+        "product_id",
         F.when(F.col("event_type") == "page_view", F.lit("view"))
-         .when(F.col("event_type") == "cart_add", F.lit("add_to_cart"))
-         .otherwise(F.col("event_type")).alias("event_type"),
+        .when(F.col("event_type") == "cart_add", F.lit("add_to_cart"))
+        .otherwise(F.col("event_type"))
+        .alias("event_type"),
         F.col("event_ts").cast("timestamp").alias("event_ts"),
         F.round("price_ghs", 2).cast("decimal(12,2)").alias("price_ghs"),
-        "device", "city", "referrer", "order_id",
+        "device",
+        "city",
+        "referrer",
+        "order_id",
         F.lit(None).cast("string").alias("app_version"),
         F.lit("old").alias("source_era"),
         F.col("_metadata.file_path").alias("source_file"),
@@ -68,12 +88,22 @@ def read_new_era(spark, files):
     """New platform: anonymous customer 0 becomes null, pesewas become exact cedis."""
     df = spark.read.schema(common.CLICKSTREAM_NEW).parquet(*[str(f) for f in files])
     return df.select(
-        "event_id", "session_id",
+        "event_id",
+        "session_id",
         F.when(F.col("customer_id") == 0, F.lit(None).cast("bigint"))
-         .otherwise(F.col("customer_id")).alias("customer_id"),
-        "product_id", "event_type", "event_ts",
-        (F.col("price_pesewas").cast("decimal(14,0)") / 100).cast("decimal(12,2)").alias("price_ghs"),
-        "device", "city", "referrer", "order_id", "app_version",
+        .otherwise(F.col("customer_id"))
+        .alias("customer_id"),
+        "product_id",
+        "event_type",
+        "event_ts",
+        (F.col("price_pesewas").cast("decimal(14,0)") / 100)
+        .cast("decimal(12,2)")
+        .alias("price_ghs"),
+        "device",
+        "city",
+        "referrer",
+        "order_id",
+        "app_version",
         F.lit("new").alias("source_era"),
         F.col("_metadata.file_path").alias("source_file"),
     )
@@ -98,8 +128,9 @@ def files_for_month(files, month):
     keep = []
     for path in files:
         folder = path.parent.as_posix()
-        match = (re.search(r"year=(\d{4})/month=(\d{2})$", folder)
-                 or re.search(r"ingest_date=(\d{4})-(\d{2})-\d{2}$", folder))
+        match = re.search(r"year=(\d{4})/month=(\d{2})$", folder) or re.search(
+            r"ingest_date=(\d{4})-(\d{2})-\d{2}$", folder
+        )
         if f"{match.group(1)}-{match.group(2)}" in wanted:
             keep.append(path)
     return keep
@@ -107,32 +138,47 @@ def files_for_month(files, month):
 
 def flag_rows(df):
     """Add the event month, a reject reason (null if valid) and a copy number for valid rows."""
-    reason = (F.when(F.col("event_id").isNull(), F.lit("missing event_id"))
-               .when(F.col("event_ts").isNull(), F.lit("missing event_ts"))
-               .when(~F.coalesce(F.col("event_type").isin(*EVENT_TYPES), F.lit(False)),
-                     F.lit("unknown event_type")))
+    reason = (
+        F.when(F.col("event_id").isNull(), F.lit("missing event_id"))
+        .when(F.col("event_ts").isNull(), F.lit("missing event_ts"))
+        .when(
+            ~F.coalesce(F.col("event_type").isin(*EVENT_TYPES), F.lit(False)),
+            F.lit("unknown event_type"),
+        )
+    )
     valid_first = Window.partitionBy("event_id").orderBy(
-        F.col("reject_reason").isNotNull(), F.col("source_file"))
-    return (df.withColumn("month", F.coalesce(F.date_format("event_ts", "yyyy-MM"), F.lit("unknown")))
-              .withColumn("reject_reason", reason)
-              .withColumn("copy_no", F.when(F.col("reject_reason").isNull(),
-                                            F.row_number().over(valid_first))))
+        F.col("reject_reason").isNotNull(), F.col("source_file")
+    )
+    return (
+        df.withColumn(
+            "month", F.coalesce(F.date_format("event_ts", "yyyy-MM"), F.lit("unknown"))
+        )
+        .withColumn("reject_reason", reason)
+        .withColumn(
+            "copy_no",
+            F.when(F.col("reject_reason").isNull(), F.row_number().over(valid_first)),
+        )
+    )
 
 
 def curated_rows(flagged):
     """Valid rows, first copy only, stamped with the ingest time."""
-    return (flagged.filter(F.col("reject_reason").isNull() & (F.col("copy_no") == 1))
-                   .select(*EVENT_COLUMNS, F.current_timestamp().alias("ingested_at")))
+    return flagged.filter(
+        F.col("reject_reason").isNull() & (F.col("copy_no") == 1)
+    ).select(*EVENT_COLUMNS, F.current_timestamp().alias("ingested_at"))
 
 
 def rejected_rows(flagged, run_id):
     """Invalid rows with their reason and the whole record as JSON, for audit."""
-    return (flagged.filter(F.col("reject_reason").isNotNull())
-                   .select(F.lit("events").alias("source"), "month",
-                           F.col("reject_reason").alias("reason"), "source_file",
-                           F.to_json(F.struct(*EVENT_COLUMNS)).alias("record"),
-                           F.lit(run_id).alias("run_id"),
-                           F.current_timestamp().alias("rejected_at")))
+    return flagged.filter(F.col("reject_reason").isNotNull()).select(
+        F.lit("events").alias("source"),
+        "month",
+        F.col("reject_reason").alias("reason"),
+        "source_file",
+        F.to_json(F.struct(*EVENT_COLUMNS)).alias("record"),
+        F.lit(run_id).alias("run_id"),
+        F.current_timestamp().alias("rejected_at"),
+    )
 
 
 def reconcile(spark, flagged, events_table, dataset, run_id, month=None):
@@ -140,26 +186,40 @@ def reconcile(spark, flagged, events_table, dataset, run_id, month=None):
     (only the month's rows when a month is given)."""
     expected = flagged.groupBy("month").agg(
         F.count(F.lit(1)).alias("raw_rows"),
-        F.count(F.when(F.col("reject_reason").isNotNull(), True)).alias("rejected_rows"),
-        F.count(F.when(F.col("copy_no") > 1, True)).alias("duplicate_rows"))
+        F.count(F.when(F.col("reject_reason").isNotNull(), True)).alias(
+            "rejected_rows"
+        ),
+        F.count(F.when(F.col("copy_no") > 1, True)).alias("duplicate_rows"),
+    )
     table = spark.table(events_table)
     if month:
         table = table.filter(month_window(month))
-    written = (table
-               .groupBy(F.date_format("event_ts", "yyyy-MM").alias("month"))
-               .agg(F.count(F.lit(1)).alias("curated_rows")))
+    written = table.groupBy(F.date_format("event_ts", "yyyy-MM").alias("month")).agg(
+        F.count(F.lit(1)).alias("curated_rows")
+    )
     counts = ["raw_rows", "rejected_rows", "duplicate_rows", "curated_rows"]
-    result = (expected.join(written, "month", "full_outer")
-              .fillna(0, counts)
-              .select(F.lit(run_id).alias("run_id"), F.lit("events").alias("source"), "month",
-                      *counts,
-                      (F.col("raw_rows") == F.col("rejected_rows") + F.col("duplicate_rows")
-                       + F.col("curated_rows")).alias("balanced"),
-                      F.current_timestamp().alias("checked_at"))
-              .orderBy("month"))
+    result = (
+        expected.join(written, "month", "full_outer")
+        .fillna(0, counts)
+        .select(
+            F.lit(run_id).alias("run_id"),
+            F.lit("events").alias("source"),
+            "month",
+            *counts,
+            (
+                F.col("raw_rows")
+                == F.col("rejected_rows")
+                + F.col("duplicate_rows")
+                + F.col("curated_rows")
+            ).alias("balanced"),
+            F.current_timestamp().alias("checked_at"),
+        )
+        .orderBy("month")
+    )
     rows = result.collect()
     spark.createDataFrame(rows, result.schema).writeTo(
-        common.table_name("reconciliation", dataset)).append()
+        common.table_name("reconciliation", dataset)
+    ).append()
     return rows
 
 
@@ -190,7 +250,9 @@ def run(spark, args):
         for era in ("clickstream_old", "clickstream_new"):
             if args.month:
                 eras[era] = files_for_month(eras[era], args.month)
-                log.info("%s: %d file(s) can hold %s events", era, len(eras[era]), args.month)
+                log.info(
+                    "%s: %d file(s) can hold %s events", era, len(eras[era]), args.month
+                )
             common.check_contract(eras[era], common.SOURCE_SCHEMAS[era], era, log)
 
         # 3. Read both eras (an era with no files is skipped), unify them, keep only the month in
@@ -200,7 +262,9 @@ def run(spark, args):
         if not parts:
             message = f"no clickstream files can hold events of {args.month}"
             log.error(message)
-            common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed", message=message)
+            common.log_run(
+                spark, args.dataset, run_id, JOB, args.month, "failed", message=message
+            )
             return 1
         unified = parts[0]
         for part in parts[1:]:
@@ -211,10 +275,16 @@ def run(spark, args):
 
         # 4. Replace the events table (or the month's time window), then this source's rejected
         #    rows (or the month's), each in one commit.
-        rejects = rejected_rows(flagged, run_id).writeTo(common.table_name("rejects", args.dataset))
+        rejects = rejected_rows(flagged, run_id).writeTo(
+            common.table_name("rejects", args.dataset)
+        )
         if args.month:
-            curated_rows(flagged).writeTo(events_table).overwrite(month_window(args.month))
-            rejects.overwrite((F.col("source") == "events") & (F.col("month") == args.month))
+            curated_rows(flagged).writeTo(events_table).overwrite(
+                month_window(args.month)
+            )
+            rejects.overwrite(
+                (F.col("source") == "events") & (F.col("month") == args.month)
+            )
         else:
             curated_rows(flagged).writeTo(events_table).overwrite(F.lit(True))
             rejects.overwrite(F.col("source") == "events")
@@ -222,30 +292,61 @@ def run(spark, args):
         # 5. Reconcile every month (or the month); the run fails if any month does not balance.
         rows = reconcile(spark, flagged, events_table, args.dataset, run_id, args.month)
         flagged.unpersist()
-        totals = {k: sum(r[k] for r in rows)
-                  for k in ("raw_rows", "rejected_rows", "duplicate_rows", "curated_rows")}
+        totals = {
+            k: sum(r[k] for r in rows)
+            for k in ("raw_rows", "rejected_rows", "duplicate_rows", "curated_rows")
+        }
         log.info("reconciliation totals: %s", totals)
         unbalanced = [r["month"] for r in rows if not r["balanced"]]
         if unbalanced:
             message = f"reconciliation failed for months {unbalanced}"
             log.error(message)
-            common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                           totals["curated_rows"], message)
+            common.log_run(
+                spark,
+                args.dataset,
+                run_id,
+                JOB,
+                args.month,
+                "failed",
+                totals["curated_rows"],
+                message,
+            )
             return 1
 
         # 6. Record success only after every step has committed and balanced.
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "succeeded",
-                       totals["curated_rows"])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "succeeded",
+            totals["curated_rows"],
+        )
         log.info("run %s succeeded in %.0f s", run_id, time.time() - started)
         return 0
     except common.SchemaContractError as err:
         log.error("%s", err)
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=str(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=str(err)[:1000],
+        )
         return 1
     except Exception as err:
-        common.log_run(spark, args.dataset, run_id, JOB, args.month, "failed",
-                       message=repr(err)[:1000])
+        common.log_run(
+            spark,
+            args.dataset,
+            run_id,
+            JOB,
+            args.month,
+            "failed",
+            message=repr(err)[:1000],
+        )
         raise
 
 

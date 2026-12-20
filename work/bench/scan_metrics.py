@@ -32,7 +32,9 @@ def events(event_log):
     """Every event of a rolling, zstd-compressed event log, in order."""
     for part in sorted((EVENTS / event_log).glob("events_*")):
         with open(part, "rb") as raw:
-            stream = zstandard.ZstdDecompressor().stream_reader(raw, read_across_frames=True)
+            stream = zstandard.ZstdDecompressor().stream_reader(
+                raw, read_across_frames=True
+            )
             for line in io.TextIOWrapper(stream, encoding="utf-8"):
                 yield json.loads(line)
 
@@ -47,8 +49,11 @@ def scan_nodes(plan, tables):
         name = node.get("nodeName", "")
         match = re.search(r"BatchScan \S+?\.(\w+)$", name.strip())
         if match and match.group(1) in tables:
-            ids = {METRICS[m["name"]]: m["accumulatorId"]
-                   for m in node.get("metrics", []) if m["name"] in METRICS}
+            ids = {
+                METRICS[m["name"]]: m["accumulatorId"]
+                for m in node.get("metrics", [])
+                if m["name"] in METRICS
+            }
             found.append((match.group(1), ids, node.get("simpleString", "")))
     return found
 
@@ -59,14 +64,19 @@ def analyse(label, event_log, tables):
     plans, values = {}, defaultdict(int)
     for e in events(event_log):
         kind = e["Event"]
-        if kind.endswith("SQLExecutionStart") or kind.endswith("SQLAdaptiveExecutionUpdate"):
+        if kind.endswith("SQLExecutionStart") or kind.endswith(
+            "SQLAdaptiveExecutionUpdate"
+        ):
             plans[e["executionId"]] = e["sparkPlanInfo"]
         elif kind.endswith("DriverAccumUpdates"):
             for acc_id, value in e["accumUpdates"]:
                 values[acc_id] += value
         elif kind == "SparkListenerTaskEnd":
             for acc in e.get("Task Info", {}).get("Accumulables", []):
-                if isinstance(acc.get("Update"), (int, str)) and str(acc.get("Update")).lstrip("-").isdigit():
+                if (
+                    isinstance(acc.get("Update"), (int, str))
+                    and str(acc.get("Update")).lstrip("-").isdigit()
+                ):
                     values[acc["ID"]] += int(acc["Update"])
     rows, seen = [], set()
     for exec_id in sorted(plans):
@@ -83,11 +93,17 @@ def analyse(label, event_log, tables):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Iceberg scan metrics from Spark event logs")
+    parser = argparse.ArgumentParser(
+        description="Iceberg scan metrics from Spark event logs"
+    )
     parser.add_argument("--out", required=True, help="file name without extension")
-    parser.add_argument("--out-dir", type=Path, required=True, help="folder for the .md")
+    parser.add_argument(
+        "--out-dir", type=Path, required=True, help="folder for the .md"
+    )
     parser.add_argument("--app", action="append", required=True, help="LABEL=EVENTLOG")
-    parser.add_argument("--table", action="append", default=None, help="table name (repeatable)")
+    parser.add_argument(
+        "--table", action="append", default=None, help="table name (repeatable)"
+    )
     args = parser.parse_args()
     tables = set(args.table or ["events", "order_lines"])
 
@@ -98,29 +114,54 @@ def main():
         rows += analyse(label, log, tables)
 
     # Markdown table, plus a total per application and table
-    cols = ["app", "sql", "table", "files_read", "files_skipped", "bytes_read", "rows_out", "filters"]
-    lines = [f"# Scan metrics: {args.out}", "",
-             "Read from the Spark event logs " + ", ".join(f"`{a}`" for a in args.app) + ".",
-             "One row per Iceberg BatchScan in the last (adaptive) plan of each SQL execution; a scan",
-             "inside a cached DataFrame that reappears in a later plan is counted once.",
-             "files_read / files_skipped / bytes_read are Iceberg's scan-planning metrics",
-             "(number of result data files, number of skipped data files, total data file size); rows_out is the rows the",
-             "scan returned. filters is the filter text Spark shows for the scan (pushed to Iceberg).", "",
-             "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    lines += ["| " + " | ".join(str(r[c]).replace("|", "/") for c in cols) + " |" for r in rows]
+    cols = [
+        "app",
+        "sql",
+        "table",
+        "files_read",
+        "files_skipped",
+        "bytes_read",
+        "rows_out",
+        "filters",
+    ]
+    lines = [
+        f"# Scan metrics: {args.out}",
+        "",
+        "Read from the Spark event logs " + ", ".join(f"`{a}`" for a in args.app) + ".",
+        "One row per Iceberg BatchScan in the last (adaptive) plan of each SQL execution; a scan",
+        "inside a cached DataFrame that reappears in a later plan is counted once.",
+        "files_read / files_skipped / bytes_read are Iceberg's scan-planning metrics",
+        "(number of result data files, number of skipped data files, total data file size); rows_out is the rows the",
+        "scan returned. filters is the filter text Spark shows for the scan (pushed to Iceberg).",
+        "",
+        "| " + " | ".join(cols) + " |",
+        "|" + "---|" * len(cols),
+    ]
+    lines += [
+        "| " + " | ".join(str(r[c]).replace("|", "/") for c in cols) + " |"
+        for r in rows
+    ]
     totals = defaultdict(lambda: defaultdict(int))
     for r in rows:
         for c in ("files_read", "files_skipped", "bytes_read", "rows_out"):
             totals[(r["app"], r["table"])][c] += r[c]
-    lines += ["", "## Totals per application and table", "",
-              "| app | table | scans | files_read | files_skipped | bytes_read | rows_out |",
-              "|---|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "## Totals per application and table",
+        "",
+        "| app | table | scans | files_read | files_skipped | bytes_read | rows_out |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for (app, table), t in totals.items():
         scans = sum(1 for r in rows if r["app"] == app and r["table"] == table)
-        lines.append(f"| {app} | {table} | {scans} | {t['files_read']} | {t['files_skipped']} | "
-                     f"{t['bytes_read']} | {t['rows_out']} |")
+        lines.append(
+            f"| {app} | {table} | {scans} | {t['files_read']} | {t['files_skipped']} | "
+            f"{t['bytes_read']} | {t['rows_out']} |"
+        )
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / f"{args.out}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (args.out_dir / f"{args.out}.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
     print("\n".join(lines))
     return 0
 

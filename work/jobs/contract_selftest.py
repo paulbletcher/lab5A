@@ -11,7 +11,9 @@ import common
 
 
 def main():
-    args = common.base_parser("Self-test: the contract must reject a mismatched file").parse_args()
+    args = common.base_parser(
+        "Self-test: the contract must reject a mismatched file"
+    ).parse_args()
     log = common.get_logger("contract_selftest")
     # Take the first real old-era file and check it against the wrong (new-era) schema.
     sample = common.list_source_files(args.dataset)["clickstream_old"][0]

@@ -11,8 +11,15 @@ from pyspark.sql import functions as F
 
 import common
 
-TABLES = ["events", "order_lines", "products", "promotions", "promo_performance", "rejects",
-          "correction_outcomes"]
+TABLES = [
+    "events",
+    "order_lines",
+    "products",
+    "promotions",
+    "promo_performance",
+    "rejects",
+    "correction_outcomes",
+]
 
 
 def main():
@@ -26,15 +33,19 @@ def main():
             # Extra detail for the tables where a count alone says too little
             extra = ""
             if key == "rejects":
-                by_source = sorted((r[0], r[1]) for r in df.groupBy("source").count().collect())
+                by_source = sorted(
+                    (r[0], r[1]) for r in df.groupBy("source").count().collect()
+                )
                 extra = f" by source {by_source}"
             if key == "order_lines":
                 with_reason = df.filter(F.col("correction_reason").isNotNull()).count()
                 extra = f"; with correction_reason {with_reason}"
 
             # One line per table
-            print(f"COUNT {key:20} snapshot {common.current_snapshot(spark, table)} "
-                  f"rows {df.count()}{extra}")
+            print(
+                f"COUNT {key:20} snapshot {common.current_snapshot(spark, table)} "
+                f"rows {df.count()}{extra}"
+            )
     finally:
         spark.stop()
     return 0

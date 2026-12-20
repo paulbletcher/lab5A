@@ -27,9 +27,26 @@ import psutil
 
 WORK = Path("/home/jovyan/work")
 CGROUP = Path("/sys/fs/cgroup")
-FIELDS = ["dataset", "engine", "setting", "copies", "run", "started_utc", "wall_s", "query_s",
-          "exit_code", "peak_tree_rss_mb", "peak_container_anon_mb", "container_limit_mb",
-          "result_rows", "events", "fingerprint", "versions", "event_log", "note"]
+FIELDS = [
+    "dataset",
+    "engine",
+    "setting",
+    "copies",
+    "run",
+    "started_utc",
+    "wall_s",
+    "query_s",
+    "exit_code",
+    "peak_tree_rss_mb",
+    "peak_container_anon_mb",
+    "container_limit_mb",
+    "result_rows",
+    "events",
+    "fingerprint",
+    "versions",
+    "event_log",
+    "note",
+]
 MB = 1024 * 1024
 
 
@@ -77,6 +94,7 @@ def versions():
     try:
         sys.path.insert(0, str(WORK / "tmp" / "pylib"))
         import duckdb
+
         found.append("duckdb " + duckdb.__version__)
     except ImportError:
         pass
@@ -125,20 +143,35 @@ def main():
         sampler.join()
     exit_code = 128 - code if code < 0 else code
     # Spark's event log, named in its stderr (e.g. eventlog_v2_local-1797448446011)
-    logged = re.search(r"Logging events to file:\S*/spark-events/([^/\s]+)",
-                       (err_dir / f"{label}.err").read_text(encoding="utf-8", errors="replace"))
+    logged = re.search(
+        r"Logging events to file:\S*/spark-events/([^/\s]+)",
+        (err_dir / f"{label}.err").read_text(encoding="utf-8", errors="replace"),
+    )
 
     # The engine's RESULT line (absent if it failed or was killed)
-    match = re.search(r"RESULT rows=(\d+) events=(\d+) sha256=([0-9a-f]+) query_s=([\d.]+)", output)
-    row = {"dataset": args.dataset, "engine": args.engine, "setting": args.setting,
-           "copies": args.copies, "run": args.run, "started_utc": started_utc,
-           "wall_s": f"{wall:.2f}", "query_s": match.group(4) if match else "",
-           "exit_code": exit_code, "peak_tree_rss_mb": round(peak["rss"] / MB),
-           "peak_container_anon_mb": round(peak["anon"] / MB) if peak["anon"] else "",
-           "container_limit_mb": container_limit() or "",
-           "result_rows": match.group(1) if match else "", "events": match.group(2) if match else "",
-           "fingerprint": match.group(3) if match else "", "versions": versions(),
-           "event_log": logged.group(1) if logged else "", "note": args.note}
+    match = re.search(
+        r"RESULT rows=(\d+) events=(\d+) sha256=([0-9a-f]+) query_s=([\d.]+)", output
+    )
+    row = {
+        "dataset": args.dataset,
+        "engine": args.engine,
+        "setting": args.setting,
+        "copies": args.copies,
+        "run": args.run,
+        "started_utc": started_utc,
+        "wall_s": f"{wall:.2f}",
+        "query_s": match.group(4) if match else "",
+        "exit_code": exit_code,
+        "peak_tree_rss_mb": round(peak["rss"] / MB),
+        "peak_container_anon_mb": round(peak["anon"] / MB) if peak["anon"] else "",
+        "container_limit_mb": container_limit() or "",
+        "result_rows": match.group(1) if match else "",
+        "events": match.group(2) if match else "",
+        "fingerprint": match.group(3) if match else "",
+        "versions": versions(),
+        "event_log": logged.group(1) if logged else "",
+        "note": args.note,
+    }
 
     # Append the row (header if the file is new) and show it
     new_file = not csv_path.exists()
@@ -148,10 +181,13 @@ def main():
         if new_file:
             writer.writeheader()
         writer.writerow(row)
-    print(f"{label}: exit {exit_code}, wall {wall:.1f} s, query {row['query_s'] or '-'} s, "
-          f"peak tree RSS {row['peak_tree_rss_mb']} MB, container anon "
-          f"{row['peak_container_anon_mb']} MB, rows {row['result_rows'] or '-'}, "
-          f"fingerprint {row['fingerprint'][:16] or '-'}", flush=True)
+    print(
+        f"{label}: exit {exit_code}, wall {wall:.1f} s, query {row['query_s'] or '-'} s, "
+        f"peak tree RSS {row['peak_tree_rss_mb']} MB, container anon "
+        f"{row['peak_container_anon_mb']} MB, rows {row['result_rows'] or '-'}, "
+        f"fingerprint {row['fingerprint'][:16] or '-'}",
+        flush=True,
+    )
     return exit_code
 
 

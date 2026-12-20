@@ -68,18 +68,26 @@ def run_step(spark, module, argv, log):
 
 def main():
     parser = common.base_parser("Run the pipeline in one Spark session")
-    parser.add_argument("--log-dir", type=Path, help="folder for the step logs and steps.tsv")
+    parser.add_argument(
+        "--log-dir", type=Path, help="folder for the step logs and steps.tsv"
+    )
     args = parser.parse_args()
     log = common.get_logger(JOB)
     steps_file = args.log_dir / "steps.tsv" if args.log_dir else None
 
     # One Spark session for every step
     spark = common.get_spark(JOB)
-    log.info("Spark application %s; dataset %s, month %s",
-             spark.sparkContext.applicationId, args.dataset, args.month or "all")
+    log.info(
+        "Spark application %s; dataset %s, month %s",
+        spark.sparkContext.applicationId,
+        args.dataset,
+        args.month or "all",
+    )
     failed = False
     try:
-        for number, (name, module, argv) in enumerate(plan(args.dataset, args.month), start=1):
+        for number, (name, module, argv) in enumerate(
+            plan(args.dataset, args.month), start=1
+        ):
             # A step this run leaves out is listed, not run
             if argv is None:
                 log.info("step %d: %s skipped", number, name)
@@ -88,10 +96,15 @@ def main():
                 # Each step's log lines also go to its own file
                 handler = None
                 if args.log_dir:
-                    handler = logging.FileHandler(args.log_dir / f"{number:02d}_{name}.log",
-                                                  encoding="utf-8")
-                    handler.setFormatter(logging.Formatter(
-                        "%(asctime)s %(levelname)s %(name)s %(message)s", "%Y-%m-%dT%H:%M:%S"))
+                    handler = logging.FileHandler(
+                        args.log_dir / f"{number:02d}_{name}.log", encoding="utf-8"
+                    )
+                    handler.setFormatter(
+                        logging.Formatter(
+                            "%(asctime)s %(levelname)s %(name)s %(message)s",
+                            "%Y-%m-%dT%H:%M:%S",
+                        )
+                    )
                     logging.getLogger().addHandler(handler)
 
                 # Run the step on a clean cache and time it

@@ -37,7 +37,9 @@ def source_files(dataset):
         else:
             unknown.append(str(path))
     if unknown:
-        raise SystemExit(f"{len(unknown)} clickstream file(s) of no known era, e.g. {unknown[0]}")
+        raise SystemExit(
+            f"{len(unknown)} clickstream file(s) of no known era, e.g. {unknown[0]}"
+        )
     return old, new
 
 
@@ -58,10 +60,16 @@ def fingerprint(rows):
     """
     lines = sorted(f"{d}|{t}|{int(n)}" for d, t, n in rows)
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
-    return {"rows": len(lines), "events": sum(int(n) for _, _, n in rows), "sha256": digest}
+    return {
+        "rows": len(lines),
+        "events": sum(int(n) for _, _, n in rows),
+        "sha256": digest,
+    }
 
 
 def result_line(fp, query_seconds):
     """The one line every engine script prints; measure.py parses it."""
-    return (f"RESULT rows={fp['rows']} events={fp['events']} sha256={fp['sha256']} "
-            f"query_s={query_seconds:.2f}")
+    return (
+        f"RESULT rows={fp['rows']} events={fp['events']} sha256={fp['sha256']} "
+        f"query_s={query_seconds:.2f}"
+    )
