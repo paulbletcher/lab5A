@@ -123,6 +123,6 @@ Iceberg warehouse live in the Docker volumes `kk-data` and `kk-lake`, not in thi
 The notebooks keep their outputs because they are the profiling evidence; the outputs were checked
 and hold no tokens. Logs over 1 MB in `work/evidence/` are full run logs, kept as evidence.
 
-Tested on: commit 5258c3b, 20 December 2026; Intel Core i7-1165G7 (4 cores, 8 logical
+Tested on: commit fee7de3, 20 December 2026; Intel Core i7-1165G7 (4 cores, 8 logical
 processors), 15.7 GiB RAM, Windows 11 Business 10.0.26300, Docker 29.9.3 with 8 CPUs and 7.6 GiB
 (`work/evidence/phase5/machine_spec.txt`).
