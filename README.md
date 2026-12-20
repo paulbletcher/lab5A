@@ -66,7 +66,28 @@ to 6 GB and the Pandas "laptop" container to 2 GB).
    docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh history 2026-02
    ```
 
-5. Stop the containers when done. This keeps the data volumes:
+5. Query the tables. Open JupyterLab at http://127.0.0.1:8888 (the token is `JUPYTER_TOKEN` in `.env`),
+   or use Spark SQL from the shell:
+
+   ```bash
+   docker compose exec spark spark-sql
+   ```
+
+   The tables are `lake.kloudkart.<table>` (history) and `lake.kloudkart_dev.<table>` (dev copy).
+   For example, the five promotions with the highest revenue lift on the dev copy:
+
+   ```sql
+   SELECT promo_code, starts_at, promo_revenue_net, baseline_revenue_net, lift_ratio_revenue_net
+   FROM lake.kloudkart_dev.promo_performance
+   ORDER BY lift_ratio_revenue_net DESC
+   LIMIT 5;
+   ```
+
+   While a Spark session runs, its UI is at http://127.0.0.1:4040. Finished runs are in the history
+   server: start it with `docker compose --profile history up -d spark-history`, then open
+   http://127.0.0.1:18080.
+
+6. Stop the containers when done. This keeps the data volumes:
 
    ```bash
    docker compose down
