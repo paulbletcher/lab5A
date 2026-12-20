@@ -2,3 +2,7 @@
 extend-exclude = ["work/evidence"]
 # Local modules (common, measure, stage_analysis) sort as first-party imports.
 src = ["work/jobs", "work/bench"]
+
+[lint]
+# Flag naive strptime; the one deliberate use carries a noqa with its reason.
+extend-select = ["DTZ007"]

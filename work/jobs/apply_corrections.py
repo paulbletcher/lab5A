@@ -59,7 +59,7 @@ def read_corrections(spark, path, log):
 
 def month_filter(month):
     """order_ts inside the month [first instant, first instant of the next month), in UTC."""
-    start = datetime.strptime(month, "%Y-%m")
+    start = datetime.strptime(month, "%Y-%m")  # noqa: DTZ007 - session timezone is UTC
     end = start.replace(year=start.year + start.month // 12, month=start.month % 12 + 1)
     ts = F.col("order_ts")
     return (
