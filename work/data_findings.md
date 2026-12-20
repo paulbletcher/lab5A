@@ -129,13 +129,18 @@ I first wrote every check on the 2% dev copy (9,224 files, 2,156,831 events, `re
 | Apparent problem | Why it looks wrong | Why it is actually fine |
 |---|---|---|
 | 10,773 order lines with unit price 0 (`decoy_zero_price.csv`) | Products sold for nothing look like a pricing error. | Every one of them has promo code FREEGIFT: they are free gifts, and they also carry zero discount (`h3_promo_by_channel.csv`). |
-| 35,569 lines of 20 to 200 units (`decoy_bulk_quantity.csv`) | Very large quantities look like typing errors. | They all come from one reseller buying in bulk, C0100001 (`evidence/phase3/reseller_timing_history.log`). Phase 1 counted it twice, as old numeric id 100001 and new id C0100001 (`evidence/phase3/bulk_and_zero_discount_dev.log`). It does not target promotions: 7.8% of its orders and 7.5% of ordinary orders fall in promotion windows, which cover 1.1% of hours (`reseller_timing_history.log`). |
+| 35,569 lines of 20 to 200 units (`decoy_bulk_quantity.csv`) | Very large quantities look like typing errors. | They all come from one reseller buying in bulk, C0100001 (note 1). |
 | Every search event has no product_id: 2,210,237 in the old era and 4,541,088 in the new (`decoy_search_null_product.csv`) | A missing product looks like lost data. | A search is typed text, not a product, so there is no product to record. |
-| Near-zero activity at the platform cut-over: 258 events on 12 July 2025 (old system), 87 on 13 July 2025 (new platform) and no orders on 13 July (`decoy_july_events.csv`, `gaps_order_dates.csv`) | Normal days have 119,469 to 233,231 events (`decoy_july_events.csv`), so it looks like lost data. | It is the planned switch-over between the two systems. No day in the history has zero events (`gaps_event_dates.csv`). |
+| Near-zero activity at the platform cut-over, 12 and 13 July 2025 (note 2) | Normal days have 119,469 to 233,231 events (`decoy_july_events.csv`), so it looks like lost data. | It is the planned switch-over between the two systems. No day in the history has zero events (`gaps_event_dates.csv`). |
 | Timestamps without a timezone in the old era (section 1 of `02_profile_history.ipynb`) | Times without a timezone are usually ambiguous. | Ghana is UTC+0 with no daylight saving, so local time and UTC are the same. |
 | Purchase events and order lines differ by 1 to 3 in 14 months (`purchases_vs_order_lines.csv`) | They should be equal. | Outside February 2026 the differences add up to zero: purchases just before midnight at month-end whose order falls in the next month. February's difference is the resent duplicates (F-06). |
 | Zero-discount lines inside promotion windows | Lines bought during a sale with no discount look like a missed discount. | They are lines without a promo code. Checked on the dev copy for FS2606A and FS2608B only (`evidence/phase3/bulk_and_zero_discount_dev.log`). |
 | 113 events in September 2024 and 470 in October 2026 | The history runs from October 2024 to September 2026. | All of them belong to 69 sessions that cross midnight at the edges of the history (`evidence/phase2/edge_months_history.log`, `check_tables_edge_history.log`). |
+
+Notes on the table:
+
+1. The reseller C0100001 (`evidence/phase3/reseller_timing_history.log`). Phase 1 counted it twice, as old numeric id 100001 and new id C0100001 (`evidence/phase3/bulk_and_zero_discount_dev.log`). It does not target promotions: 7.8% of its orders and 7.5% of ordinary orders fall in promotion windows, which cover 1.1% of hours (`reseller_timing_history.log`).
+2. The cut-over days: 258 events on 12 July 2025 (old system), 87 on 13 July 2025 (new platform) and no orders on 13 July (`decoy_july_events.csv`, `gaps_order_dates.csv`).
 
 ## Could not verify
 
