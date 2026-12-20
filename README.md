@@ -34,6 +34,9 @@ the Iceberg catalog `lake`, and a 2 CPU / 2 GB "laptop" container for the Pandas
 
 Run every command from the repository root.
 
+Prerequisites: Docker Desktop with about 8 GB of memory for Docker (the Spark container is limited
+to 6 GB and the Pandas "laptop" container to 2 GB).
+
 1. Set up once. Copy [.env.example](.env.example) to `.env` and set `COHORT` and `JUPYTER_TOKEN`
    (`.env` is never committed). Then start the containers:
 
@@ -63,6 +66,15 @@ Run every command from the repository root.
    docker compose exec spark bash /home/jovyan/work/scripts/rebuild.sh history 2026-02
    ```
 
+5. Stop the containers when done. This keeps the data volumes:
+
+   ```bash
+   docker compose down
+   ```
+
+   `docker compose down -v` also deletes the volumes `kk-data` and `kk-lake`: the generated exports
+   and every curated table are lost and steps 2 and 3 must be run again.
+
 Each run writes `work/logs/<run>/summary.txt` with every step's result and seconds; every step must
 read `OK`. Recovery and single-job commands are in [the runbook](work/runbooks/recovery.md).
 
@@ -86,3 +98,10 @@ read `OK`. Recovery and single-job commands are in [the runbook](work/runbooks/r
 
 Not in git: `.env`, `work/logs/` (run logs) and `work/tmp/` (scratch). The generated data and the
 Iceberg warehouse live in the Docker volumes `kk-data` and `kk-lake`, not in this folder.
+
+The notebooks keep their outputs because they are the profiling evidence; the outputs were checked
+and hold no tokens. Logs over 1 MB in `work/evidence/` are full run logs, kept as evidence.
+
+Tested on: commit 8e740db, 20 December 2026; Intel Core i7-1165G7 (4 cores, 8 logical
+processors), 15.7 GiB RAM, Windows 11 Business 10.0.26300, Docker 29.9.3 with 8 CPUs and 7.6 GiB
+(`work/evidence/phase5/machine_spec.txt`).
